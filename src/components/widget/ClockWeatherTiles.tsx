@@ -120,7 +120,7 @@ export function ClockTile({ lang, timeZones, onUpdateTimeZones, onCollapse }: Cl
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex items-baseline justify-between gap-1.5">
         <div className="tabular-nums-mono text-base font-semibold leading-tight tracking-tight text-foreground">
           {timeStr}
         </div>
@@ -128,26 +128,24 @@ export function ClockTile({ lang, timeZones, onUpdateTimeZones, onCollapse }: Cl
       </div>
 
       {timeZones.length > 0 && (
-        <div className="grid grid-cols-2 gap-1 border-t border-border/50 pt-1">
+        <div className="flex flex-wrap gap-1 border-t border-border/50 pt-1">
           {timeZones.map((tz) => (
             <span
               key={tz.id}
-              className="flex min-w-0 flex-col rounded bg-secondary/80 px-1 text-[9px] leading-3.5 text-foreground"
+              className="inline-flex items-center gap-0.5 rounded bg-secondary/80 px-1 py-0 text-[9px] leading-4 text-foreground"
             >
-              <span className="min-w-0 truncate text-muted-foreground">{tz.label}</span>
-              <span className="flex items-center justify-between gap-0.5">
-                <span className="tabular-nums-mono shrink-0 font-medium">
-                  {now ? formatTimeInZone(now, tz.timeZone) : "--:--"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onUpdateTimeZones(timeZones.filter((z) => z.id !== tz.id))}
-                  className="shrink-0 text-muted-foreground hover:text-foreground"
-                  aria-label={`Remove ${tz.label}`}
-                >
-                  <X className="size-2" />
-                </button>
+              <span className="max-w-[52px] truncate text-muted-foreground">{tz.label}</span>
+              <span className="tabular-nums-mono font-medium">
+                {now ? formatTimeInZone(now, tz.timeZone) : "--:--"}
               </span>
+              <button
+                type="button"
+                onClick={() => onUpdateTimeZones(timeZones.filter((z) => z.id !== tz.id))}
+                className="text-muted-foreground hover:text-foreground"
+                aria-label={`Remove ${tz.label}`}
+              >
+                <X className="size-2" />
+              </button>
             </span>
           ))}
         </div>
