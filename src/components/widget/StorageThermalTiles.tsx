@@ -10,7 +10,12 @@ import {
 } from "lucide-react";
 import type { Language, SensorStatus, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
-import { formatMbPerSec, getDiskUsageSeverity, pairDisksWithSmart } from "@/lib/formatters";
+import {
+  formatMbPerSec,
+  getDiskUsageSeverity,
+  getTempSeverity,
+  pairDisksWithSmart,
+} from "@/lib/formatters";
 import { Switch } from "@/components/ui/switch";
 import { ModuleCollapseButton } from "./ModuleControls";
 
@@ -36,6 +41,17 @@ export function ThermalsTile({
       : sensorStatus === "basic"
         ? "bg-status-warn"
         : "bg-status-off";
+
+  const cpuSev = getTempSeverity(thermals.cpuTempC, "cpu");
+  const gpuSev = getTempSeverity(thermals.gpuTempC, "gpu");
+  const tempTextClass = (sev: ReturnType<typeof getTempSeverity>, hasValue: boolean) =>
+    !hasValue
+      ? "text-muted-foreground"
+      : sev === "critical"
+        ? "text-status-crit"
+        : sev === "warning"
+          ? "text-status-warn"
+          : "text-metric-ok";
 
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
@@ -67,13 +83,17 @@ export function ThermalsTile({
       <div className="grid grid-cols-2 gap-1">
         <div className="rounded bg-secondary/50 px-1.5 py-0.5">
           <div className="text-[9px] uppercase text-muted-foreground">CPU</div>
-          <div className="tabular-nums-mono text-sm font-semibold leading-tight text-foreground">
+          <div
+            className={`tabular-nums-mono text-sm font-semibold leading-tight ${tempTextClass(cpuSev, thermals.cpuTempC !== null)}`}
+          >
             {thermals.cpuTempC !== null ? `${thermals.cpuTempC}°C` : "—"}
           </div>
         </div>
         <div className="rounded bg-secondary/50 px-1.5 py-0.5">
           <div className="text-[9px] uppercase text-muted-foreground">GPU</div>
-          <div className="tabular-nums-mono text-sm font-semibold leading-tight text-foreground">
+          <div
+            className={`tabular-nums-mono text-sm font-semibold leading-tight ${tempTextClass(gpuSev, thermals.gpuTempC !== null)}`}
+          >
             {thermals.gpuTempC !== null ? `${thermals.gpuTempC}°C` : "—"}
           </div>
         </div>
@@ -177,13 +197,14 @@ export function DisksTile({
               ? "var(--status-crit)"
               : severity === "warning"
                 ? "var(--status-warn)"
-                : "var(--widget-accent)";
+                : "var(--metric-ok)";
+          const smartSev = smart ? getTempSeverity(smart.tempC, "disk") : "normal";
           const tempColor =
-            smart && smart.tempC >= 60
+            smartSev === "critical"
               ? "text-status-crit"
-              : smart && smart.tempC >= 50
+              : smartSev === "warning"
                 ? "text-status-warn"
-                : "text-foreground";
+                : "text-metric-ok";
           const shortModel = smart ? smart.name.replace(/\s+\d+TB$/i, "") : "";
 
           return (
@@ -221,7 +242,11 @@ export function DisksTile({
                       </span>
                     </span>
                   )}
-                  <span className="tabular-nums-mono min-w-[32px] text-right text-[9px] text-muted-foreground">
+                  <span
+                    className={`tabular-nums-mono min-w-[32px] text-right text-[9px] font-medium ${
+                      severity === "normal" ? "text-metric-ok" : "text-muted-foreground"
+                    }`}
+                  >
                     {disk.freeGb}G
                   </span>
                   <FolderOpen className="size-2.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
@@ -236,7 +261,7 @@ export function DisksTile({
                 </div>
                 <span
                   className="tabular-nums-mono w-6 text-right text-[9px] font-medium"
-                  style={{ color: severity === "normal" ? undefined : barColor }}
+                  style={{ color: barColor }}
                 >
                   {disk.usedPercent}%
                 </span>

@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Cpu, Gpu, MemoryStick, Network } from "lucide-react";
 import type { Language, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
-import { formatNetworkSpeed } from "@/lib/formatters";
+import { formatNetworkSpeed, getTempSeverity } from "@/lib/formatters";
 import { Sparkline } from "./Sparkline";
 import { ModuleCollapseButton } from "./ModuleControls";
 
@@ -62,6 +62,16 @@ export function GpuTile({ lang, gpu, ram, onCollapse }: GpuTileProps) {
         ? "var(--status-warn)"
         : "var(--widget-accent)";
 
+  const gpuTempSev = getTempSeverity(gpu.tempC, "gpu");
+  const gpuTempClass =
+    gpu.tempC === null
+      ? "text-muted-foreground"
+      : gpuTempSev === "critical"
+        ? "text-status-crit"
+        : gpuTempSev === "warning"
+          ? "text-status-warn"
+          : "text-metric-ok";
+
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
@@ -70,7 +80,7 @@ export function GpuTile({ lang, gpu, ram, onCollapse }: GpuTileProps) {
           <span className="truncate">{t.modules.gpu}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <span className="tabular-nums-mono text-[10px] text-muted-foreground">
+          <span className={`tabular-nums-mono text-[10px] font-medium ${gpuTempClass}`}>
             {gpu.tempC !== null ? `${gpu.tempC}°C` : "—°C"}
           </span>
           <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.gpu} onClick={onCollapse} />

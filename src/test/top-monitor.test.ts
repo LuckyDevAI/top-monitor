@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatNetworkSpeed,
   getDiskUsageSeverity,
+  getTempSeverity,
   pairDisksWithSmart,
   parseIcsEvents,
 } from "@/lib/formatters";
@@ -22,6 +23,15 @@ describe("TOP MONITOR core rules", () => {
     expect(getDiskUsageSeverity(94.9)).toBe("warning");
     expect(getDiskUsageSeverity(95)).toBe("critical");
     expect(getDiskUsageSeverity(99)).toBe("critical");
+  });
+
+  it("classifies temperature OK / warning / critical thresholds for CPU, GPU and SMART disks", () => {
+    expect(getTempSeverity(48, "disk")).toBe("normal");
+    expect(getTempSeverity(50, "disk")).toBe("warning");
+    expect(getTempSeverity(60, "disk")).toBe("critical");
+    expect(getTempSeverity(68, "cpu")).toBe("normal");
+    expect(getTempSeverity(75, "gpu")).toBe("warning");
+    expect(getTempSeverity(85, "cpu")).toBe("critical");
   });
 
   it("formats network speeds cleanly in KB/s and MB/s", () => {

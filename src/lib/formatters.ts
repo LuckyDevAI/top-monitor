@@ -8,6 +8,18 @@ export function getDiskUsageSeverity(usedPercent: number): DiskSeverity {
   return "normal";
 }
 
+export function getTempSeverity(
+  tempC: number | null,
+  kind: "cpu" | "gpu" | "disk",
+): DiskSeverity {
+  if (tempC === null) return "normal";
+  const warnAt = kind === "disk" ? 50 : 75;
+  const critAt = kind === "disk" ? 60 : 85;
+  if (tempC >= critAt) return "critical";
+  if (tempC >= warnAt) return "warning";
+  return "normal";
+}
+
 export interface DiskWithSmart {
   disk: DiskInfo;
   smart: SmartDriveTemp | null;
