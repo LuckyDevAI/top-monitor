@@ -25,6 +25,7 @@ import {
 } from "@/lib/window-geometry";
 import { parseIcsEvents } from "@/lib/formatters";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
+import { AnalogClockTile } from "@/components/widget/AnalogClockTile";
 import { CpuTile, GpuTile, NetworkTile } from "@/components/widget/ComputeTiles";
 import {
   DiskIoTile,
@@ -490,6 +491,13 @@ function TopMonitorPage() {
                           timeZones={settings.timeZones}
                           onUpdateTimeZones={(timeZones) => void updateSettings({ timeZones })}
                           onCollapse={() => toggleModule("clock", false)}
+                        />
+                      );
+                    } else if (id === "analogClock") {
+                      content = (
+                        <AnalogClockTile
+                          lang={settings.language}
+                          onCollapse={() => toggleModule("analogClock", false)}
                         />
                       );
                     } else if (id === "weather") {

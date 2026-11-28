@@ -15,6 +15,7 @@ import {
   getModuleColSpan,
   MODULE_TILE_SIZE,
 } from "@/lib/window-geometry";
+import { getAnalogClockAngles } from "@/components/widget/AnalogClockTile";
 
 describe("TOP MONITOR core rules", () => {
   it("classifies disk usage thresholds (<85 normal, >=85 warning/orange, >=95 critical/red)", () => {
@@ -99,6 +100,7 @@ describe("TOP MONITOR core rules", () => {
   it("assigns 1-square and 2-square module sizes and adapts columns to widget width", () => {
     expect(MODULE_TILE_SIZE.cpu).toBe(1);
     expect(MODULE_TILE_SIZE.network).toBe(1);
+    expect(MODULE_TILE_SIZE.analogClock).toBe(1);
     expect(MODULE_TILE_SIZE.gpu).toBe(1);
     expect(MODULE_TILE_SIZE.disks).toBe(2);
     expect(MODULE_TILE_SIZE.streamDeck).toBe(2);
@@ -111,12 +113,21 @@ describe("TOP MONITOR core rules", () => {
     expect(getAdaptiveColumns(920)).toBe(6);
   });
 
+  it("calculates exact analog clock hand angles for the square round-clock tile", () => {
+    const atThreeThirty = new Date(2026, 10, 28, 3, 30, 15);
+    const angles = getAnalogClockAngles(atThreeThirty);
+    expect(angles.hourDeg).toBe(105);
+    expect(angles.minuteDeg).toBe(181.5);
+    expect(angles.secondDeg).toBe(90);
+  });
+
   it("unifies Disks+SMART and GPU+RAM into single compact modules", () => {
     expect(MODULE_ORDER).toContain("disks");
     expect(MODULE_ORDER as string[]).not.toContain("smart");
     expect(MODULE_ORDER).toContain("gpu");
     expect(MODULE_ORDER as string[]).not.toContain("ram");
-    expect(MODULE_ORDER).toHaveLength(10);
+    expect(MODULE_ORDER).toContain("analogClock");
+    expect(MODULE_ORDER).toHaveLength(11);
   });
 
   it("pairs SMART drive type and temperature inline with each fixed disk and skips removable USB drives", () => {

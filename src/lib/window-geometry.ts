@@ -26,6 +26,7 @@ export const WIDGET_DEFAULT_WIDTH = 660;
 
 export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   clock: 1,
+  analogClock: 1,
   weather: 1,
   cpu: 1,
   gpu: 1,

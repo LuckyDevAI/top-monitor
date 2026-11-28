@@ -14,6 +14,7 @@ export function createDefaultSettings(): WidgetSettings {
     accentColor: "#38bdf8",
     enabledModules: {
       clock: true,
+      analogClock: true,
       weather: true,
       cpu: true,
       gpu: true,

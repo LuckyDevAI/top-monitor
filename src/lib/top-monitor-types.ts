@@ -1,5 +1,6 @@
 export type ModuleId =
   | "clock"
+  | "analogClock"
   | "weather"
   | "cpu"
   | "gpu"

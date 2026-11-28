@@ -2,6 +2,7 @@ import type { Language, ModuleId } from "./top-monitor-types";
 
 export const MODULE_ORDER: ModuleId[] = [
   "clock",
+  "analogClock",
   "weather",
   "cpu",
   "gpu",
@@ -94,6 +95,7 @@ export const TRANSLATIONS = {
     noModulesActive: "Nessun modulo attivo. Apri le Impostazioni per attivare i tile.",
     modules: {
       clock: "Orologio & Data",
+      analogClock: "Orologio Rotondo",
       weather: "Meteo",
       cpu: "CPU",
       gpu: "GPU & RAM",
@@ -185,6 +187,7 @@ export const TRANSLATIONS = {
     noModulesActive: "No active modules. Open Settings to enable tiles.",
     modules: {
       clock: "Clock & Date",
+      analogClock: "Analog Clock",
       weather: "Weather",
       cpu: "CPU",
       gpu: "GPU & RAM",
