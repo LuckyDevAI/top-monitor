@@ -38,8 +38,13 @@ export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   streamDeck: 2,
 };
 
+// Moduli che occupano l'intera larghezza disponibile della griglia.
+export const FULL_WIDTH_MODULES: ReadonlySet<ModuleId> = new Set<ModuleId>(["analogClock"]);
+
 export function getModuleColSpan(moduleId: ModuleId, gridColumns: number): number {
-  return Math.min(MODULE_TILE_SIZE[moduleId], Math.max(1, gridColumns));
+  const columns = Math.max(1, gridColumns);
+  if (FULL_WIDTH_MODULES.has(moduleId)) return columns;
+  return Math.min(MODULE_TILE_SIZE[moduleId], columns);
 }
 
 function clamp(value: number, min: number, max: number): number {

@@ -49,10 +49,10 @@ export function AnalogClockTile({ lang, onCollapse }: AnalogClockTileProps) {
         />
       </div>
 
-      <div className="flex flex-1 items-center justify-center py-0.5">
+      <div className="flex min-h-[186px] flex-1 items-center justify-center py-0.5">
         <svg
           viewBox="0 0 100 100"
-          className="size-[92px] max-h-full max-w-full text-foreground"
+          className="aspect-square max-h-full w-full max-w-[340px] text-foreground"
           role="img"
           aria-label={t.modules.analogClock}
         >

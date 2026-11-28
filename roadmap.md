@@ -11,4 +11,5 @@
 - [x] Verificare il layout finale in browser, test automatici e commit finale
 - [x] Togliere il titolo dai moduli aperti, lasciando solo la freccia giu
 - [x] Ripristinare i titoli nei moduli aperti, escluso Orologio Rotondo
+- [x] Allargare l'Orologio Rotondo il più possibile (intera larghezza della griglia)
 - [ ] Spostamento libero dei moduli con cronologia delle ultime 10 posizioni e comando `< layout >` nel footer (in attesa di "CREA")

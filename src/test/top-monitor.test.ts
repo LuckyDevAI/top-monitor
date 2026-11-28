@@ -11,6 +11,7 @@ import { MODULE_ORDER } from "@/lib/i18n";
 import { createDefaultSettings } from "@/lib/xc-bridge";
 import {
   applyWindowResize,
+  FULL_WIDTH_MODULES,
   getAdaptiveColumns,
   getModuleColSpan,
   MODULE_TILE_SIZE,
@@ -106,6 +107,11 @@ describe("TOP MONITOR core rules", () => {
     expect(MODULE_TILE_SIZE.streamDeck).toBe(2);
     expect(getModuleColSpan("disks", 4)).toBe(2);
     expect(getModuleColSpan("disks", 1)).toBe(1);
+    // Orologio Rotondo: il più largo possibile, occupa tutta la riga
+    expect(FULL_WIDTH_MODULES.has("analogClock")).toBe(true);
+    expect(getModuleColSpan("analogClock", 4)).toBe(4);
+    expect(getModuleColSpan("analogClock", 6)).toBe(6);
+    expect(getModuleColSpan("analogClock", 1)).toBe(1);
     expect(getAdaptiveColumns(280)).toBe(1);
     expect(getAdaptiveColumns(400)).toBe(2);
     expect(getAdaptiveColumns(520)).toBe(3);
