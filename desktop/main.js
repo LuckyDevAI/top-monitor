@@ -57,7 +57,7 @@ const store = new Store({
       { id: "sd-4", label: "Explorer", kind: "app", target: "explorer.exe" },
     ],
     wizardCompleted: false,
-    bounds: { width: 620, height: 420 },
+    bounds: { width: 660, height: 480 },
   },
 });
 
@@ -296,7 +296,7 @@ function schedulePolling() {
 }
 
 function createWindow() {
-  const savedBounds = store.get("bounds") || { width: 620, height: 420 };
+  const savedBounds = store.get("bounds") || { width: 660, height: 480 };
   mainWindow = new BrowserWindow({
     width: savedBounds.width,
     height: savedBounds.height,

@@ -112,9 +112,9 @@ function createBrowserSimulator(): XcApi {
 
   function buildDisks(): DiskInfo[] {
     const fixed: DiskInfo[] = [
-      { letter: "C:", label: "Windows 11", usedGb: 392, totalGb: 931, freeGb: 539, usedPercent: 42, removable: false },
-      { letter: "D:", label: "Progetti & Media", usedGb: 1612, totalGb: 1862, freeGb: 250, usedPercent: 87, removable: false },
-      { letter: "E:", label: "Archivio Backup", usedGb: 912, totalGb: 950, freeGb: 38, usedPercent: 96, removable: false },
+      { letter: "C:", label: "Windows 11", usedGb: 392, totalGb: 931, freeGb: 539, usedPercent: 42, removable: false, smartDriveId: "nvme0" },
+      { letter: "D:", label: "Progetti & Media", usedGb: 1612, totalGb: 1862, freeGb: 250, usedPercent: 87, removable: false, smartDriveId: "nvme1" },
+      { letter: "E:", label: "Archivio Backup", usedGb: 912, totalGb: 950, freeGb: 38, usedPercent: 96, removable: false, smartDriveId: "sata0" },
     ];
     const removable: DiskInfo[] = [
       { letter: "F:", label: "SanDisk Extreme USB", usedGb: 148, totalGb: 238, freeGb: 90, usedPercent: 62, removable: true },

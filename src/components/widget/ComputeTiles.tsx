@@ -105,12 +105,15 @@ export function GpuTile({ lang, gpu, ram, onCollapse }: GpuTileProps) {
 
       <div className="space-y-1 border-t border-border/50 pt-1">
         <div className="flex items-baseline justify-between gap-1">
-          <span className="flex items-center gap-1 tabular-nums-mono text-xs font-semibold leading-none text-foreground">
+          <span className="flex shrink-0 items-center gap-1 tabular-nums-mono text-[11px] font-semibold leading-none text-foreground">
             <MemoryStick className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
             RAM {ram.usedPercent}%
           </span>
-          <span className="tabular-nums-mono truncate text-[9px] text-muted-foreground">
-            {ram.usedGb.toFixed(1)}/{ram.totalGb.toFixed(0)}G · {freeGb.toFixed(1)}G {t.freeSpace}
+          <span
+            className="tabular-nums-mono truncate text-[9px] text-muted-foreground"
+            title={`${freeGb.toFixed(1)} GB ${t.freeSpace}`}
+          >
+            {ram.usedGb.toFixed(1)}/{ram.totalGb.toFixed(0)}G
           </span>
         </div>
         <div className="h-1 w-full overflow-hidden rounded-full bg-secondary">
@@ -153,16 +156,22 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }:
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-1">
-        <div className="flex min-w-0 items-center gap-0.5">
-          <ArrowDown className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="tabular-nums-mono truncate text-[11px] font-semibold text-foreground">
+      <div className="space-y-0.5">
+        <div className="flex items-center justify-between gap-1">
+          <span className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
+            <ArrowDown className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
+            DL
+          </span>
+          <span className="tabular-nums-mono text-[11px] font-semibold leading-none text-foreground">
             {formatNetworkSpeed(network.downloadKbPerSec)}
           </span>
         </div>
-        <div className="flex min-w-0 items-center justify-end gap-0.5">
-          <ArrowUp className="size-2.5 shrink-0 text-status-ok" />
-          <span className="tabular-nums-mono truncate text-[11px] font-semibold text-foreground">
+        <div className="flex items-center justify-between gap-1">
+          <span className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
+            <ArrowUp className="size-2.5 shrink-0 text-status-ok" />
+            UL
+          </span>
+          <span className="tabular-nums-mono text-[11px] font-semibold leading-none text-foreground">
             {formatNetworkSpeed(network.uploadKbPerSec)}
           </span>
         </div>

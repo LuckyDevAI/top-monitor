@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import type { Language, SensorStatus, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
-import { formatMbPerSec, getDiskUsageSeverity } from "@/lib/formatters";
+import { formatMbPerSec, getDiskUsageSeverity, pairDisksWithSmart } from "@/lib/formatters";
 import { Switch } from "@/components/ui/switch";
 import { ModuleCollapseButton } from "./ModuleControls";
 
@@ -124,6 +124,8 @@ export function DisksTile({
   onCollapse,
 }: DisksTileProps) {
   const t = getStrings(lang);
+  const pairedDisks = pairDisksWithSmart(disks, smartEnabled ? smartDrives : []);
+
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
       <div className="flex items-center justify-between gap-1">
@@ -131,13 +133,22 @@ export function DisksTile({
           <HardDrive className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="truncate">{t.modules.disks}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-0.5">
-          <label className="flex cursor-pointer items-center gap-0.5 text-[9px] text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-1">
+          <label className="flex cursor-pointer items-center gap-0.5 text-[9px] text-muted-foreground" title={t.includeRemovable}>
             <Usb className="size-2.5" />
             <Switch
               checked={includeRemovable}
               onCheckedChange={onToggleRemovable}
               aria-label={t.includeRemovable}
+              className="scale-[0.65]"
+            />
+          </label>
+          <label className="flex cursor-pointer items-center gap-0.5 text-[9px] text-muted-foreground" title={t.smartEnabled}>
+            <Thermometer className="size-2.5" />
+            <Switch
+              checked={smartEnabled}
+              onCheckedChange={onToggleSmart}
+              aria-label={t.smartEnabled}
               className="scale-[0.65]"
             />
           </label>
@@ -158,8 +169,8 @@ export function DisksTile({
         </div>
       </div>
 
-      <div className="space-y-1">
-        {disks.map((disk) => {
+      <div className="flex flex-1 flex-col justify-center gap-1">
+        {pairedDisks.map(({ disk, smart }) => {
           const severity = getDiskUsageSeverity(disk.usedPercent);
           const barColor =
             severity === "critical"
@@ -167,6 +178,13 @@ export function DisksTile({
               : severity === "warning"
                 ? "var(--status-warn)"
                 : "var(--widget-accent)";
+          const tempColor =
+            smart && smart.tempC >= 60
+              ? "text-status-crit"
+              : smart && smart.tempC >= 50
+                ? "text-status-warn"
+                : "text-foreground";
+          const shortModel = smart ? smart.name.replace(/\s+\d+TB$/i, "") : "";
 
           return (
             <button
@@ -175,7 +193,7 @@ export function DisksTile({
               onClick={() => onOpenDrive(disk.letter)}
               className="group block w-full rounded bg-secondary/40 px-1.5 py-1 text-left transition-colors hover:bg-secondary/80"
             >
-              <div className="flex items-center justify-between gap-1 text-[10px]">
+              <div className="flex items-center justify-between gap-1.5 text-[10px]">
                 <div className="flex min-w-0 items-center gap-1">
                   <span className="tabular-nums-mono font-semibold text-foreground">
                     {disk.letter}
@@ -187,8 +205,23 @@ export function DisksTile({
                     </span>
                   )}
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <span className="tabular-nums-mono text-[9px] text-muted-foreground">
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {smart && (
+                    <span
+                      className="inline-flex items-center gap-1 rounded bg-background/60 px-1 py-0 text-[9px]"
+                      title={`${smart.bus} · ${smart.name} · ${smart.tempC}°C`}
+                    >
+                      <Thermometer className="size-2.5 shrink-0 text-muted-foreground" />
+                      <span className="text-muted-foreground">{smart.bus}</span>
+                      <span className="hidden max-w-[105px] truncate text-foreground/90 sm:inline">
+                        {shortModel}
+                      </span>
+                      <span className={`tabular-nums-mono font-semibold ${tempColor}`}>
+                        {smart.tempC}°C
+                      </span>
+                    </span>
+                  )}
+                  <span className="tabular-nums-mono min-w-[32px] text-right text-[9px] text-muted-foreground">
                     {disk.freeGb}G
                   </span>
                   <FolderOpen className="size-2.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
@@ -211,49 +244,6 @@ export function DisksTile({
             </button>
           );
         })}
-      </div>
-
-      <div className="space-y-1 border-t border-border/50 pt-1">
-        <div className="flex items-center justify-between gap-1">
-          <span className="flex items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
-            <Thermometer className="size-2.5" style={{ color: "var(--widget-accent)" }} />
-            SMART
-          </span>
-          <Switch
-            checked={smartEnabled}
-            onCheckedChange={onToggleSmart}
-            aria-label={t.smartEnabled}
-            className="scale-[0.6]"
-          />
-        </div>
-        {!smartEnabled ? (
-          <div className="text-[9px] text-muted-foreground">{t.smartOff}</div>
-        ) : (
-          <div className="space-y-0.5">
-            {smartDrives.map((d) => {
-              const tempColor =
-                d.tempC >= 60
-                  ? "text-status-crit"
-                  : d.tempC >= 50
-                    ? "text-status-warn"
-                    : "text-foreground";
-              return (
-                <div
-                  key={d.id}
-                  className="flex items-center justify-between gap-1 rounded bg-secondary/35 px-1.5 py-0.5 text-[9px]"
-                >
-                  <span className="flex min-w-0 items-center gap-1 truncate font-medium text-foreground">
-                    <Thermometer className="size-2.5 shrink-0 text-muted-foreground" />
-                    <span className="truncate">{d.name}</span>
-                  </span>
-                  <span className={`tabular-nums-mono shrink-0 font-semibold ${tempColor}`}>
-                    {d.tempC}°C
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
     </section>
   );
@@ -296,15 +286,15 @@ export function DiskIoTile({ lang, enabled, diskIo, onToggle, onCollapse }: Disk
       ) : (
         <div className="space-y-1">
           <div className="grid grid-cols-2 gap-1">
-            <div className="rounded bg-secondary/50 px-1.5 py-0.5">
+            <div className="rounded bg-secondary/50 px-1 py-0.5">
               <div className="text-[8px] uppercase text-muted-foreground">{t.read}</div>
-              <div className="tabular-nums-mono truncate text-[11px] font-semibold text-foreground">
+              <div className="tabular-nums-mono truncate text-[10px] font-semibold text-foreground">
                 {formatMbPerSec(diskIo.totalReadMbPerSec)}
               </div>
             </div>
-            <div className="rounded bg-secondary/50 px-1.5 py-0.5">
+            <div className="rounded bg-secondary/50 px-1 py-0.5">
               <div className="text-[8px] uppercase text-muted-foreground">{t.write}</div>
-              <div className="tabular-nums-mono truncate text-[11px] font-semibold text-foreground">
+              <div className="tabular-nums-mono truncate text-[10px] font-semibold text-foreground">
                 {formatMbPerSec(diskIo.totalWriteMbPerSec)}
               </div>
             </div>

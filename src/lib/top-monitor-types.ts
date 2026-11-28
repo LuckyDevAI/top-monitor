@@ -59,6 +59,7 @@ export interface DiskInfo {
   freeGb: number;
   usedPercent: number;
   removable: boolean;
+  smartDriveId?: string;
 }
 
 export interface SmartDriveTemp {

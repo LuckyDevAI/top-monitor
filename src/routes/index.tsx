@@ -14,6 +14,8 @@ import { getStrings, MODULE_ORDER } from "@/lib/i18n";
 import {
   applyWindowResize,
   getAdaptiveColumns,
+  getModuleColSpan,
+  getSquareRowHeight,
   WIDGET_DEFAULT_WIDTH,
   WIDGET_MAX_WIDTH,
   WIDGET_MIN_HEIGHT,
@@ -89,7 +91,8 @@ function TopMonitorPage() {
   const [windowPos, setWindowPos] = useState<{ x: number; y: number } | null>(null);
   const [windowWidth, setWindowWidth] = useState(WIDGET_DEFAULT_WIDTH);
   const [windowHeight, setWindowHeight] = useState<number | null>(null);
-  const [gridColumns, setGridColumns] = useState(3);
+  const [gridColumns, setGridColumns] = useState(4);
+  const [squareRowHeight, setSquareRowHeight] = useState(138);
 
   const widgetRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -164,7 +167,11 @@ function TopMonitorPage() {
     if (!el || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width;
-      if (width && width > 0) setGridColumns(getAdaptiveColumns(width));
+      if (width && width > 0) {
+        const cols = getAdaptiveColumns(width);
+        setGridColumns(cols);
+        setSquareRowHeight(getSquareRowHeight(width, cols));
+      }
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -378,6 +385,7 @@ function TopMonitorPage() {
     >
       <div
         ref={widgetRef}
+        data-widget-root="true"
         className={`flex flex-col overflow-hidden rounded-xl bg-background/95 shadow-2xl ${
           isElectron ? "h-full w-full" : isFloatingDesktop ? "absolute" : "relative w-full"
         }`}
@@ -461,127 +469,149 @@ function TopMonitorPage() {
             {activeModules.length > 0 && (
               <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-1.5">
                 <div
-                  className={`grid gap-1.5 ${
+                  className={`grid grid-flow-dense gap-1.5 ${
                     windowHeight !== null || isElectron ? "min-h-full auto-rows-fr" : ""
                   }`}
                   style={{
                     gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
+                    gridAutoRows:
+                      windowHeight !== null || isElectron
+                        ? undefined
+                        : `minmax(${squareRowHeight}px, auto)`,
                   }}
                 >
-                {settings.enabledModules.clock && (
-                  <ClockTile
-                    lang={settings.language}
-                    timeZones={settings.timeZones}
-                    onUpdateTimeZones={(timeZones) => void updateSettings({ timeZones })}
-                    onCollapse={() => toggleModule("clock", false)}
-                  />
-                )}
-
-                {settings.enabledModules.weather && (
-                  <WeatherTile
-                    settings={settings}
-                    onUpdateWeather={(patch) => void updateSettings(patch)}
-                    onCollapse={() => toggleModule("weather", false)}
-                  />
-                )}
-
-                {settings.enabledModules.cpu && telemetry && (
-                  <CpuTile
-                    lang={settings.language}
-                    cpu={telemetry.cpu}
-                    history={cpuHist}
-                    onCollapse={() => toggleModule("cpu", false)}
-                  />
-                )}
-
-                {settings.enabledModules.gpu && telemetry && (
-                  <GpuTile
-                    lang={settings.language}
-                    gpu={telemetry.gpu}
-                    ram={telemetry.ram}
-                    onCollapse={() => toggleModule("gpu", false)}
-                  />
-                )}
-
-                {settings.enabledModules.network && telemetry && (
-                  <NetworkTile
-                    lang={settings.language}
-                    network={telemetry.network}
-                    dlHistory={dlHist}
-                    ulHistory={ulHist}
-                    onCollapse={() => toggleModule("network", false)}
-                  />
-                )}
-
-                {settings.enabledModules.thermals && telemetry && (
-                  <ThermalsTile
-                    lang={settings.language}
-                    sensorStatus={telemetry.sensorStatus}
-                    thermals={telemetry.thermals}
-                    onRequestElevation={async () => {
-                      const res = await getXcBridge().requestSensorElevation();
-                      if (res.ok) toast(t.sensorElevated);
-                    }}
-                    onCollapse={() => toggleModule("thermals", false)}
-                  />
-                )}
-
-                {settings.enabledModules.diskIo && telemetry && (
-                  <DiskIoTile
-                    lang={settings.language}
-                    enabled={settings.diskIoEnabled}
-                    diskIo={telemetry.diskIo}
-                    onToggle={(diskIoEnabled) => void updateSettings({ diskIoEnabled })}
-                    onCollapse={() => toggleModule("diskIo", false)}
-                  />
-                )}
-
-                {settings.enabledModules.disks && telemetry && (
-                  <DisksTile
-                    lang={settings.language}
-                    disks={telemetry.disks}
-                    smartDrives={telemetry.smart}
-                    smartEnabled={settings.smartEnabled}
-                    includeRemovable={settings.includeRemovableDisks}
-                    onToggleRemovable={(includeRemovableDisks) =>
-                      void updateSettings({ includeRemovableDisks })
+                  {activeModules.map((id) => {
+                    const span = getModuleColSpan(id, gridColumns);
+                    let content: React.ReactNode = null;
+                    if (id === "clock") {
+                      content = (
+                        <ClockTile
+                          lang={settings.language}
+                          timeZones={settings.timeZones}
+                          onUpdateTimeZones={(timeZones) => void updateSettings({ timeZones })}
+                          onCollapse={() => toggleModule("clock", false)}
+                        />
+                      );
+                    } else if (id === "weather") {
+                      content = (
+                        <WeatherTile
+                          settings={settings}
+                          onUpdateWeather={(patch) => void updateSettings(patch)}
+                          onCollapse={() => toggleModule("weather", false)}
+                        />
+                      );
+                    } else if (id === "cpu" && telemetry) {
+                      content = (
+                        <CpuTile
+                          lang={settings.language}
+                          cpu={telemetry.cpu}
+                          history={cpuHist}
+                          onCollapse={() => toggleModule("cpu", false)}
+                        />
+                      );
+                    } else if (id === "gpu" && telemetry) {
+                      content = (
+                        <GpuTile
+                          lang={settings.language}
+                          gpu={telemetry.gpu}
+                          ram={telemetry.ram}
+                          onCollapse={() => toggleModule("gpu", false)}
+                        />
+                      );
+                    } else if (id === "network" && telemetry) {
+                      content = (
+                        <NetworkTile
+                          lang={settings.language}
+                          network={telemetry.network}
+                          dlHistory={dlHist}
+                          ulHistory={ulHist}
+                          onCollapse={() => toggleModule("network", false)}
+                        />
+                      );
+                    } else if (id === "thermals" && telemetry) {
+                      content = (
+                        <ThermalsTile
+                          lang={settings.language}
+                          sensorStatus={telemetry.sensorStatus}
+                          thermals={telemetry.thermals}
+                          onRequestElevation={async () => {
+                            const res = await getXcBridge().requestSensorElevation();
+                            if (res.ok) toast(t.sensorElevated);
+                          }}
+                          onCollapse={() => toggleModule("thermals", false)}
+                        />
+                      );
+                    } else if (id === "diskIo" && telemetry) {
+                      content = (
+                        <DiskIoTile
+                          lang={settings.language}
+                          enabled={settings.diskIoEnabled}
+                          diskIo={telemetry.diskIo}
+                          onToggle={(diskIoEnabled) => void updateSettings({ diskIoEnabled })}
+                          onCollapse={() => toggleModule("diskIo", false)}
+                        />
+                      );
+                    } else if (id === "calendar") {
+                      content = (
+                        <CalendarTile
+                          settings={settings}
+                          events={events}
+                          offline={calOffline}
+                          onOpenCalendarLink={(url) => void getXcBridge().openExternal(url)}
+                          onOpenCalendarWizard={() => {
+                            setWizardStep(2);
+                            setWizardOpen(true);
+                          }}
+                          onCollapse={() => toggleModule("calendar", false)}
+                        />
+                      );
+                    } else if (id === "disks" && telemetry) {
+                      content = (
+                        <DisksTile
+                          lang={settings.language}
+                          disks={telemetry.disks}
+                          smartDrives={telemetry.smart}
+                          smartEnabled={settings.smartEnabled}
+                          includeRemovable={settings.includeRemovableDisks}
+                          onToggleRemovable={(includeRemovableDisks) =>
+                            void updateSettings({ includeRemovableDisks })
+                          }
+                          onToggleSmart={(smartEnabled) => void updateSettings({ smartEnabled })}
+                          onRefresh={() => void getXcBridge().refreshDisks()}
+                          onOpenDrive={(letter) => void handleOpenDrive(letter)}
+                          onCollapse={() => toggleModule("disks", false)}
+                        />
+                      );
+                    } else if (id === "streamDeck" && telemetry) {
+                      content = (
+                        <StreamDeckTile
+                          lang={settings.language}
+                          audio={telemetry.audio}
+                          buttons={settings.streamDeckButtons}
+                          onVolumeChange={(v) => void getXcBridge().setVolume(v)}
+                          onToggleMute={() => void getXcBridge().toggleMute()}
+                          onMediaControl={(act) => void getXcBridge().mediaControl(act)}
+                          onLaunch={(btn) => void handleLaunch(btn)}
+                          onUpdateButtons={(streamDeckButtons) =>
+                            void updateSettings({ streamDeckButtons })
+                          }
+                          onCollapse={() => toggleModule("streamDeck", false)}
+                        />
+                      );
                     }
-                    onToggleSmart={(smartEnabled) => void updateSettings({ smartEnabled })}
-                    onRefresh={() => void getXcBridge().refreshDisks()}
-                    onOpenDrive={(letter) => void handleOpenDrive(letter)}
-                    onCollapse={() => toggleModule("disks", false)}
-                  />
-                )}
-
-                {settings.enabledModules.calendar && (
-                  <CalendarTile
-                    settings={settings}
-                    events={events}
-                    offline={calOffline}
-                    onOpenCalendarLink={(url) => void getXcBridge().openExternal(url)}
-                    onOpenCalendarWizard={() => {
-                      setWizardStep(2);
-                      setWizardOpen(true);
-                    }}
-                    onCollapse={() => toggleModule("calendar", false)}
-                  />
-                )}
-
-                {settings.enabledModules.streamDeck && telemetry && (
-                  <StreamDeckTile
-                    lang={settings.language}
-                    audio={telemetry.audio}
-                    buttons={settings.streamDeckButtons}
-                    onVolumeChange={(v) => void getXcBridge().setVolume(v)}
-                    onToggleMute={() => void getXcBridge().toggleMute()}
-                    onMediaControl={(act) => void getXcBridge().mediaControl(act)}
-                    onLaunch={(btn) => void handleLaunch(btn)}
-                    onUpdateButtons={(streamDeckButtons) =>
-                      void updateSettings({ streamDeckButtons })
-                    }
-                    onCollapse={() => toggleModule("streamDeck", false)}
-                  />
-                )}
+                    if (!content) return null;
+                    return (
+                      <div
+                        key={id}
+                        data-module-id={id}
+                        data-module-size={span}
+                        className="min-w-0"
+                        style={{ gridColumn: `span ${span} / span ${span}` }}
+                      >
+                        {content}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}

@@ -5,4 +5,7 @@
 - [x] Unire Spazio Dischi e Temperature Dischi (SMART) in un solo modulo
 - [x] Aggiungere il collegamento al Calendario
 - [x] Unire RAM e GPU in un solo modulo
+- [x] Mostrare tipo disco e temperatura SMART sulla riga di ogni disco fisso, a sinistra dello spazio libero
+- [x] Layout moduli a 2 misure (1 Quadrato e 2 Quadrati / Doppio Quadrato) con griglia adattiva
+- [x] Cambiare la scritta del footer in "FREE FOR YOU APPRENTICE.TECHNOLOGY"
 - [x] Verificare il layout finale in browser, test automatici e commit finale

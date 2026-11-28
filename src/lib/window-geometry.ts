@@ -1,4 +1,7 @@
+import type { ModuleId } from "./top-monitor-types";
+
 export type ResizeEdge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
+export type ModuleSize = 1 | 2;
 
 export interface WindowRect {
   x: number;
@@ -19,7 +22,24 @@ export interface ResizeLimits {
 export const WIDGET_MIN_WIDTH = 260;
 export const WIDGET_MAX_WIDTH = 1400;
 export const WIDGET_MIN_HEIGHT = 170;
-export const WIDGET_DEFAULT_WIDTH = 620;
+export const WIDGET_DEFAULT_WIDTH = 660;
+
+export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
+  clock: 1,
+  weather: 1,
+  cpu: 1,
+  gpu: 1,
+  network: 1,
+  thermals: 1,
+  diskIo: 1,
+  calendar: 1,
+  disks: 2,
+  streamDeck: 2,
+};
+
+export function getModuleColSpan(moduleId: ModuleId, gridColumns: number): number {
+  return Math.min(MODULE_TILE_SIZE[moduleId], Math.max(1, gridColumns));
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -74,9 +94,15 @@ export function applyWindowResize(
 }
 
 export function getAdaptiveColumns(containerWidth: number): number {
-  if (containerWidth >= 960) return 5;
-  if (containerWidth >= 740) return 4;
-  if (containerWidth >= 510) return 3;
-  if (containerWidth >= 330) return 2;
+  if (containerWidth >= 900) return 6;
+  if (containerWidth >= 610) return 4;
+  if (containerWidth >= 460) return 3;
+  if (containerWidth >= 310) return 2;
   return 1;
+}
+
+export function getSquareRowHeight(containerWidth: number, columns: number, gap = 6): number {
+  if (columns <= 1) return 112;
+  const cellWidth = (containerWidth - gap * (columns - 1)) / columns;
+  return Math.round(Math.max(114, Math.min(156, cellWidth * 0.88)));
 }

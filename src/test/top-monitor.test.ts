@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   formatNetworkSpeed,
   getDiskUsageSeverity,
+  pairDisksWithSmart,
   parseIcsEvents,
 } from "@/lib/formatters";
 import { MODULE_ORDER } from "@/lib/i18n";
 import { createDefaultSettings } from "@/lib/xc-bridge";
-import { applyWindowResize, getAdaptiveColumns } from "@/lib/window-geometry";
+import {
+  applyWindowResize,
+  getAdaptiveColumns,
+  getModuleColSpan,
+  MODULE_TILE_SIZE,
+} from "@/lib/window-geometry";
 
 describe("TOP MONITOR core rules", () => {
   it("classifies disk usage thresholds (<85 normal, >=85 warning/orange, >=95 critical/red)", () => {
@@ -73,11 +79,19 @@ describe("TOP MONITOR core rules", () => {
     expect(clamped).toEqual({ x: 560, y: 350, width: 260, height: 170 });
   });
 
-  it("adapts module column layout (50% = 2 cols, 33% = 3 cols) to resized widget width", () => {
+  it("assigns 1-square and 2-square module sizes and adapts columns to widget width", () => {
+    expect(MODULE_TILE_SIZE.cpu).toBe(1);
+    expect(MODULE_TILE_SIZE.network).toBe(1);
+    expect(MODULE_TILE_SIZE.gpu).toBe(1);
+    expect(MODULE_TILE_SIZE.disks).toBe(2);
+    expect(MODULE_TILE_SIZE.streamDeck).toBe(2);
+    expect(getModuleColSpan("disks", 4)).toBe(2);
+    expect(getModuleColSpan("disks", 1)).toBe(1);
     expect(getAdaptiveColumns(280)).toBe(1);
-    expect(getAdaptiveColumns(420)).toBe(2);
-    expect(getAdaptiveColumns(600)).toBe(3);
-    expect(getAdaptiveColumns(780)).toBe(4);
+    expect(getAdaptiveColumns(400)).toBe(2);
+    expect(getAdaptiveColumns(520)).toBe(3);
+    expect(getAdaptiveColumns(640)).toBe(4);
+    expect(getAdaptiveColumns(920)).toBe(6);
   });
 
   it("unifies Disks+SMART and GPU+RAM into single compact modules", () => {
@@ -86,6 +100,25 @@ describe("TOP MONITOR core rules", () => {
     expect(MODULE_ORDER).toContain("gpu");
     expect(MODULE_ORDER as string[]).not.toContain("ram");
     expect(MODULE_ORDER).toHaveLength(10);
+  });
+
+  it("pairs SMART drive type and temperature inline with each fixed disk and skips removable USB drives", () => {
+    const paired = pairDisksWithSmart(
+      [
+        { letter: "C:", label: "Windows", usedGb: 400, totalGb: 1000, freeGb: 600, usedPercent: 40, removable: false, smartDriveId: "nvme0" },
+        { letter: "F:", label: "USB", usedGb: 50, totalGb: 100, freeGb: 50, usedPercent: 50, removable: true },
+        { letter: "D:", label: "Data", usedGb: 200, totalGb: 1000, freeGb: 800, usedPercent: 20, removable: false },
+      ],
+      [
+        { id: "nvme0", name: "Samsung 990 PRO 2TB", bus: "NVMe", tempC: 48, health: "OK" },
+        { id: "sata0", name: "Crucial MX500 2TB", bus: "SATA", tempC: 34, health: "OK" },
+      ],
+    );
+    expect(paired[0]?.smart?.name).toBe("Samsung 990 PRO 2TB");
+    expect(paired[0]?.smart?.tempC).toBe(48);
+    expect(paired[1]?.smart).toBeNull();
+    expect(paired[2]?.smart?.name).toBe("Crucial MX500 2TB");
+    expect(paired[2]?.smart?.tempC).toBe(34);
   });
 
   it("provides a default direct calendar link in widget settings", () => {

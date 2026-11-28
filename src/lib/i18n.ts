@@ -7,16 +7,16 @@ export const MODULE_ORDER: ModuleId[] = [
   "gpu",
   "network",
   "thermals",
-  "disks",
   "diskIo",
   "calendar",
+  "disks",
   "streamDeck",
 ];
 
 export const TRANSLATIONS = {
   it: {
     appTitle: "TOP MONITOR",
-    footerText: "FREE FROM APPRENTICE.TECHNOLOGY",
+    footerText: "FREE FOR YOU APPRENTICE.TECHNOLOGY",
     modeSimulated: "Modalità Browser (Simulazione Hardware)",
     modeElectron: "Modalità Desktop Windows (Electron)",
     sensorElevated: "Sensori hardware elevati attivi",
@@ -107,7 +107,7 @@ export const TRANSLATIONS = {
   },
   en: {
     appTitle: "TOP MONITOR",
-    footerText: "FREE FROM APPRENTICE.TECHNOLOGY",
+    footerText: "FREE FOR YOU APPRENTICE.TECHNOLOGY",
     modeSimulated: "Browser Mode (Hardware Simulation)",
     modeElectron: "Windows Desktop Mode (Electron)",
     sensorElevated: "Elevated hardware sensors active",

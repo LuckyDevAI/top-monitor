@@ -1,4 +1,4 @@
-import type { CalendarEventItem, Language } from "./top-monitor-types";
+import type { CalendarEventItem, DiskInfo, Language, SmartDriveTemp } from "./top-monitor-types";
 
 export type DiskSeverity = "normal" | "warning" | "critical";
 
@@ -6,6 +6,27 @@ export function getDiskUsageSeverity(usedPercent: number): DiskSeverity {
   if (usedPercent >= 95) return "critical";
   if (usedPercent >= 85) return "warning";
   return "normal";
+}
+
+export interface DiskWithSmart {
+  disk: DiskInfo;
+  smart: SmartDriveTemp | null;
+}
+
+export function pairDisksWithSmart(
+  disks: DiskInfo[],
+  smartDrives: SmartDriveTemp[],
+): DiskWithSmart[] {
+  let fixedIdx = 0;
+  return disks.map((disk) => {
+    if (disk.removable) return { disk, smart: null };
+    const byId = disk.smartDriveId
+      ? smartDrives.find((s) => s.id === disk.smartDriveId) ?? null
+      : null;
+    const matched = byId ?? smartDrives[fixedIdx] ?? null;
+    fixedIdx += 1;
+    return { disk, smart: matched };
+  });
 }
 
 export function formatNetworkSpeed(kbPerSec: number): string {
