@@ -145,26 +145,73 @@ function getPrimaryNetInterface() {
   return { interfaceName: "LAN", localIp: "127.0.0.1" };
 }
 
-function sampleLinuxNetKb() {
+let previousWindowsNetwork = null;
+
+function queryWindowsNetwork() {
+  const script = `
+    [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
+    $adapters = @(Get-NetAdapter | Where-Object { $_.Status -eq 'Up' })
+    $routes = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object @{Expression={ $_.RouteMetric + $_.InterfaceMetric }})
+    $adapter = $null
+    foreach ($route in $routes) {
+      $adapter = $adapters | Where-Object { $_.ifIndex -eq $route.ifIndex } | Select-Object -First 1
+      if ($adapter) { break }
+    }
+    if (-not $adapter) { $adapter = $adapters | Sort-Object @{Expression={ -not $_.HardwareInterface }}, ifIndex | Select-Object -First 1 }
+    if ($adapter) {
+      $stats = $adapter | Get-NetAdapterStatistics
+      [PSCustomObject]@{ id=$adapter.ifIndex; name=$adapter.Name; description=$adapter.InterfaceDescription; rx=$stats.ReceivedBytes; tx=$stats.SentBytes } | ConvertTo-Json -Compress
+    }
+  `;
+  return new Promise((resolve) => {
+    execFile("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", script], { windowsHide: true, timeout: 5000 }, (error, stdout) => {
+      const offline = { interfaceName: "LAN —", localIp: "", downloadKbPerSec: 0, uploadKbPerSec: 0 };
+      try {
+        if (error) throw error;
+        const adapter = JSON.parse(stdout);
+        const now = Date.now();
+        let downloadKbPerSec = 0;
+        let uploadKbPerSec = 0;
+        if (previousWindowsNetwork?.id === adapter.id && now > previousWindowsNetwork.ts) {
+          const seconds = (now - previousWindowsNetwork.ts) / 1000;
+          downloadKbPerSec = Math.max(0, (adapter.rx - previousWindowsNetwork.rx) / 1024 / seconds);
+          uploadKbPerSec = Math.max(0, (adapter.tx - previousWindowsNetwork.tx) / 1024 / seconds);
+        }
+        previousWindowsNetwork = { id: adapter.id, rx: adapter.rx, tx: adapter.tx, ts: now };
+        resolve({
+          interfaceName: [adapter.name, adapter.description].filter(Boolean).join(" · "),
+          localIp: "",
+          downloadKbPerSec: Math.round(downloadKbPerSec),
+          uploadKbPerSec: Math.round(uploadKbPerSec),
+        });
+      } catch {
+        previousWindowsNetwork = null;
+        resolve(offline);
+      }
+    });
+  });
+}
+
+function sampleLinuxNetKb(interfaceName) {
   try {
     const text = fs.readFileSync("/proc/net/dev", "utf8");
     let rx = 0;
     let tx = 0;
     for (const line of text.split("\n").slice(2)) {
       const parts = line.trim().split(/[:\s]+/);
-      if (parts.length < 10 || parts[0] === "lo") continue;
+      if (parts.length < 10 || parts[0] !== interfaceName) continue;
       rx += Number(parts[1] || 0);
       tx += Number(parts[9] || 0);
     }
     const now = Date.now();
     let dl = 0;
     let ul = 0;
-    if (prevNetSample && now > prevNetSample.ts) {
+    if (prevNetSample?.interfaceName === interfaceName && now > prevNetSample.ts) {
       const dt = (now - prevNetSample.ts) / 1000;
       dl = Math.max(0, Math.round((rx - prevNetSample.rx) / 1024 / dt));
       ul = Math.max(0, Math.round((tx - prevNetSample.tx) / 1024 / dt));
     }
-    prevNetSample = { rx, tx, ts: now };
+    prevNetSample = { rx, tx, ts: now, interfaceName };
     return { downloadKbPerSec: dl, uploadKbPerSec: ul };
   } catch {
     return { downloadKbPerSec: 0, uploadKbPerSec: 0 };
@@ -245,13 +292,15 @@ function queryDisks() {
   });
 }
 
-function buildTelemetry() {
+async function buildTelemetry() {
   const cpu = sampleCpuPercent();
   const totalMemGb = Number((os.totalmem() / 1073741824).toFixed(1));
   const freeMemGb = Number((os.freemem() / 1073741824).toFixed(1));
   const usedMemGb = Number(Math.max(0, totalMemGb - freeMemGb).toFixed(1));
   const netInfo = getPrimaryNetInterface();
-  const netSpeed = process.platform === "linux" ? sampleLinuxNetKb() : { downloadKbPerSec: 0, uploadKbPerSec: 0 };
+  const network = process.platform === "win32"
+    ? await queryWindowsNetwork()
+    : { ...netInfo, ...(process.platform === "linux" ? sampleLinuxNetKb(netInfo.interfaceName) : { downloadKbPerSec: 0, uploadKbPerSec: 0 }) };
 
   return {
     timestamp: Date.now(),
@@ -263,7 +312,7 @@ function buildTelemetry() {
       totalGb: totalMemGb,
       usedPercent: totalMemGb > 0 ? Math.round((usedMemGb / totalMemGb) * 100) : 0,
     },
-    network: { ...netInfo, ...netSpeed },
+    network,
     thermals: { cpuTempC: null, gpuTempC: null, fans: [] },
     disks: latestDisks,
     smart: [],
@@ -367,9 +416,9 @@ function createWindow() {
       mainWindow.hide();
     }
   });
-  pollTimer = setInterval(() => {
+  pollTimer = setInterval(async () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send("xc:telemetry", buildTelemetry());
+      mainWindow.webContents.send("xc:telemetry", await buildTelemetry());
     }
   }, 1500);
 }

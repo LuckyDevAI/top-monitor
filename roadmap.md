@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Rimuovere IP e mostrare solo in basso il nome completo della LAN attiva, con rilevamento desktop e anteprima Realtek; prove con contatori simulati, verifica hardware sul PC non disponibile
+- [x] Applicare e verificare scala rete con gradini 5, 50 e 500 MB/s e livelli Gb/s; 22 test e 10 scenari browser verificati
+
 - [x] Scelta libera delle città per i fusi orari con ricerca e ultime 8 città memorizzate; scelta e riapertura verificate
 
 - [x] Ridurre tutti i moduli al 33%–50% di ingombro

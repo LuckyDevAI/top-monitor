@@ -157,9 +157,6 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }:
           <span className="truncate">{t.modules.network}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <span className="tabular-nums-mono text-[9px] text-muted-foreground">
-            {network.localIp}
-          </span>
           <ModuleCollapseButton
             label={t.collapseModule}
             moduleName={t.modules.network}
@@ -196,7 +193,9 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }:
         </div>
         <Sparkline data={dlHistory} secondaryData={ulHistory} max={scale.maxKbPerSec} height={24} />
       </div>
-      <div className="truncate text-[9px] text-muted-foreground">{network.interfaceName}</div>
+      <div className="min-w-0 break-words text-[9px] leading-tight text-muted-foreground" title={network.interfaceName}>
+        {network.interfaceName}
+      </div>
     </section>
   );
 }

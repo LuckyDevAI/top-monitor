@@ -1,5 +1,5 @@
 const path = require("node:path");
-const { spawn } = require("node:child_process");
+const { spawn, execFile } = require("node:child_process");
 const {
   app,
   BrowserWindow,
@@ -207,38 +207,82 @@ async function queryWindowsDisks() {
   });
 }
 
+let previousWindowsNetwork = null;
+
+function queryWindowsNetwork() {
+  const script = `
+    [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
+    $adapters = @(Get-NetAdapter | Where-Object { $_.Status -eq 'Up' })
+    $routes = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object @{Expression={ $_.RouteMetric + $_.InterfaceMetric }})
+    $adapter = $null
+    foreach ($route in $routes) {
+      $adapter = $adapters | Where-Object { $_.ifIndex -eq $route.ifIndex } | Select-Object -First 1
+      if ($adapter) { break }
+    }
+    if (-not $adapter) { $adapter = $adapters | Sort-Object @{Expression={ -not $_.HardwareInterface }}, ifIndex | Select-Object -First 1 }
+    if ($adapter) {
+      $stats = $adapter | Get-NetAdapterStatistics
+      [PSCustomObject]@{ id=$adapter.ifIndex; name=$adapter.Name; description=$adapter.InterfaceDescription; rx=$stats.ReceivedBytes; tx=$stats.SentBytes } | ConvertTo-Json -Compress
+    }
+  `;
+  return new Promise((resolve) => {
+    execFile("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", script], { windowsHide: true, timeout: 5000 }, (error, stdout) => {
+      const offline = { interfaceName: "LAN —", localIp: "", downloadKbPerSec: 0, uploadKbPerSec: 0 };
+      try {
+        if (error) throw error;
+        const adapter = JSON.parse(stdout);
+        const now = Date.now();
+        let downloadKbPerSec = 0;
+        let uploadKbPerSec = 0;
+        if (previousWindowsNetwork?.id === adapter.id && now > previousWindowsNetwork.ts) {
+          const seconds = (now - previousWindowsNetwork.ts) / 1000;
+          downloadKbPerSec = Math.max(0, (adapter.rx - previousWindowsNetwork.rx) / 1024 / seconds);
+          uploadKbPerSec = Math.max(0, (adapter.tx - previousWindowsNetwork.tx) / 1024 / seconds);
+        }
+        previousWindowsNetwork = { id: adapter.id, rx: adapter.rx, tx: adapter.tx, ts: now };
+        resolve({
+          interfaceName: [adapter.name, adapter.description].filter(Boolean).join(" · "),
+          localIp: "",
+          downloadKbPerSec: Math.round(downloadKbPerSec),
+          uploadKbPerSec: Math.round(uploadKbPerSec),
+        });
+      } catch {
+        previousWindowsNetwork = null;
+        resolve(offline);
+      }
+    });
+  });
+}
+
 async function collectTelemetry() {
   if (!cachedStaticInfo) {
-    const [cpuInfo, gpuInfo, netIfaces] = await Promise.all([
+    const [cpuInfo, gpuInfo] = await Promise.all([
       si.cpu(),
       si.graphics(),
-      si.networkInterfaces(),
     ]);
     const primaryGpu = gpuInfo.controllers?.[0];
-    const activeNet = (Array.isArray(netIfaces) ? netIfaces : []).find(
-      (n) => !n.internal && n.operstate === "up" && n.ip4,
-    );
     cachedStaticInfo = {
       cpuName: `${cpuInfo.manufacturer} ${cpuInfo.brand}`.trim(),
       cores: cpuInfo.physicalCores || cpuInfo.cores || 4,
       threads: cpuInfo.cores || 8,
       gpuName: primaryGpu?.model || "Windows GPU",
       vramTotalGb: primaryGpu?.vram ? Number((primaryGpu.vram / 1024).toFixed(1)) : 8,
-      ifaceName: activeNet?.ifaceName || "LAN",
-      localIp: activeNet?.ip4 || "127.0.0.1",
     };
   }
 
-  const [load, speed, mem, netStats, graphics] = await Promise.all([
+  const activeIface = process.platform === "win32" ? null : await si.networkInterfaceDefault();
+  const [load, speed, mem, network, graphics, netIfaces] = await Promise.all([
     si.currentLoad(),
     si.cpuCurrentSpeed(),
     si.mem(),
-    si.networkStats(),
+    process.platform === "win32" ? queryWindowsNetwork() : si.networkStats(activeIface),
     si.graphics(),
+    process.platform === "win32" ? Promise.resolve([]) : si.networkInterfaces(),
   ]);
 
   const primaryGpu = graphics.controllers?.[0];
-  const net = netStats?.[0];
+  const net = Array.isArray(network) ? network[0] : null;
+  const adapter = netIfaces.find((n) => n.iface === activeIface);
   let sidecarSensors = null;
   let sidecarAudio = { volume: 50, muted: false, playing: false, trackLabel: "Windows Audio" };
   let sensorStatus = store.get("advancedSensors") ? "basic" : "offline";
@@ -289,12 +333,12 @@ async function collectTelemetry() {
       totalGb,
       usedPercent: totalGb > 0 ? Math.round((usedGb / totalGb) * 100) : 0,
     },
-    network: {
-      interfaceName: cachedStaticInfo.ifaceName,
-      localIp: cachedStaticInfo.localIp,
+    network: Array.isArray(network) ? {
+      interfaceName: [activeIface, adapter?.ifaceName].filter(Boolean).filter((v, i, all) => all.indexOf(v) === i).join(" · ") || "LAN —",
+      localIp: adapter?.ip4 || "",
       downloadKbPerSec: Math.round(Math.max(0, (net?.rx_sec || 0) / 1024)),
       uploadKbPerSec: Math.round(Math.max(0, (net?.tx_sec || 0) / 1024)),
-    },
+    } : network,
     thermals: {
       cpuTempC: sidecarSensors?.cpuTempC ?? null,
       gpuTempC: sidecarSensors?.gpuTempC ?? null,

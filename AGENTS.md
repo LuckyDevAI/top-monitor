@@ -31,7 +31,8 @@ use the editor.
 
 ## Architecture Decisions
 
-- **Network graph scale**: Compute shared upload/download chart limits from the current telemetry history in `network-scale.ts`, converting binary KB/s to decimal bit-rate tiers; this keeps the graph readable and prevents confusing byte rates with Ethernet link speeds.
+- **Network graph scale**: Compute shared upload/download chart limits from current history in `network-scale.ts`; byte-rate tiers match the binary MB/s readout, while Ethernet Gb/s tiers use decimal bits, keeping units consistent without clipping.
+- **Active network telemetry**: On Windows, select an up adapter using the preferred default route and read its description and byte counters together on each sample in both Electron wrappers; this prevents displaying one adapter while graphing another and handles adapter changes.
 
 - **Time-zone city selection**: Resolve user-entered cities through Open-Meteo geocoding and store city IDs plus IANA zones and the eight-entry recent list together through `window.xc` settings; this supports DST-correct clocks and device-local persistence without a server.
 

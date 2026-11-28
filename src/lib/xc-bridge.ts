@@ -168,7 +168,7 @@ function createBrowserSimulator(): XcApi {
         usedPercent: Math.round((ramUsed / 32) * 100),
       },
       network: {
-        interfaceName: "Intel 2.5GbE LAN",
+        interfaceName: "Ethernet · Realtek PCIe 5GbE Family Controller",
         localIp: "192.168.1.42",
         downloadKbPerSec: Math.round(dlKb),
         uploadKbPerSec: Math.round(ulKb),
