@@ -126,32 +126,34 @@ export function ClockTile({ lang, timeZones, onUpdateTimeZones, onCollapse }: Cl
         </div>
       </div>
 
-      <div className="flex items-baseline justify-between gap-1.5">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <div className="tabular-nums-mono text-base font-semibold leading-tight tracking-tight text-foreground">
           {timeStr}
         </div>
-        <div className="truncate text-[10px] capitalize text-muted-foreground">{dateStr}</div>
+        <div className="text-[10px] capitalize leading-tight text-muted-foreground">{dateStr}</div>
       </div>
 
       {timeZones.length > 0 && (
-        <div className="flex flex-wrap gap-1 border-t border-border/50 pt-1">
+        <div className="grid grid-cols-2 gap-1 border-t border-border/50 pt-1">
           {timeZones.map((tz) => (
             <span
               key={tz.id}
-              className="inline-flex items-center gap-0.5 rounded bg-secondary/80 px-1 py-0 text-[9px] leading-4 text-foreground"
+              className="flex min-w-0 flex-wrap items-center gap-x-0.5 rounded bg-secondary/80 px-1 py-0 text-[9px] leading-4 text-foreground"
             >
-              <span className="max-w-[52px] truncate text-muted-foreground">{tz.label}</span>
-              <span className="tabular-nums-mono font-medium">
+              <span className="min-w-0 max-w-full truncate text-muted-foreground">{tz.label}</span>
+              <span className="tabular-nums-mono shrink-0 font-medium">
                 {now ? formatTimeInZone(now, tz.timeZone) : "--:--"}
               </span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 type="button"
                 onClick={() => onUpdateTimeZones(timeZones.filter((z) => z.id !== tz.id))}
-                className="text-muted-foreground hover:text-foreground"
-                aria-label={`Remove ${tz.label}`}
+                className="size-3 shrink-0 text-muted-foreground hover:text-foreground [&_svg]:size-2"
+                aria-label={`${lang === "it" ? "Rimuovi" : "Remove"} ${tz.label}`}
               >
                 <X className="size-2" />
-              </button>
+              </Button>
             </span>
           ))}
         </div>
