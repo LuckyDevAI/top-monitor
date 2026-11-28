@@ -11,13 +11,22 @@ import type {
 } from "@/lib/top-monitor-types";
 import { createDefaultSettings, getXcBridge } from "@/lib/xc-bridge";
 import { getStrings, MODULE_ORDER } from "@/lib/i18n";
+import {
+  applyWindowResize,
+  getAdaptiveColumns,
+  WIDGET_DEFAULT_WIDTH,
+  WIDGET_MAX_WIDTH,
+  WIDGET_MIN_HEIGHT,
+  WIDGET_MIN_WIDTH,
+  type ResizeEdge,
+  type WindowRect,
+} from "@/lib/window-geometry";
 import { parseIcsEvents } from "@/lib/formatters";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
-import { CpuTile, GpuTile, NetworkTile, RamTile } from "@/components/widget/ComputeTiles";
+import { CpuTile, GpuTile, NetworkTile } from "@/components/widget/ComputeTiles";
 import {
   DiskIoTile,
   DisksTile,
-  SmartTile,
   ThermalsTile,
 } from "@/components/widget/StorageThermalTiles";
 import { CalendarTile, StreamDeckTile } from "@/components/widget/CalendarDeckTiles";
@@ -26,7 +35,19 @@ import { SettingsModal } from "@/components/widget/SettingsModal";
 import { FirstRunWizard } from "@/components/widget/FirstRunWizard";
 
 const CALENDAR_CACHE_KEY = "top-monitor-calendar-cache-v1";
+const WINDOW_RECT_KEY = "top-monitor-window-rect-v1";
 const HISTORY_LIMIT = 24;
+
+const RESIZE_HANDLES: Array<{ edge: ResizeEdge; className: string; label: string }> = [
+  { edge: "n", className: "left-2.5 right-2.5 top-0 h-1.5 cursor-ns-resize", label: "Ridimensiona bordo superiore" },
+  { edge: "s", className: "bottom-0 left-2.5 right-2.5 h-1.5 cursor-ns-resize", label: "Ridimensiona bordo inferiore" },
+  { edge: "w", className: "bottom-2.5 left-0 top-2.5 w-1.5 cursor-ew-resize", label: "Ridimensiona bordo sinistro" },
+  { edge: "e", className: "bottom-2.5 right-0 top-2.5 w-1.5 cursor-ew-resize", label: "Ridimensiona bordo destro" },
+  { edge: "nw", className: "left-0 top-0 size-2.5 cursor-nwse-resize", label: "Ridimensiona angolo in alto a sinistra" },
+  { edge: "ne", className: "right-0 top-0 size-2.5 cursor-nesw-resize", label: "Ridimensiona angolo in alto a destra" },
+  { edge: "sw", className: "bottom-0 left-0 size-2.5 cursor-nesw-resize", label: "Ridimensiona angolo in basso a sinistra" },
+  { edge: "se", className: "bottom-0 right-0 size-3 cursor-nwse-resize", label: "Ridimensiona angolo in basso a destra" },
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -64,14 +85,20 @@ function TopMonitorPage() {
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
   const [collapsed, setCollapsed] = useState(false);
   const [inTray, setInTray] = useState(false);
-  const [windowPos, setWindowPos] = useState({ x: 0, y: 0 });
-  const [windowWidth, setWindowWidth] = useState(640);
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
+  const [windowPos, setWindowPos] = useState<{ x: number; y: number } | null>(null);
+  const [windowWidth, setWindowWidth] = useState(WIDGET_DEFAULT_WIDTH);
+  const [windowHeight, setWindowHeight] = useState<number | null>(null);
+  const [gridColumns, setGridColumns] = useState(3);
 
   const widgetRef = useRef<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const dragState = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
     null,
   );
-  const resizeState = useRef<{ startX: number; origW: number } | null>(null);
+  const resizeState = useRef<{ edge: ResizeEdge; startX: number; startY: number; orig: WindowRect } | null>(
+    null,
+  );
 
   useEffect(() => {
     const xc = getXcBridge();
@@ -91,17 +118,57 @@ function TopMonitorPage() {
   }, []);
 
   useEffect(() => {
-    const el = widgetRef.current;
+    if (typeof window === "undefined") return;
+    const updateViewport = () => {
+      const compact = window.innerWidth < 640;
+      setIsCompactViewport(compact);
+      setWindowPos((prev) => {
+        if (compact) return prev;
+        if (prev) {
+          return {
+            x: Math.max(8, Math.min(prev.x, Math.max(8, window.innerWidth - 160))),
+            y: Math.max(8, Math.min(prev.y, Math.max(8, window.innerHeight - 100))),
+          };
+        }
+        let savedW = WIDGET_DEFAULT_WIDTH;
+        let savedH: number | null = null;
+        try {
+          const raw = window.localStorage.getItem(WINDOW_RECT_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw) as { width?: number; height?: number | null };
+            if (typeof parsed.width === "number" && parsed.width >= WIDGET_MIN_WIDTH) {
+              savedW = Math.min(parsed.width, window.innerWidth - 24);
+            }
+            if (typeof parsed.height === "number" && parsed.height >= WIDGET_MIN_HEIGHT) {
+              savedH = Math.min(parsed.height, window.innerHeight - 24);
+            }
+          }
+        } catch {
+          // ignore
+        }
+        setWindowWidth(savedW);
+        if (savedH !== null) setWindowHeight(savedH);
+        return {
+          x: Math.max(12, Math.round((window.innerWidth - savedW) / 2)),
+          y: 20,
+        };
+      });
+    };
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
+
+  useEffect(() => {
+    const el = bodyRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
-      const rect = entries[0]?.contentRect;
-      if (rect && rect.height > 40) {
-        void getXcBridge().resizeHeight(Math.ceil(rect.height) + 4);
-      }
+      const width = entries[0]?.contentRect.width;
+      if (width && width > 0) setGridColumns(getAdaptiveColumns(width));
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [inTray]);
+  }, [inTray, collapsed]);
 
   useEffect(() => {
     let cancelled = false;
@@ -148,16 +215,44 @@ function TopMonitorPage() {
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       if (dragState.current) {
+        const maxX = Math.max(8, window.innerWidth - 120);
+        const maxY = Math.max(8, window.innerHeight - 60);
         setWindowPos({
-          x: dragState.current.origX + (e.clientX - dragState.current.startX),
-          y: dragState.current.origY + (e.clientY - dragState.current.startY),
+          x: Math.max(4, Math.min(maxX, dragState.current.origX + (e.clientX - dragState.current.startX))),
+          y: Math.max(4, Math.min(maxY, dragState.current.origY + (e.clientY - dragState.current.startY))),
         });
       } else if (resizeState.current) {
-        const nextW = Math.max(360, Math.min(920, resizeState.current.origW + (e.clientX - resizeState.current.startX)));
-        setWindowWidth(nextW);
+        const { edge, startX, startY, orig } = resizeState.current;
+        const next = applyWindowResize(orig, edge, e.clientX - startX, e.clientY - startY, {
+          minWidth: WIDGET_MIN_WIDTH,
+          maxWidth: Math.min(WIDGET_MAX_WIDTH, window.innerWidth - 16),
+          minHeight: WIDGET_MIN_HEIGHT,
+          maxHeight: Math.max(WIDGET_MIN_HEIGHT, window.innerHeight - 16),
+          minX: 8,
+          minY: 8,
+        });
+        setWindowPos({ x: next.x, y: next.y });
+        setWindowWidth(next.width);
+        if (edge.includes("n") || edge.includes("s")) {
+          setWindowHeight(next.height);
+        }
       }
     };
     const onUp = () => {
+      if (resizeState.current) {
+        const el = widgetRef.current;
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          try {
+            window.localStorage.setItem(
+              WINDOW_RECT_KEY,
+              JSON.stringify({ width: Math.round(rect.width), height: windowHeight }),
+            );
+          } catch {
+            // ignore
+          }
+        }
+      }
       dragState.current = null;
       resizeState.current = null;
     };
@@ -167,7 +262,7 @@ function TopMonitorPage() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
-  }, []);
+  }, [windowHeight]);
 
   const t = getStrings(settings.language);
   const activeModules = MODULE_ORDER.filter((id) => settings.enabledModules[id]);
@@ -227,6 +322,22 @@ function TopMonitorPage() {
     }
   };
 
+  const startResize = (edge: ResizeEdge, e: React.PointerEvent) => {
+    if (isElectron || isCompactViewport) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const el = widgetRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const orig: WindowRect = {
+      x: windowPos?.x ?? Math.round(r.left),
+      y: windowPos?.y ?? Math.round(r.top),
+      width: Math.round(r.width),
+      height: Math.round(r.height),
+    };
+    resizeState.current = { edge, startX: e.clientX, startY: e.clientY, orig };
+  };
+
   const accentStyle = {
     "--widget-accent": settings.accentColor,
     "--primary": settings.accentColor,
@@ -252,54 +363,69 @@ function TopMonitorPage() {
     );
   }
 
+  const isFloatingDesktop = !isElectron && !isCompactViewport && windowPos !== null;
+
   return (
     <main
       className={
         isElectron
-          ? "min-h-screen w-full bg-transparent"
-          : "flex min-h-screen w-full items-start justify-center overflow-x-hidden bg-background p-2 sm:p-6"
+          ? "h-screen w-screen overflow-hidden bg-transparent"
+          : isCompactViewport
+            ? "flex min-h-screen w-full items-start justify-center overflow-x-hidden bg-background p-2"
+            : "relative min-h-screen w-full overflow-x-hidden bg-background"
       }
       style={accentStyle}
     >
       <div
         ref={widgetRef}
-        className="relative flex w-full flex-col overflow-hidden rounded-xl bg-background/95 shadow-2xl transition-[height]"
+        className={`flex flex-col overflow-hidden rounded-xl bg-background/95 shadow-2xl ${
+          isElectron ? "h-full w-full" : isFloatingDesktop ? "absolute" : "relative w-full"
+        }`}
         style={{
-          maxWidth: isElectron ? "100%" : `${windowWidth}px`,
+          width: isElectron ? "100%" : isFloatingDesktop ? `${windowWidth}px` : "100%",
+          height: isElectron
+            ? "100%"
+            : !collapsed && windowHeight !== null
+              ? `${windowHeight}px`
+              : undefined,
+          left: isFloatingDesktop ? `${windowPos.x}px` : undefined,
+          top: isFloatingDesktop ? `${windowPos.y}px` : undefined,
           border: `1.5px solid ${settings.accentColor}`,
           boxShadow: `0 0 0 1px color-mix(in oklab, ${settings.accentColor} 20%, transparent), 0 18px 48px -12px rgba(0, 0, 0, 0.7)`,
-          transform: isElectron ? undefined : `translate3d(${windowPos.x}px, ${windowPos.y}px, 0)`,
         }}
       >
+        {isElectron && <div className="app-no-drag h-1 w-full shrink-0" />}
+
         <header
-          className="app-drag flex select-none items-center justify-between gap-2 border-b border-border/80 bg-card/90 px-3 py-2"
+          className="app-drag flex shrink-0 select-none items-center justify-between gap-2 border-b border-border/80 bg-card/90 px-2.5 py-1.5"
           onPointerDown={(e) => {
-            if (isElectron || (e.target as HTMLElement).closest("button")) return;
+            if (isElectron || isCompactViewport || (e.target as HTMLElement).closest("button")) return;
+            const r = widgetRef.current?.getBoundingClientRect();
             dragState.current = {
               startX: e.clientX,
               startY: e.clientY,
-              origX: windowPos.x,
-              origY: windowPos.y,
+              origX: windowPos?.x ?? Math.round(r?.left ?? 12),
+              origY: windowPos?.y ?? Math.round(r?.top ?? 20),
             };
           }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
             <span
-              className={`size-2.5 shrink-0 rounded-full ${sensorDotClass}`}
+              className={`size-2 shrink-0 rounded-full ${sensorDotClass}`}
               title={sensorTooltip}
               aria-label={sensorTooltip}
             />
-            <h1 className="font-display text-xs font-bold tracking-[0.14em] text-foreground">
+            <h1 className="font-display truncate text-[11px] font-bold tracking-[0.14em] text-foreground">
               {t.appTitle}
             </h1>
             {!isElectron && (
-              <span className="hidden rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline">
+              <span className="hidden rounded bg-secondary px-1 py-0 text-[9px] text-muted-foreground sm:inline">
                 SIM
               </span>
             )}
           </div>
 
-          <div className="app-no-drag flex items-center gap-1">
+          <div className="app-no-drag flex shrink-0 items-center gap-0.5">
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
@@ -307,7 +433,7 @@ function TopMonitorPage() {
               title={t.settings}
               aria-label={t.settings}
             >
-              <Settings className="size-3.5" />
+              <Settings className="size-3" />
             </button>
             <button
               type="button"
@@ -316,7 +442,7 @@ function TopMonitorPage() {
               title={t.minimize}
               aria-label={t.minimize}
             >
-              <Minus className="size-3.5" />
+              <Minus className="size-3" />
             </button>
             <button
               type="button"
@@ -325,7 +451,7 @@ function TopMonitorPage() {
               title={t.closeToTray}
               aria-label={t.closeToTray}
             >
-              <X className="size-3.5" />
+              <X className="size-3" />
             </button>
           </div>
         </header>
@@ -333,7 +459,15 @@ function TopMonitorPage() {
         {!collapsed && (
           <>
             {activeModules.length > 0 && (
-              <div className="grid grid-cols-1 gap-2 p-2.5 sm:grid-cols-2">
+              <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-1.5">
+                <div
+                  className={`grid gap-1.5 ${
+                    windowHeight !== null || isElectron ? "min-h-full auto-rows-fr" : ""
+                  }`}
+                  style={{
+                    gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
+                  }}
+                >
                 {settings.enabledModules.clock && (
                   <ClockTile
                     lang={settings.language}
@@ -364,15 +498,8 @@ function TopMonitorPage() {
                   <GpuTile
                     lang={settings.language}
                     gpu={telemetry.gpu}
-                    onCollapse={() => toggleModule("gpu", false)}
-                  />
-                )}
-
-                {settings.enabledModules.ram && telemetry && (
-                  <RamTile
-                    lang={settings.language}
                     ram={telemetry.ram}
-                    onCollapse={() => toggleModule("ram", false)}
+                    onCollapse={() => toggleModule("gpu", false)}
                   />
                 )}
 
@@ -399,16 +526,6 @@ function TopMonitorPage() {
                   />
                 )}
 
-                {settings.enabledModules.smart && telemetry && (
-                  <SmartTile
-                    lang={settings.language}
-                    enabled={settings.smartEnabled}
-                    drives={telemetry.smart}
-                    onToggle={(smartEnabled) => void updateSettings({ smartEnabled })}
-                    onCollapse={() => toggleModule("smart", false)}
-                  />
-                )}
-
                 {settings.enabledModules.diskIo && telemetry && (
                   <DiskIoTile
                     lang={settings.language}
@@ -423,10 +540,13 @@ function TopMonitorPage() {
                   <DisksTile
                     lang={settings.language}
                     disks={telemetry.disks}
+                    smartDrives={telemetry.smart}
+                    smartEnabled={settings.smartEnabled}
                     includeRemovable={settings.includeRemovableDisks}
                     onToggleRemovable={(includeRemovableDisks) =>
                       void updateSettings({ includeRemovableDisks })
                     }
+                    onToggleSmart={(smartEnabled) => void updateSettings({ smartEnabled })}
                     onRefresh={() => void getXcBridge().refreshDisks()}
                     onOpenDrive={(letter) => void handleOpenDrive(letter)}
                     onCollapse={() => toggleModule("disks", false)}
@@ -438,6 +558,7 @@ function TopMonitorPage() {
                     settings={settings}
                     events={events}
                     offline={calOffline}
+                    onOpenCalendarLink={(url) => void getXcBridge().openExternal(url)}
                     onOpenCalendarWizard={() => {
                       setWizardStep(2);
                       setWizardOpen(true);
@@ -461,6 +582,7 @@ function TopMonitorPage() {
                     onCollapse={() => toggleModule("streamDeck", false)}
                   />
                 )}
+                </div>
               </div>
             )}
             <CollapsedModulesDock
@@ -471,26 +593,34 @@ function TopMonitorPage() {
           </>
         )}
 
-        <footer className="flex items-center justify-center border-t border-border/70 bg-card/80 px-3 py-1.5">
+        <footer className="flex shrink-0 items-center justify-center border-t border-border/70 bg-card/80 px-2.5 py-1">
           <button
             type="button"
             onClick={() => void getXcBridge().openExternal("https://apprentice.technology")}
-            className="font-mono text-[10px] font-medium tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
+            className="font-mono text-[9px] font-medium tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
           >
             {t.footerText}
           </button>
         </footer>
 
-        {!isElectron && (
-          <div
-            role="separator"
-            aria-label="Resize widget width"
-            onPointerDown={(e) => {
-              resizeState.current = { startX: e.clientX, origW: windowWidth };
-            }}
-            className="hidden cursor-ew-resize sm:block sm:absolute sm:bottom-0 sm:right-0 sm:top-9 sm:w-1.5"
-          />
-        )}
+        {isFloatingDesktop &&
+          RESIZE_HANDLES.map((h) => (
+            <div
+              key={h.edge}
+              role="separator"
+              aria-label={h.label}
+              data-resize-edge={h.edge}
+              onPointerDown={(e) => startResize(h.edge, e)}
+              onDoubleClick={
+                h.edge === "s" || h.edge === "n" ? () => setWindowHeight(null) : undefined
+              }
+              className={`absolute z-20 touch-none transition-colors hover:bg-[var(--widget-accent)]/35 ${h.className}`}
+            >
+              {h.edge === "se" && (
+                <span className="pointer-events-none absolute bottom-0.5 right-0.5 block size-1.5 rounded-br-sm border-b border-r border-muted-foreground/70" />
+              )}
+            </div>
+          ))}
       </div>
 
       <SettingsModal

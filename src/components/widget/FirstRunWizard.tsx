@@ -14,6 +14,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 
 const ACCENTS = ["#38bdf8", "#22c55e", "#f59e0b", "#f43f5e", "#a855f7"];
+const CALENDAR_LINK_PRESETS = [
+  { label: "Google", url: "https://calendar.google.com" },
+  { label: "Outlook", url: "https://outlook.live.com/calendar" },
+  { label: "iCloud", url: "https://www.icloud.com/calendar" },
+  { label: "Windows", url: "outlookcal:" },
+];
 
 interface FirstRunWizardProps {
   open: boolean;
@@ -66,6 +72,7 @@ export function FirstRunWizard({
       calendarUrl: draft.calendarUrl.trim(),
       calendarFileName: draft.calendarFileName,
       calendarIcsContent: draft.calendarIcsContent,
+      calendarLinkUrl: draft.calendarLinkUrl.trim() || "https://calendar.google.com",
       advancedSensors: draft.advancedSensors,
       sensorsWithoutUac: draft.sensorsWithoutUac,
       smartEnabled: draft.smartEnabled,
@@ -152,6 +159,30 @@ export function FirstRunWizard({
             <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
               <Calendar className="size-4" style={{ color: draft.accentColor }} />
               <span>{t.wizardStep2}</span>
+            </div>
+
+            <div className="space-y-1.5 rounded-md bg-secondary/35 p-2.5">
+              <span className="text-[11px] font-medium text-foreground">{t.calendarLinkLabel}</span>
+              <div className="grid grid-cols-4 gap-1">
+                {CALENDAR_LINK_PRESETS.map((preset) => (
+                  <Button
+                    key={preset.label}
+                    type="button"
+                    size="sm"
+                    variant={draft.calendarLinkUrl === preset.url ? "default" : "secondary"}
+                    className="h-6 px-1.5 text-[10px]"
+                    onClick={() => setDraft((p) => ({ ...p, calendarLinkUrl: preset.url }))}
+                  >
+                    {preset.label}
+                  </Button>
+                ))}
+              </div>
+              <Input
+                value={draft.calendarLinkUrl}
+                onChange={(e) => setDraft((p) => ({ ...p, calendarLinkUrl: e.target.value }))}
+                placeholder={t.calendarLinkPlaceholder}
+                className="h-7 text-xs"
+              />
             </div>
 
             <div className="grid grid-cols-3 gap-1.5">

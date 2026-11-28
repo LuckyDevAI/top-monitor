@@ -3,11 +3,9 @@ export type ModuleId =
   | "weather"
   | "cpu"
   | "gpu"
-  | "ram"
   | "network"
   | "thermals"
   | "disks"
-  | "smart"
   | "diskIo"
   | "calendar"
   | "streamDeck";
@@ -48,6 +46,7 @@ export interface WidgetSettings {
   calendarUrl: string;
   calendarFileName: string;
   calendarIcsContent: string;
+  calendarLinkUrl: string;
   streamDeckButtons: StreamDeckButton[];
   wizardCompleted: boolean;
 }

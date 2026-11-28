@@ -29,10 +29,21 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ModuleCollapseButton } from "./ModuleControls";
 
+function getCalendarLinkLabel(url: string, fallback: string): string {
+  const trimmed = url.trim().toLowerCase();
+  if (!trimmed) return fallback;
+  if (trimmed.includes("calendar.google.com")) return "Google Calendar";
+  if (trimmed.includes("outlook.")) return "Outlook Calendar";
+  if (trimmed.includes("icloud.com")) return "iCloud Calendar";
+  if (trimmed.startsWith("outlookcal:")) return "Windows Calendar";
+  return fallback;
+}
+
 interface CalendarTileProps {
   settings: WidgetSettings;
   events: CalendarEventItem[];
   offline: boolean;
+  onOpenCalendarLink: (url: string) => void;
   onOpenCalendarWizard: () => void;
   onCollapse: () => void;
 }
@@ -41,11 +52,14 @@ export function CalendarTile({
   settings,
   events,
   offline,
+  onOpenCalendarLink,
   onOpenCalendarWizard,
   onCollapse,
 }: CalendarTileProps) {
   const t = getStrings(settings.language);
   const locale = settings.language === "it" ? "it-IT" : "en-US";
+  const linkUrl = settings.calendarLinkUrl.trim() || "https://calendar.google.com";
+  const linkLabel = getCalendarLinkLabel(linkUrl, t.openCalendarLink);
 
   const formatEventDate = (iso: string, allDay?: boolean) => {
     const d = new Date(iso);
@@ -60,25 +74,34 @@ export function CalendarTile({
   };
 
   return (
-    <section className="widget-tile col-span-full flex flex-col gap-2 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          <CalendarIcon className="size-3.5" style={{ color: "var(--widget-accent)" }} />
-          <span>{t.modules.calendar}</span>
+    <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <CalendarIcon className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.calendar}</span>
           {offline && (
-            <span className="inline-flex items-center gap-1 rounded bg-status-warn/15 px-1.5 py-0.5 text-[10px] normal-case text-status-warn">
-              <WifiOff className="size-2.5" /> {t.offline}
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-status-warn/15 px-1 py-0 text-[9px] normal-case text-status-warn">
+              <WifiOff className="size-2" />
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
+            onClick={() => onOpenCalendarLink(linkUrl)}
+            className="inline-flex items-center gap-0.5 rounded px-1 py-0 text-[9px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            title={`${t.openCalendarLink} (${linkLabel})`}
+            aria-label={t.openCalendarLink}
+          >
+            <ExternalLink className="size-2.5" style={{ color: "var(--widget-accent)" }} />
+          </button>
           <button
             type="button"
             onClick={onOpenCalendarWizard}
-            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="inline-flex items-center gap-0.5 rounded px-1 py-0 text-[9px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+            title={t.configure}
           >
-            <Settings2 className="size-3" />
-            {t.configure}
+            <Settings2 className="size-2.5" />
           </button>
           <ModuleCollapseButton
             label={t.collapseModule}
@@ -89,31 +112,36 @@ export function CalendarTile({
       </div>
 
       {settings.calendarMode === "none" ? (
-        <div className="flex items-center justify-between gap-2 rounded bg-secondary/40 px-2.5 py-2 text-xs text-muted-foreground">
-          <span>{t.calendarDisabled}</span>
-          <Button size="sm" variant="secondary" className="h-6 text-[11px]" onClick={onOpenCalendarWizard}>
-            {t.configureCalendar}
-          </Button>
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => onOpenCalendarLink(linkUrl)}
+            className="flex w-full items-center justify-between gap-1.5 rounded border border-border/70 bg-secondary/60 px-2 py-1 text-left text-[10px] font-medium text-foreground transition-colors hover:border-[var(--widget-accent)] hover:bg-secondary"
+          >
+            <span className="truncate">{linkLabel}</span>
+            <ExternalLink className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          </button>
+          <div className="flex items-center justify-between gap-1 px-0.5 text-[9px] text-muted-foreground">
+            <span className="truncate">{t.calendarDisabled}</span>
+            <button type="button" onClick={onOpenCalendarWizard} className="shrink-0 underline hover:text-foreground">
+              {t.configure}
+            </button>
+          </div>
         </div>
       ) : events.length === 0 ? (
-        <div className="py-1.5 text-xs text-muted-foreground">{t.noEvents}</div>
+        <div className="py-1 text-[10px] text-muted-foreground">{t.noEvents}</div>
       ) : (
-        <div className="space-y-1">
-          {events.map((ev) => (
+        <div className="space-y-0.5">
+          {events.slice(0, 3).map((ev) => (
             <div
               key={ev.id}
-              className="flex items-center justify-between gap-2 rounded bg-secondary/40 px-2.5 py-1.5 text-xs"
+              className="flex items-center justify-between gap-1 rounded bg-secondary/40 px-1.5 py-0.5 text-[10px]"
             >
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 font-medium text-foreground">
-                  <span className="truncate">{ev.title}</span>
-                  {ev.recurring && <Repeat className="size-3 shrink-0 text-muted-foreground" />}
-                </div>
-                {ev.location && (
-                  <div className="truncate text-[10px] text-muted-foreground">{ev.location}</div>
-                )}
+              <div className="flex min-w-0 items-center gap-1 font-medium text-foreground">
+                <span className="truncate">{ev.title}</span>
+                {ev.recurring && <Repeat className="size-2.5 shrink-0 text-muted-foreground" />}
               </div>
-              <span className="tabular-nums-mono shrink-0 text-[11px] text-muted-foreground">
+              <span className="tabular-nums-mono shrink-0 text-[9px] text-muted-foreground">
                 {formatEventDate(ev.start, ev.allDay)}
               </span>
             </div>
@@ -169,14 +197,14 @@ export function StreamDeckTile({
   };
 
   return (
-    <section className="widget-tile col-span-full flex flex-col gap-2.5 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Volume2 className="size-3.5" style={{ color: "var(--widget-accent)" }} />
-          <span>{t.modules.streamDeck}</span>
+    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <Volume2 className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.streamDeck}</span>
         </div>
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-[11px] text-muted-foreground">{audio.trackLabel}</span>
+        <div className="flex min-w-0 shrink-0 items-center gap-1">
+          <span className="max-w-[70px] truncate text-[9px] text-muted-foreground">{audio.trackLabel}</span>
           <ModuleCollapseButton
             label={t.collapseModule}
             moduleName={t.modules.streamDeck}
@@ -185,46 +213,46 @@ export function StreamDeckTile({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
             onClick={() => onMediaControl("prev")}
-            className="flex size-8 items-center justify-center rounded-md bg-secondary text-foreground transition-colors hover:bg-accent"
+            className="flex size-5 items-center justify-center rounded bg-secondary text-foreground transition-colors hover:bg-accent"
             aria-label="Previous track"
           >
-            <SkipBack className="size-3.5" />
+            <SkipBack className="size-2.5" />
           </button>
           <button
             type="button"
             onClick={() => onMediaControl("playPause")}
-            className="flex size-8 items-center justify-center rounded-md text-primary-foreground transition-opacity hover:opacity-90"
+            className="flex size-5 items-center justify-center rounded text-primary-foreground transition-opacity hover:opacity-90"
             style={{ backgroundColor: "var(--widget-accent)" }}
             aria-label="Play or Pause"
           >
-            {audio.playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+            {audio.playing ? <Pause className="size-2.5" /> : <Play className="size-2.5" />}
           </button>
           <button
             type="button"
             onClick={() => onMediaControl("next")}
-            className="flex size-8 items-center justify-center rounded-md bg-secondary text-foreground transition-colors hover:bg-accent"
+            className="flex size-5 items-center justify-center rounded bg-secondary text-foreground transition-colors hover:bg-accent"
             aria-label="Next track"
           >
-            <SkipForward className="size-3.5" />
+            <SkipForward className="size-2.5" />
           </button>
         </div>
 
-        <div className="flex min-w-[160px] flex-1 items-center gap-2 rounded-md bg-secondary/50 px-2.5 py-1.5">
+        <div className="flex min-w-0 flex-1 items-center gap-1 rounded bg-secondary/50 px-1.5 py-0.5">
           <button
             type="button"
             onClick={onToggleMute}
-            className="text-muted-foreground transition-colors hover:text-foreground"
+            className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
             aria-label="Mute"
           >
             {audio.muted || audio.volume === 0 ? (
-              <VolumeX className="size-4 text-status-crit" />
+              <VolumeX className="size-3 text-status-crit" />
             ) : (
-              <Volume2 className="size-4" style={{ color: "var(--widget-accent)" }} />
+              <Volume2 className="size-3" style={{ color: "var(--widget-accent)" }} />
             )}
           </button>
           <Slider
@@ -238,24 +266,24 @@ export function StreamDeckTile({
             aria-label={t.volumeMaster}
             className="flex-1"
           />
-          <span className="tabular-nums-mono w-9 text-right text-xs font-medium text-foreground">
-            {audio.muted ? "MUTE" : `${audio.volume}%`}
+          <span className="tabular-nums-mono w-7 shrink-0 text-right text-[9px] font-medium text-foreground">
+            {audio.muted ? "OFF" : `${audio.volume}%`}
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-1">
         {buttons.map((btn) => (
-          <div key={btn.id} className="group relative">
+          <div key={btn.id} className="group relative min-w-0">
             <button
               type="button"
               onClick={() => onLaunch(btn)}
-              className="flex w-full items-center gap-1.5 rounded-md border border-border/70 bg-secondary/60 px-2.5 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary"
+              className="flex w-full items-center gap-1 rounded border border-border/70 bg-secondary/60 px-1.5 py-0.5 text-left text-[10px] font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary"
             >
               {btn.kind === "url" ? (
-                <ExternalLink className="size-3.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
+                <ExternalLink className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
               ) : (
-                <Terminal className="size-3.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
+                <Terminal className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
               )}
               <span className="truncate">{btn.label}</span>
             </button>
@@ -274,10 +302,11 @@ export function StreamDeckTile({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="flex items-center justify-center gap-1 rounded-md border border-dashed border-border px-2.5 py-2 text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+              className="flex items-center justify-center gap-0.5 rounded border border-dashed border-border px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+              title={t.addShortcut}
             >
-              <Plus className="size-3.5" />
-              <span>{t.addShortcut}</span>
+              <Plus className="size-2.5 shrink-0" />
+              <span className="truncate">{t.add}</span>
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-64 space-y-2 p-3" align="end">

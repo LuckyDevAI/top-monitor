@@ -25,11 +25,9 @@ const store = new Store({
       weather: true,
       cpu: true,
       gpu: true,
-      ram: true,
       network: true,
       thermals: true,
       disks: true,
-      smart: true,
       diskIo: true,
       calendar: true,
       streamDeck: true,
@@ -51,6 +49,7 @@ const store = new Store({
     calendarUrl: "",
     calendarFileName: "",
     calendarIcsContent: "",
+    calendarLinkUrl: "https://calendar.google.com",
     streamDeckButtons: [
       { id: "sd-1", label: "Terminal", kind: "app", target: "wt.exe" },
       { id: "sd-2", label: "Task Mgr", kind: "app", target: "taskmgr.exe" },
@@ -58,7 +57,7 @@ const store = new Store({
       { id: "sd-4", label: "Explorer", kind: "app", target: "explorer.exe" },
     ],
     wizardCompleted: false,
-    bounds: { width: 640, height: 760 },
+    bounds: { width: 620, height: 420 },
   },
 });
 
@@ -297,12 +296,15 @@ function schedulePolling() {
 }
 
 function createWindow() {
-  const savedBounds = store.get("bounds") || { width: 640, height: 760 };
+  const savedBounds = store.get("bounds") || { width: 620, height: 420 };
   mainWindow = new BrowserWindow({
     width: savedBounds.width,
     height: savedBounds.height,
-    minWidth: 360,
-    maxWidth: 960,
+    ...(typeof savedBounds.x === "number" ? { x: savedBounds.x } : {}),
+    ...(typeof savedBounds.y === "number" ? { y: savedBounds.y } : {}),
+    minWidth: 260,
+    maxWidth: 1600,
+    minHeight: 170,
     frame: false,
     transparent: false,
     backgroundColor: "#14161c",
@@ -340,11 +342,14 @@ function createWindow() {
     }
   });
 
-  mainWindow.on("resized", () => {
+  const saveBounds = () => {
     if (!mainWindow) return;
-    const [width, height] = mainWindow.getSize();
-    store.set("bounds", { width, height });
-  });
+    const b = mainWindow.getBounds();
+    store.set("bounds", { x: b.x, y: b.y, width: b.width, height: b.height });
+  };
+
+  mainWindow.on("resized", saveBounds);
+  mainWindow.on("moved", saveBounds);
 }
 
 function createTray() {
@@ -431,7 +436,7 @@ function registerIpc() {
     return { ok: !err, message: err || undefined };
   });
   ipcMain.handle("xc:open-external", (_ev, url) => {
-    if (/^https?:\/\//i.test(url)) return shell.openExternal(url);
+    if (/^(https?:\/\/|outlookcal:)/i.test(url)) return shell.openExternal(url);
     return undefined;
   });
   ipcMain.handle("xc:window-minimize", () => mainWindow?.minimize());

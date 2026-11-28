@@ -15,31 +15,31 @@ interface CpuTileProps {
 export function CpuTile({ lang, cpu, history, onCollapse }: CpuTileProps) {
   const t = getStrings(lang);
   return (
-    <section className="widget-tile flex flex-col justify-between gap-2 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Cpu className="size-3.5" style={{ color: "var(--widget-accent)" }} />
-          <span>{t.modules.cpu}</span>
+    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <Cpu className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.cpu}</span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className="tabular-nums-mono text-xs text-muted-foreground">
-            {cpu.clockGhz.toFixed(2)} GHz
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="tabular-nums-mono text-[10px] text-muted-foreground">
+            {cpu.clockGhz.toFixed(2)}G
           </span>
           <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.cpu} onClick={onCollapse} />
         </div>
       </div>
 
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="tabular-nums-mono text-2xl font-semibold text-foreground">
+      <div className="flex items-baseline justify-between gap-1">
+        <span className="tabular-nums-mono text-base font-semibold leading-none text-foreground">
           {cpu.loadPercent}%
         </span>
-        <span className="truncate text-[11px] text-muted-foreground">
+        <span className="truncate text-[9px] text-muted-foreground">
           {cpu.cores}C/{cpu.threads}T
         </span>
       </div>
 
-      <Sparkline data={history} max={100} height={30} />
-      <div className="truncate text-[11px] text-muted-foreground">{cpu.name}</div>
+      <Sparkline data={history} max={100} height={16} />
+      <div className="truncate text-[9px] text-muted-foreground">{cpu.name}</div>
     </section>
   );
 }
@@ -47,65 +47,15 @@ export function CpuTile({ lang, cpu, history, onCollapse }: CpuTileProps) {
 interface GpuTileProps {
   lang: Language;
   gpu: TelemetrySnapshot["gpu"];
-  onCollapse: () => void;
-}
-
-export function GpuTile({ lang, gpu, onCollapse }: GpuTileProps) {
-  const t = getStrings(lang);
-  const vramPct = gpu.vramTotalGb > 0 ? Math.round((gpu.vramUsedGb / gpu.vramTotalGb) * 100) : 0;
-  return (
-    <section className="widget-tile flex flex-col justify-between gap-2 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Gpu className="size-3.5" style={{ color: "var(--widget-accent)" }} />
-          <span>{t.modules.gpu}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="tabular-nums-mono text-xs text-muted-foreground">
-            {gpu.tempC !== null ? `${gpu.tempC}°C` : "—°C"}
-          </span>
-          <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.gpu} onClick={onCollapse} />
-        </div>
-      </div>
-
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="tabular-nums-mono text-2xl font-semibold text-foreground">
-          {gpu.loadPercent}%
-        </span>
-        <span className="tabular-nums-mono text-[11px] text-muted-foreground">
-          VRAM {gpu.vramUsedGb.toFixed(1)}/{gpu.vramTotalGb.toFixed(0)} GB
-        </span>
-      </div>
-
-      <div className="space-y-1.5">
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-          <div
-            className="h-full rounded-full transition-all duration-300"
-            style={{ width: `${gpu.loadPercent}%`, backgroundColor: "var(--widget-accent)" }}
-          />
-        </div>
-        <div className="h-1 w-full overflow-hidden rounded-full bg-secondary/70">
-          <div
-            className="h-full rounded-full bg-status-ok/80 transition-all duration-300"
-            style={{ width: `${vramPct}%` }}
-          />
-        </div>
-      </div>
-      <div className="truncate text-[11px] text-muted-foreground">{gpu.name}</div>
-    </section>
-  );
-}
-
-interface RamTileProps {
-  lang: Language;
   ram: TelemetrySnapshot["ram"];
   onCollapse: () => void;
 }
 
-export function RamTile({ lang, ram, onCollapse }: RamTileProps) {
+export function GpuTile({ lang, gpu, ram, onCollapse }: GpuTileProps) {
   const t = getStrings(lang);
+  const vramPct = gpu.vramTotalGb > 0 ? Math.round((gpu.vramUsedGb / gpu.vramTotalGb) * 100) : 0;
   const freeGb = Math.max(0, ram.totalGb - ram.usedGb);
-  const barColor =
+  const ramBarColor =
     ram.usedPercent >= 90
       ? "var(--status-crit)"
       : ram.usedPercent >= 80
@@ -113,34 +63,62 @@ export function RamTile({ lang, ram, onCollapse }: RamTileProps) {
         : "var(--widget-accent)";
 
   return (
-    <section className="widget-tile flex flex-col justify-between gap-2 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          <MemoryStick className="size-3.5" style={{ color: "var(--widget-accent)" }} />
-          <span>{t.modules.ram}</span>
+    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <Gpu className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.gpu}</span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className="tabular-nums-mono text-xs text-muted-foreground">
-            {freeGb.toFixed(1)} GB {t.freeSpace}
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="tabular-nums-mono text-[10px] text-muted-foreground">
+            {gpu.tempC !== null ? `${gpu.tempC}°C` : "—°C"}
           </span>
-          <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.ram} onClick={onCollapse} />
+          <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.gpu} onClick={onCollapse} />
         </div>
       </div>
 
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="tabular-nums-mono text-2xl font-semibold text-foreground">
-          {ram.usedPercent}%
-        </span>
-        <span className="tabular-nums-mono text-xs text-muted-foreground">
-          {ram.usedGb.toFixed(1)} / {ram.totalGb.toFixed(0)} GB
-        </span>
+      <div className="space-y-1">
+        <div className="flex items-baseline justify-between gap-1">
+          <span className="tabular-nums-mono text-sm font-semibold leading-none text-foreground">
+            GPU {gpu.loadPercent}%
+          </span>
+          <span className="tabular-nums-mono truncate text-[9px] text-muted-foreground">
+            VRAM {gpu.vramUsedGb.toFixed(1)}/{gpu.vramTotalGb.toFixed(0)}G
+          </span>
+        </div>
+        <div className="space-y-0.5">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-secondary">
+            <div
+              className="h-full rounded-full transition-all duration-300"
+              style={{ width: `${gpu.loadPercent}%`, backgroundColor: "var(--widget-accent)" }}
+            />
+          </div>
+          <div className="h-1 w-full overflow-hidden rounded-full bg-secondary/70">
+            <div
+              className="h-full rounded-full bg-status-ok/80 transition-all duration-300"
+              style={{ width: `${vramPct}%` }}
+            />
+          </div>
+        </div>
+        <div className="truncate text-[9px] text-muted-foreground">{gpu.name}</div>
       </div>
 
-      <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
-        <div
-          className="h-full rounded-full transition-all duration-300"
-          style={{ width: `${ram.usedPercent}%`, backgroundColor: barColor }}
-        />
+      <div className="space-y-1 border-t border-border/50 pt-1">
+        <div className="flex items-baseline justify-between gap-1">
+          <span className="flex items-center gap-1 tabular-nums-mono text-xs font-semibold leading-none text-foreground">
+            <MemoryStick className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
+            RAM {ram.usedPercent}%
+          </span>
+          <span className="tabular-nums-mono truncate text-[9px] text-muted-foreground">
+            {ram.usedGb.toFixed(1)}/{ram.totalGb.toFixed(0)}G · {freeGb.toFixed(1)}G {t.freeSpace}
+          </span>
+        </div>
+        <div className="h-1 w-full overflow-hidden rounded-full bg-secondary">
+          <div
+            className="h-full rounded-full transition-all duration-300"
+            style={{ width: `${ram.usedPercent}%`, backgroundColor: ramBarColor }}
+          />
+        </div>
       </div>
     </section>
   );
@@ -157,14 +135,14 @@ interface NetworkTileProps {
 export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }: NetworkTileProps) {
   const t = getStrings(lang);
   return (
-    <section className="widget-tile flex flex-col justify-between gap-2 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Network className="size-3.5" style={{ color: "var(--widget-accent)" }} />
-          <span>{t.modules.network}</span>
+    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <Network className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.network}</span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className="tabular-nums-mono text-[11px] text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="tabular-nums-mono text-[9px] text-muted-foreground">
             {network.localIp}
           </span>
           <ModuleCollapseButton
@@ -175,23 +153,23 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }:
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <div className="flex items-center gap-1">
-          <ArrowDown className="size-3.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="tabular-nums-mono text-sm font-semibold text-foreground">
+      <div className="grid grid-cols-2 gap-1">
+        <div className="flex min-w-0 items-center gap-0.5">
+          <ArrowDown className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="tabular-nums-mono truncate text-[11px] font-semibold text-foreground">
             {formatNetworkSpeed(network.downloadKbPerSec)}
           </span>
         </div>
-        <div className="flex items-center justify-end gap-1">
-          <ArrowUp className="size-3.5 shrink-0 text-status-ok" />
-          <span className="tabular-nums-mono text-sm font-semibold text-foreground">
+        <div className="flex min-w-0 items-center justify-end gap-0.5">
+          <ArrowUp className="size-2.5 shrink-0 text-status-ok" />
+          <span className="tabular-nums-mono truncate text-[11px] font-semibold text-foreground">
             {formatNetworkSpeed(network.uploadKbPerSec)}
           </span>
         </div>
       </div>
 
-      <Sparkline data={dlHistory} secondaryData={ulHistory} height={28} />
-      <div className="truncate text-[11px] text-muted-foreground">{network.interfaceName}</div>
+      <Sparkline data={dlHistory} secondaryData={ulHistory} height={16} />
+      <div className="truncate text-[9px] text-muted-foreground">{network.interfaceName}</div>
     </section>
   );
 }

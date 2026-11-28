@@ -4,6 +4,9 @@ import {
   getDiskUsageSeverity,
   parseIcsEvents,
 } from "@/lib/formatters";
+import { MODULE_ORDER } from "@/lib/i18n";
+import { createDefaultSettings } from "@/lib/xc-bridge";
+import { applyWindowResize, getAdaptiveColumns } from "@/lib/window-geometry";
 
 describe("TOP MONITOR core rules", () => {
   it("classifies disk usage thresholds (<85 normal, >=85 warning/orange, >=95 critical/red)", () => {
@@ -43,5 +46,50 @@ describe("TOP MONITOR core rules", () => {
     expect(events[0]?.location).toBe("Teams");
     expect(events[0]?.recurring).toBe(true);
     expect(events[2]?.start).toBe("2026-11-30T09:00:00.000Z");
+  });
+
+  it("resizes TOP MONITOR from right, left, top, bottom and corners while anchoring the opposite edge", () => {
+    const orig = { x: 200, y: 100, width: 620, height: 420 };
+    const limits = { minWidth: 260, maxWidth: 1200, minHeight: 170, maxHeight: 900, minX: 8, minY: 8 };
+
+    // Right edge (DX): grows width, keeps x anchored
+    expect(applyWindowResize(orig, "e", 80, 0, limits)).toEqual({ x: 200, y: 100, width: 700, height: 420 });
+
+    // Left edge (SX): dragging left (-60) grows width and shifts x left, keeping right edge = 820
+    const fromLeft = applyWindowResize(orig, "w", -60, 0, limits);
+    expect(fromLeft).toEqual({ x: 140, y: 100, width: 680, height: 420 });
+    expect(fromLeft.x + fromLeft.width).toBe(orig.x + orig.width);
+
+    // Bottom edge (BASSO): grows height, keeps y anchored
+    expect(applyWindowResize(orig, "s", 0, 100, limits)).toEqual({ x: 200, y: 100, width: 620, height: 520 });
+
+    // Top edge (ALTO): dragging up (-50) grows height and shifts y up, keeping bottom edge = 520
+    const fromTop = applyWindowResize(orig, "n", 0, -50, limits);
+    expect(fromTop).toEqual({ x: 200, y: 50, width: 620, height: 470 });
+    expect(fromTop.y + fromTop.height).toBe(orig.y + orig.height);
+
+    // Top-left corner (NW): clamps cleanly at minWidth / minHeight without drifting past opposite edge
+    const clamped = applyWindowResize(orig, "nw", 500, 400, limits);
+    expect(clamped).toEqual({ x: 560, y: 350, width: 260, height: 170 });
+  });
+
+  it("adapts module column layout (50% = 2 cols, 33% = 3 cols) to resized widget width", () => {
+    expect(getAdaptiveColumns(280)).toBe(1);
+    expect(getAdaptiveColumns(420)).toBe(2);
+    expect(getAdaptiveColumns(600)).toBe(3);
+    expect(getAdaptiveColumns(780)).toBe(4);
+  });
+
+  it("unifies Disks+SMART and GPU+RAM into single compact modules", () => {
+    expect(MODULE_ORDER).toContain("disks");
+    expect(MODULE_ORDER as string[]).not.toContain("smart");
+    expect(MODULE_ORDER).toContain("gpu");
+    expect(MODULE_ORDER as string[]).not.toContain("ram");
+    expect(MODULE_ORDER).toHaveLength(10);
+  });
+
+  it("provides a default direct calendar link in widget settings", () => {
+    const defaults = createDefaultSettings();
+    expect(defaults.calendarLinkUrl).toBe("https://calendar.google.com");
   });
 });
