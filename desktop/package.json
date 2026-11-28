@@ -1,0 +1,61 @@
+{
+  "name": "top-monitor",
+  "productName": "TOP MONITOR",
+  "version": "1.0.0",
+  "description": "Mega-Widget Windows 10/11 per monitoraggio hardware, dischi, meteo, calendario e controlli Stream Deck.",
+  "author": "Apprentice.Technology <https://apprentice.technology>",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:sidecar": "dotnet publish sidecar/XC.Sensors.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o sidecar/bin/publish",
+    "dist:nsis": "electron-builder --win nsis --x64",
+    "dist:portable": "electron-builder --win portable --x64",
+    "dist": "electron-builder --win nsis portable --x64"
+  },
+  "dependencies": {
+    "electron-store": "^8.2.0",
+    "node-ical": "^0.18.0",
+    "systeminformation": "^5.23.15"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "technology.apprentice.topmonitor",
+    "productName": "TOP MONITOR",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "sensors.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "sidecar/bin/publish",
+        "to": "sidecar",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TOP MONITOR"
+    },
+    "portable": {
+      "artifactName": "TOP-MONITOR-Portable-${version}.exe"
+    }
+  }
+}

@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture Decisions
+
+- **Transparent `window.xc` desktop bridge (`src/lib/xc-bridge.ts`)**: All UI tiles talk exclusively through `getXcBridge()`, which delegates to Electron's `window.xc` when present and falls back to a stateful browser hardware simulator in web preview so both environments share identical UI code.
+- **Isolated Electron + .NET 8 sidecar directory (`desktop/`)**: Desktop packaging (`package.json`, `main.js`, `preload.js`, `sensors.js`, and `sidecar/XC.Sensors`) lives under `desktop/` so Windows Electron 33 / `electron-builder` dependencies do not conflict with the TanStack Start web bundle.
