@@ -1,9 +1,8 @@
-import { ArrowDown, ArrowUp, Cpu, Gpu, MemoryStick, Network } from "lucide-react";
+import { Cpu, Gpu, MemoryStick } from "lucide-react";
 import type { Language, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
-import { formatNetworkSpeed, getTempSeverity } from "@/lib/formatters";
+import { getTempSeverity } from "@/lib/formatters";
 import { Sparkline } from "./Sparkline";
-import { getNetworkScale } from "@/lib/network-scale";
 import { ModuleCollapseButton } from "./ModuleControls";
 
 interface CpuTileProps {
@@ -133,68 +132,6 @@ export function GpuTile({ lang, gpu, ram, onCollapse }: GpuTileProps) {
             style={{ width: `${ram.usedPercent}%`, backgroundColor: ramBarColor }}
           />
         </div>
-      </div>
-    </section>
-  );
-}
-
-interface NetworkTileProps {
-  lang: Language;
-  network: TelemetrySnapshot["network"];
-  dlHistory: number[];
-  ulHistory: number[];
-  onCollapse: () => void;
-}
-
-export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }: NetworkTileProps) {
-  const t = getStrings(lang);
-  const scale = getNetworkScale(dlHistory, ulHistory);
-  return (
-    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Network className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.network}</span>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <ModuleCollapseButton
-            label={t.collapseModule}
-            moduleName={t.modules.network}
-            onClick={onCollapse}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-0.5">
-        <div className="flex items-center justify-between gap-1">
-          <span className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
-            <ArrowDown className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-            DL
-          </span>
-          <span className="tabular-nums-mono text-[11px] font-semibold leading-none text-foreground">
-            {formatNetworkSpeed(network.downloadKbPerSec)}
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-1">
-          <span className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
-            <ArrowUp className="size-2.5 shrink-0 text-status-ok" />
-            UL
-          </span>
-          <span className="tabular-nums-mono text-[11px] font-semibold leading-none text-foreground">
-            {formatNetworkSpeed(network.uploadKbPerSec)}
-          </span>
-        </div>
-      </div>
-
-      <div className="min-w-0 space-y-0.5" role="img" aria-label={`${t.modules.network}: 0–${scale.label}`}>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 text-[9px] text-muted-foreground">
-          <span className="min-w-0 truncate">0</span>
-          <span className="tabular-nums-mono shrink-0">{scale.label}</span>
-        </div>
-        <Sparkline data={dlHistory} secondaryData={ulHistory} max={scale.maxKbPerSec} height={24} />
-      </div>
-      <div className="min-w-0 break-words text-[9px] leading-tight text-muted-foreground" title={network.interfaceName}>
-        {network.interfaceName}
       </div>
     </section>
   );

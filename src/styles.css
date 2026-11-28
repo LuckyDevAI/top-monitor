@@ -171,6 +171,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.network-download {
+  color: var(--widget-accent);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

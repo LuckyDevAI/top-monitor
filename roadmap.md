@@ -1,5 +1,9 @@
 # Roadmap TOP MONITOR
 
+- [x] Riprogettare Rete/LAN nel modulo quadrato con grafico più ampio, griglia, DL/UL distinti e nome completo in basso
+- [x] Aggiungere Speed Test esterno e distinguere dati simulati web dal rilevamento desktop
+- [x] Verificare grafico, Speed Test e ingombri a 320, 514 e 1280 px; 24 test e 10 scenari di traffico controllati superati; pacchetti desktop non rigenerati
+
 - [x] Rimuovere IP e mostrare solo in basso il nome completo della LAN attiva, con rilevamento desktop e anteprima Realtek; prove con contatori simulati, verifica hardware sul PC non disponibile
 - [x] Applicare e verificare scala rete con gradini 5, 50 e 500 MB/s e livelli Gb/s; 22 test e 10 scenari browser verificati
 

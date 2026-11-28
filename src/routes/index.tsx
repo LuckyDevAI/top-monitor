@@ -32,7 +32,8 @@ import {
 import { parseIcsEvents } from "@/lib/formatters";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
 import { AnalogClockTile } from "@/components/widget/AnalogClockTile";
-import { CpuTile, GpuTile, NetworkTile } from "@/components/widget/ComputeTiles";
+import { CpuTile, GpuTile } from "@/components/widget/ComputeTiles";
+import { NetworkTile } from "@/components/widget/NetworkTile";
 import {
   DiskIoTile,
   DisksTile,
@@ -560,6 +561,7 @@ function TopMonitorPage() {
                         <NetworkTile
                           lang={settings.language}
                           network={telemetry.network}
+                          isElectron={isElectron}
                           dlHistory={dlHist}
                           ulHistory={ulHist}
                           onCollapse={() => toggleModule("network", false)}
