@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Scelta libera delle città per i fusi orari con ricerca e ultime 8 città memorizzate; scelta e riapertura verificate
+
 - [x] Ridurre tutti i moduli al 33%–50% di ingombro
 - [x] Rendere TOP MONITOR ridimensionabile su tutti e 4 i lati (DX, SX, ALTO, BASSO) e 4 angoli con adattamento automatico dei moduli
 - [x] Unire Spazio Dischi e Temperature Dischi (SMART) in un solo modulo

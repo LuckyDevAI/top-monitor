@@ -516,6 +516,8 @@ function TopMonitorPage() {
                         <ClockTile
                           lang={settings.language}
                           timeZones={settings.timeZones}
+                          recentCities={settings.recentTimeZoneCities ?? []}
+                          onSelectCity={(timeZones, recentTimeZoneCities) => void updateSettings({ timeZones, recentTimeZoneCities })}
                           onUpdateTimeZones={(timeZones) => void updateSettings({ timeZones })}
                           onCollapse={() => toggleModule("clock", false)}
                         />

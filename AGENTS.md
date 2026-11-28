@@ -31,6 +31,8 @@ use the editor.
 
 ## Architecture Decisions
 
+- **Time-zone city selection**: Resolve user-entered cities through Open-Meteo geocoding and store city IDs plus IANA zones and the eight-entry recent list together through `window.xc` settings; this supports DST-correct clocks and device-local persistence without a server.
+
 - **Device-local module layouts**: Keep ordering and its capped ten-entry history in widget settings through `window.xc`; dnd-kit handles pointer, touch and keyboard sorting so web and desktop share the same persisted layout without a cloud account. Use ordered grid placement (not dense backfilling) so visual order matches saved order.
 
 - **Transparent `window.xc` desktop bridge (`src/lib/xc-bridge.ts`)**: All UI tiles talk exclusively through `getXcBridge()`, which delegates to Electron's `window.xc` when present and falls back to a stateful browser hardware simulator in web preview so both environments share identical UI code.

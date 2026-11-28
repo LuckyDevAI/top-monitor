@@ -5,9 +5,7 @@ import {
   CloudLightning,
   CloudRain,
   CloudSnow,
-  Globe,
   MapPin,
-  Plus,
   RefreshCw,
   Sun,
   WifiOff,
@@ -22,16 +20,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ModuleCollapseButton } from "./ModuleControls";
-
-const PRESET_ZONES: TimeZoneEntry[] = [
-  { id: "tz-utc", label: "UTC", timeZone: "UTC" },
-  { id: "tz-lon", label: "London", timeZone: "Europe/London" },
-  { id: "tz-ny", label: "New York", timeZone: "America/New_York" },
-  { id: "tz-la", label: "Los Angeles", timeZone: "America/Los_Angeles" },
-  { id: "tz-tok", label: "Tokyo", timeZone: "Asia/Tokyo" },
-  { id: "tz-dub", label: "Dubai", timeZone: "Asia/Dubai" },
-  { id: "tz-syd", label: "Sydney", timeZone: "Australia/Sydney" },
-];
+import { TimeZoneCityPicker } from "./TimeZoneCityPicker";
 
 function formatTimeInZone(date: Date, timeZone?: string, withSeconds = false): string {
   try {
@@ -50,11 +39,13 @@ function formatTimeInZone(date: Date, timeZone?: string, withSeconds = false): s
 interface ClockTileProps {
   lang: Language;
   timeZones: TimeZoneEntry[];
+  recentCities: TimeZoneEntry[];
+  onSelectCity: (timeZones: TimeZoneEntry[], recentCities: TimeZoneEntry[]) => void;
   onUpdateTimeZones: (next: TimeZoneEntry[]) => void;
   onCollapse: () => void;
 }
 
-export function ClockTile({ lang, timeZones, onUpdateTimeZones, onCollapse }: ClockTileProps) {
+export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdateTimeZones, onCollapse }: ClockTileProps) {
   const t = getStrings(lang);
   const [now, setNow] = useState<Date | null>(null);
 
@@ -74,10 +65,6 @@ export function ClockTile({ lang, timeZones, onUpdateTimeZones, onCollapse }: Cl
       }).format(now)
     : "—";
 
-  const availablePresets = PRESET_ZONES.filter(
-    (preset) => !timeZones.some((z) => z.timeZone === preset.timeZone),
-  );
-
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
@@ -86,38 +73,7 @@ export function ClockTile({ lang, timeZones, onUpdateTimeZones, onCollapse }: Cl
           <span className="truncate">{t.modules.clock}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
-          <Popover>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                title={t.addTimezone}
-                aria-label={t.addTimezone}
-              >
-                <Globe className="size-3" />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent className="w-52 p-2" align="end">
-              <p className="mb-1.5 text-xs font-medium text-foreground">{t.addTimezone}</p>
-              <div className="flex flex-col gap-1">
-                {availablePresets.length === 0 ? (
-                  <span className="text-[11px] text-muted-foreground">—</span>
-                ) : (
-                  availablePresets.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => onUpdateTimeZones([...timeZones, preset])}
-                      className="flex items-center justify-between rounded px-2 py-1 text-left text-xs hover:bg-secondary"
-                    >
-                      <span>{preset.label}</span>
-                      <Plus className="size-3 text-muted-foreground" />
-                    </button>
-                  ))
-                )}
-              </div>
-            </PopoverContent>
-          </Popover>
+          <TimeZoneCityPicker lang={lang} timeZones={timeZones} recentCities={recentCities} onSelect={onSelectCity} />
           <ModuleCollapseButton
             label={t.collapseModule}
             moduleName={t.modules.clock}

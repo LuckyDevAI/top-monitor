@@ -44,6 +44,7 @@ export interface WidgetSettings {
   weatherMode: "auto" | "city";
   weatherCity: string;
   timeZones: TimeZoneEntry[];
+  recentTimeZoneCities?: TimeZoneEntry[];
   calendarMode: CalendarMode;
   calendarUrl: string;
   calendarFileName: string;
