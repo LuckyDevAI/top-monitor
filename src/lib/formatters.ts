@@ -32,13 +32,22 @@ export function pairDisksWithSmart(
   let fixedIdx = 0;
   return disks.map((disk) => {
     if (disk.removable) return { disk, smart: null };
-    const byId = disk.smartDriveId
-      ? smartDrives.find((s) => s.id === disk.smartDriveId) ?? null
+    const key = disk.smartDriveId?.trim().toLowerCase();
+    const byId = key
+      ? smartDrives.find(
+          (s) => s.id.toLowerCase() === key || s.name.toLowerCase().includes(key),
+        ) ?? null
       : null;
     const matched = byId ?? smartDrives[fixedIdx] ?? null;
     fixedIdx += 1;
     return { disk, smart: matched };
   });
+}
+
+export function formatStorageSize(gb: number): string {
+  const safe = Number.isFinite(gb) && gb > 0 ? gb : 0;
+  if (safe >= 1024) return `${(safe / 1024).toFixed(2)}T`;
+  return `${Math.round(safe)}G`;
 }
 
 export function formatNetworkSpeed(kbPerSec: number): string {

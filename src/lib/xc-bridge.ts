@@ -70,8 +70,9 @@ function createBrowserSimulator(): XcApi {
   let smartTick = 0;
   let smartTemps = [
     { id: "nvme0", name: "Samsung 990 PRO 2TB", bus: "NVMe" as const, tempC: 41, health: "OK" as const },
-    { id: "nvme1", name: "WD Black SN850X 1TB", bus: "NVMe" as const, tempC: 38, health: "OK" as const },
+    { id: "nvme1", name: "WD Black SN850X 500GB", bus: "NVMe" as const, tempC: 38, health: "OK" as const },
     { id: "sata0", name: "Crucial MX500 2TB", bus: "SATA" as const, tempC: 33, health: "OK" as const },
+    { id: "sata1", name: "WD Blue 2TB", bus: "SATA" as const, tempC: 31, health: "OK" as const },
   ];
   let audioState = {
     volume: 64,
@@ -112,12 +113,13 @@ function createBrowserSimulator(): XcApi {
 
   function buildDisks(): DiskInfo[] {
     const fixed: DiskInfo[] = [
-      { letter: "C:", label: "Windows 11", usedGb: 392, totalGb: 931, freeGb: 539, usedPercent: 42, removable: false, smartDriveId: "nvme0" },
-      { letter: "D:", label: "Progetti & Media", usedGb: 1612, totalGb: 1862, freeGb: 250, usedPercent: 87, removable: false, smartDriveId: "nvme1" },
-      { letter: "E:", label: "Archivio Backup", usedGb: 912, totalGb: 950, freeGb: 38, usedPercent: 96, removable: false, smartDriveId: "sata0" },
+      { letter: "A:", label: "Archivio2T", usedGb: 1749, totalGb: 1905, freeGb: 156, usedPercent: 92, removable: false, smartDriveId: "sata0" },
+      { letter: "B:", label: "BakUp2Tera", usedGb: 706, totalGb: 1853, freeGb: 1147, usedPercent: 38, removable: false, smartDriveId: "sata1" },
+      { letter: "C:", label: "Windows110", usedGb: 1401, totalGb: 1853, freeGb: 452, usedPercent: 76, removable: false, smartDriveId: "nvme0" },
+      { letter: "F:", label: "APPRENTICE", usedGb: 77, totalGb: 464, freeGb: 387, usedPercent: 17, removable: false, smartDriveId: "nvme1" },
     ];
     const removable: DiskInfo[] = [
-      { letter: "F:", label: "SanDisk Extreme USB", usedGb: 148, totalGb: 238, freeGb: 90, usedPercent: 62, removable: true },
+      { letter: "H:", label: "Unità USB", usedGb: 148, totalGb: 238, freeGb: 90, usedPercent: 62, removable: true },
     ];
     return settings.includeRemovableDisks ? [...fixed, ...removable] : fixed;
   }
@@ -189,8 +191,8 @@ function createBrowserSimulator(): XcApi {
         totalWriteMbPerSec: Number((writeC + writeD).toFixed(2)),
         drives: settings.diskIoEnabled
           ? [
-              { device: "C: NVMe", readMbPerSec: readC, writeMbPerSec: writeC },
-              { device: "D: NVMe", readMbPerSec: readD, writeMbPerSec: writeD },
+              { device: "C: Windows110", readMbPerSec: readC, writeMbPerSec: writeC },
+              { device: "A: Archivio2T", readMbPerSec: readD, writeMbPerSec: writeD },
             ]
           : [],
       },

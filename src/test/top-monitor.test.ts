@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatNetworkSpeed,
+  formatStorageSize,
   getDiskUsageSeverity,
   getTempSeverity,
   pairDisksWithSmart,
@@ -39,6 +40,12 @@ describe("TOP MONITOR core rules", () => {
     expect(formatNetworkSpeed(512)).toBe("512 KB/s");
     expect(formatNetworkSpeed(1024)).toBe("1.00 MB/s");
     expect(formatNetworkSpeed(2560)).toBe("2.50 MB/s");
+  });
+
+  it("formats disk free space cleanly in GB and TB (like Questo PC)", () => {
+    expect(formatStorageSize(156)).toBe("156G");
+    expect(formatStorageSize(452)).toBe("452G");
+    expect(formatStorageSize(1147)).toBe("1.12T");
   });
 
   it("parses ICS files including recurring RRULE events", () => {

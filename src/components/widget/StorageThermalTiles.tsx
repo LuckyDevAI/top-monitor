@@ -12,6 +12,7 @@ import type { Language, SensorStatus, TelemetrySnapshot } from "@/lib/top-monito
 import { getStrings } from "@/lib/i18n";
 import {
   formatMbPerSec,
+  formatStorageSize,
   getDiskUsageSeverity,
   getTempSeverity,
   pairDisksWithSmart,
@@ -205,7 +206,7 @@ export function DisksTile({
               : smartSev === "warning"
                 ? "text-status-warn"
                 : "text-metric-ok";
-          const shortModel = smart ? smart.name.replace(/\s+\d+TB$/i, "") : "";
+          const shortModel = smart ? smart.name.replace(/\s+\d+(?:TB|GB)$/i, "") : "";
 
           return (
             <button
@@ -247,7 +248,7 @@ export function DisksTile({
                       severity === "normal" ? "text-metric-ok" : "text-muted-foreground"
                     }`}
                   >
-                    {disk.freeGb}G
+                    {formatStorageSize(disk.freeGb)}
                   </span>
                   <FolderOpen className="size-2.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                 </div>

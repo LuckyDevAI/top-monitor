@@ -144,10 +144,34 @@ function stopDiskIoWorker() {
 
 async function queryWindowsDisks() {
   const includeRemovable = Boolean(store.get("includeRemovableDisks"));
+  const lang = store.get("language") || "it";
+  const defaultLocalLabel = lang === "it" ? "Disco locale" : "Local Disk";
   return new Promise((resolve) => {
     const filter = includeRemovable ? "DriveType=2 OR DriveType=3" : "DriveType=3";
-    const cmd = `Get-CimInstance Win32_LogicalDisk -Filter "${filter}" | Select-Object DeviceID,VolumeName,Size,FreeSpace,DriveType | ConvertTo-Json -Compress`;
-    const ps = spawn("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", cmd], {
+    const psScript = [
+      "$shellNames = @{}",
+      "try {",
+      "  $sh = New-Object -ComObject Shell.Application",
+      "  foreach ($it in $sh.NameSpace(17).Items()) {",
+      "    if ($it.Path -match '^([A-Za-z]:)\\\\?$') {",
+      "      $shellNames[$Matches[1].ToUpper()] = ($it.Name -replace '\\s*\\([A-Za-z]:\\)\\s*$','').Trim()",
+      "    }",
+      "  }",
+      "} catch {}",
+      "$physMap = @{}",
+      "try {",
+      "  Get-Partition | Where-Object { $_.DriveLetter } | ForEach-Object {",
+      "    $d = Get-Disk -Number $_.DiskNumber -ErrorAction SilentlyContinue",
+      "    if ($d) { $physMap[($_.DriveLetter.ToString().ToUpper() + ':')] = $d.FriendlyName }",
+      "  }",
+      "} catch {}",
+      `Get-CimInstance Win32_LogicalDisk -Filter "${filter}" | ForEach-Object {`,
+      "  $id = $_.DeviceID.ToUpper()",
+      "  $label = if ($shellNames.ContainsKey($id) -and $shellNames[$id]) { $shellNames[$id] } elseif ($_.VolumeName) { $_.VolumeName } else { '' }",
+      "  [PSCustomObject]@{ DeviceID=$id; Label=$label; Size=$_.Size; FreeSpace=$_.FreeSpace; DriveType=$_.DriveType; Model=$physMap[$id] }",
+      "} | ConvertTo-Json -Compress",
+    ].join("; ");
+    const ps = spawn("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", psScript], {
       windowsHide: true,
     });
     let out = "";
@@ -165,12 +189,13 @@ async function queryWindowsDisks() {
             const usedPercent = totalGb > 0 ? Math.round((usedGb / totalGb) * 100) : 0;
             return {
               letter: d.DeviceID,
-              label: d.VolumeName || "Local Disk",
+              label: (d.Label && String(d.Label).trim()) || defaultLocalLabel,
               usedGb,
               totalGb,
               freeGb,
               usedPercent,
               removable: d.DriveType === 2,
+              ...(d.Model ? { smartDriveId: String(d.Model).trim() } : {}),
             };
           });
       } catch {
