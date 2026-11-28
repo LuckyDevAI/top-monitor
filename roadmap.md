@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Preparare il pacchetto Windows x64 1.0.1: ZIP integro, interfaccia inclusa e Speed Test verificati; 12 test rete superati; esecuzione Windows e scheda del PC non verificabili qui, limiti delle letture documentati nel pacchetto
+
 - [x] Riprogettare Rete/LAN nel modulo quadrato con grafico più ampio, griglia, DL/UL distinti e nome completo in basso
 - [x] Aggiungere Speed Test esterno e distinguere dati simulati web dal rilevamento desktop
 - [x] Verificare grafico, Speed Test e ingombri a 320, 514 e 1280 px; 24 test e 10 scenari di traffico controllati superati; pacchetti desktop non rigenerati
