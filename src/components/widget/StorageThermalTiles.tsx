@@ -201,7 +201,9 @@ export function DisksTile({
                 : "var(--metric-ok)";
           const smartSev = smart ? getTempSeverity(smart.tempC, "disk") : "normal";
           const tempColor =
-            smartSev === "critical"
+            !smart || smart.tempC === null
+              ? "text-muted-foreground"
+              : smartSev === "critical"
               ? "text-status-crit"
               : smartSev === "warning"
                 ? "text-status-warn"
@@ -231,16 +233,24 @@ export function DisksTile({
                   {smart && (
                     <span
                       className="inline-flex items-center gap-1 rounded bg-background/60 px-1 py-0 text-[9px]"
-                      title={`${smart.bus} · ${smart.name} · ${smart.tempC}°C`}
+                      title={
+                        smart.tempC !== null
+                          ? `${smart.bus} · ${smart.name} · ${smart.tempC}°C`
+                          : `${smart.bus} · ${smart.name}`
+                      }
                     >
-                      <Thermometer className="size-2.5 shrink-0 text-muted-foreground" />
+                      {smart.tempC !== null && (
+                        <Thermometer className="size-2.5 shrink-0 text-muted-foreground" />
+                      )}
                       <span className="text-muted-foreground">{smart.bus}</span>
                       <span className="hidden max-w-[105px] truncate text-foreground/90 sm:inline">
                         {shortModel}
                       </span>
-                      <span className={`tabular-nums-mono font-semibold ${tempColor}`}>
-                        {smart.tempC}°C
-                      </span>
+                      {smart.tempC !== null && (
+                        <span className={`tabular-nums-mono font-semibold ${tempColor}`}>
+                          {smart.tempC}°C
+                        </span>
+                      )}
                     </span>
                   )}
                   <span

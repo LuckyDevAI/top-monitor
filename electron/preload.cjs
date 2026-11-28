@@ -6,9 +6,18 @@ contextBridge.exposeInMainWorld("xc", {
   saveSettings: (patch) => ipcRenderer.invoke("xc:save-settings", patch),
   getTelemetry: () => ipcRenderer.invoke("xc:get-telemetry"),
   onTelemetry: (callback) => {
-    const handler = (_event, snapshot) => callback(snapshot);
+    let active = true;
+    const handler = (_event, snapshot) => {
+      if (active) callback(snapshot);
+    };
     ipcRenderer.on("xc:telemetry", handler);
-    return () => ipcRenderer.removeListener("xc:telemetry", handler);
+    ipcRenderer.invoke("xc:get-telemetry").then((snap) => {
+      if (active && snap) callback(snap);
+    }).catch(() => {});
+    return () => {
+      active = false;
+      ipcRenderer.removeListener("xc:telemetry", handler);
+    };
   },
   refreshDisks: () => ipcRenderer.invoke("xc:refresh-disks"),
   openDrive: (letter) => ipcRenderer.invoke("xc:open-drive", letter),

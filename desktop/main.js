@@ -89,7 +89,7 @@ function startDiskIoWorker() {
         }
         $map | ConvertTo-Json -Compress
       } catch {}
-      Start-Sleep -Seconds 1
+      Start-Sleep -Seconds 5
     }
   `;
   diskIoWorker = spawn(
@@ -353,7 +353,7 @@ async function collectTelemetry() {
 
 function schedulePolling() {
   if (pollTimer) clearInterval(pollTimer);
-  const intervalMs = isWindowVisible ? 1000 : 10000;
+  const intervalMs = isWindowVisible ? 5000 : 10000;
   pollTimer = setInterval(async () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     try {

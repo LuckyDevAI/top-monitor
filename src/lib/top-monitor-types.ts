@@ -68,8 +68,8 @@ export interface DiskInfo {
 export interface SmartDriveTemp {
   id: string;
   name: string;
-  bus: "NVMe" | "SATA";
-  tempC: number;
+  bus: "NVMe" | "SATA" | "SSD" | "HDD";
+  tempC: number | null;
   health: "OK" | "WARN";
 }
 

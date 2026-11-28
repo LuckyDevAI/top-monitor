@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Fix telemetria nativa Windows 1.0.2 con rilevamento ogni 5 secondi (GPU reale, I/O dischi indipendente dalla lingua, tipo fisico dischi NVMe/SATA/SSD/HDD e temperature quando disponibili)
+- [x] Aggiungere test automatici per parsing GPU, I/O dischi e dischi fisici Windows e verificare UI + pacchetto ZIP Windows 1.0.2
+
 - [x] Preparare il pacchetto Windows x64 1.0.1: ZIP integro, interfaccia inclusa e Speed Test verificati; 12 test rete superati; esecuzione Windows e scheda del PC non verificabili qui, limiti delle letture documentati nel pacchetto
 
 - [x] Riprogettare Rete/LAN nel modulo quadrato con grafico più ampio, griglia, DL/UL distinti e nome completo in basso

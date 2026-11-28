@@ -6,6 +6,15 @@ const os = require("node:os");
 const path = require("node:path");
 const { Readable, pipeline } = require("node:stream");
 const { pathToFileURL } = require("node:url");
+const {
+  TELEMETRY_POLL_MS,
+  DISK_REFRESH_TICKS,
+  createDiskIoTracker,
+  queryNvidiaSmi,
+  queryWindowsStaticHardware,
+  queryWindowsDisksAndPhysical,
+  queryWindowsLiveMetrics,
+} = require("./windows-telemetry.cjs");
 
 const PORT = 20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
 const HOST = `127.0.0.1:${PORT}`;
@@ -59,7 +68,12 @@ let mainWindow = null;
 let tray = null;
 let isQuitting = false;
 let pollTimer = null;
+let pollInFlight = false;
+let pollTickCount = 0;
 let latestDisks = [];
+let latestSmart = [];
+let staticWindowsHw = null;
+const windowsDiskIoTracker = createDiskIoTracker();
 let prevCpuTimes = null;
 let prevNetSample = null;
 let audioState = { volume: 65, muted: false, playing: false, trackLabel: "System Audio" };
@@ -104,6 +118,9 @@ function saveSettings(patch) {
   if (typeof patch.includeRemovableDisks === "boolean") {
     void queryDisks();
   }
+  if (patch.diskIoEnabled === false) {
+    windowsDiskIoTracker.reset();
+  }
   return settings;
 }
 
@@ -124,11 +141,11 @@ function sampleCpuPercent() {
   prevCpuTimes = { idle, total };
   const first = cpus[0];
   return {
-    name: first ? first.model.trim() : "CPU",
+    name: staticWindowsHw?.cpu?.name || (first ? first.model.trim() : "CPU"),
     loadPercent: load,
-    clockGhz: first && first.speed ? Number((first.speed / 1000).toFixed(2)) : 0,
-    cores: cpus.length || 1,
-    threads: cpus.length || 1,
+    clockGhz: first && first.speed ? Number((first.speed / 1000).toFixed(2)) : (staticWindowsHw?.cpu?.maxClockGhz || 0),
+    cores: staticWindowsHw?.cpu?.cores || cpus.length || 1,
+    threads: staticWindowsHw?.cpu?.threads || cpus.length || 1,
   };
 }
 
@@ -222,34 +239,10 @@ function queryDisks() {
   const defaultLabel = settings.language === "it" ? "Disco locale" : "Local Disk";
   return new Promise((resolve) => {
     if (process.platform === "win32") {
-      const filter = settings.includeRemovableDisks ? "DriveType=2 OR DriveType=3" : "DriveType=3";
-      const psScript = [
-        "$shellNames = @{}",
-        "try { $sh = New-Object -ComObject Shell.Application; foreach ($it in $sh.NameSpace(17).Items()) { if ($it.Path -match '^([A-Za-z]:)\\\\?$') { $shellNames[$Matches[1].ToUpper()] = ($it.Name -replace '\\s*\\([A-Za-z]:\\)\\s*$','').Trim() } } } catch {}",
-        `Get-CimInstance Win32_LogicalDisk -Filter "${filter}" | ForEach-Object { $id=$_.DeviceID.ToUpper(); $lbl=if($shellNames.ContainsKey($id) -and $shellNames[$id]){$shellNames[$id]}elseif($_.VolumeName){$_.VolumeName}else{''}; [PSCustomObject]@{ DeviceID=$id; Label=$lbl; Size=$_.Size; FreeSpace=$_.FreeSpace; DriveType=$_.DriveType } } | ConvertTo-Json -Compress`,
-      ].join("; ");
-      execFile("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", psScript], { windowsHide: true, timeout: 6000 }, (_err, stdout) => {
-        try {
-          const parsed = JSON.parse(stdout || "[]");
-          const list = Array.isArray(parsed) ? parsed : [parsed];
-          latestDisks = list
-            .filter((d) => d && d.Size > 0)
-            .map((d) => {
-              const totalGb = Math.round(d.Size / 1073741824);
-              const freeGb = Math.round((d.FreeSpace || 0) / 1073741824);
-              const usedGb = Math.max(0, totalGb - freeGb);
-              return {
-                letter: d.DeviceID,
-                label: (d.Label && String(d.Label).trim()) || defaultLabel,
-                usedGb,
-                totalGb,
-                freeGb,
-                usedPercent: totalGb > 0 ? Math.round((usedGb / totalGb) * 100) : 0,
-                removable: d.DriveType === 2,
-              };
-            });
-        } catch {
-          // keep previous disks
+      queryWindowsDisksAndPhysical(settings.includeRemovableDisks, defaultLabel).then((res) => {
+        if (res) {
+          if (res.disks.length > 0) latestDisks = res.disks;
+          if (res.smart.length > 0) latestSmart = res.smart;
         }
         resolve(latestDisks);
       });
@@ -298,25 +291,73 @@ async function buildTelemetry() {
   const freeMemGb = Number((os.freemem() / 1073741824).toFixed(1));
   const usedMemGb = Number(Math.max(0, totalMemGb - freeMemGb).toFixed(1));
   const netInfo = getPrimaryNetInterface();
-  const network = process.platform === "win32"
-    ? await queryWindowsNetwork()
-    : { ...netInfo, ...(process.platform === "linux" ? sampleLinuxNetKb(netInfo.interfaceName) : { downloadKbPerSec: 0, uploadKbPerSec: 0 }) };
+
+  let network;
+  let gpu = {
+    name: `${process.platform === "darwin" ? "Apple / Metal" : process.platform === "win32" ? "Windows" : "Linux"} GPU`,
+    loadPercent: 0,
+    vramUsedGb: 0,
+    vramTotalGb: 0,
+    tempC: null,
+  };
+  let thermals = { cpuTempC: null, gpuTempC: null, fans: [] };
+  let diskIo = { active: settings.diskIoEnabled, totalReadMbPerSec: 0, totalWriteMbPerSec: 0, drives: [] };
+
+  if (process.platform === "win32") {
+    if (!staticWindowsHw) {
+      staticWindowsHw = await queryWindowsStaticHardware();
+    }
+    const diskLabelsByLetter = Object.fromEntries(latestDisks.map((d) => [d.letter, d.label]));
+    const nvidiaGpu = await queryNvidiaSmi();
+    const [winNet, liveMetrics] = await Promise.all([
+      queryWindowsNetwork(),
+      queryWindowsLiveMetrics({
+        includeDiskIo: Boolean(settings.diskIoEnabled),
+        includeGpuFallback: !nvidiaGpu,
+        diskLabelsByLetter,
+        diskIoTracker: windowsDiskIoTracker,
+      }),
+    ]);
+    network = winNet;
+    diskIo = liveMetrics.diskIo;
+    if (nvidiaGpu) {
+      gpu = nvidiaGpu;
+    } else {
+      gpu = {
+        name: staticWindowsHw?.gpu?.name || "Windows GPU",
+        loadPercent: liveMetrics.gpuLoad ?? 0,
+        vramUsedGb: liveMetrics.gpuVramUsedGb ?? 0,
+        vramTotalGb: staticWindowsHw?.gpu?.vramTotalGb ?? 0,
+        tempC: null,
+      };
+    }
+    thermals = {
+      cpuTempC: settings.advancedSensors ? liveMetrics.cpuTempC : null,
+      gpuTempC: settings.advancedSensors ? gpu.tempC : null,
+      fans: [],
+    };
+  } else {
+    network = {
+      ...netInfo,
+      ...(process.platform === "linux" ? sampleLinuxNetKb(netInfo.interfaceName) : { downloadKbPerSec: 0, uploadKbPerSec: 0 }),
+    };
+  }
 
   return {
     timestamp: Date.now(),
     sensorStatus: settings.advancedSensors ? "basic" : "offline",
     cpu,
-    gpu: { name: `${process.platform === "darwin" ? "Apple / Metal" : process.platform === "win32" ? "Windows" : "Linux"} GPU`, loadPercent: 0, vramUsedGb: 0, vramTotalGb: 0, tempC: null },
+    gpu,
     ram: {
       usedGb: usedMemGb,
       totalGb: totalMemGb,
       usedPercent: totalMemGb > 0 ? Math.round((usedMemGb / totalMemGb) * 100) : 0,
     },
     network,
-    thermals: { cpuTempC: null, gpuTempC: null, fans: [] },
+    thermals,
     disks: latestDisks,
-    smart: [],
-    diskIo: { active: settings.diskIoEnabled, totalReadMbPerSec: 0, totalWriteMbPerSec: 0, drives: [] },
+    smart: settings.smartEnabled ? latestSmart : [],
+    diskIo,
     audio: { ...audioState },
   };
 }
@@ -416,11 +457,30 @@ function createWindow() {
       mainWindow.hide();
     }
   });
-  pollTimer = setInterval(async () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send("xc:telemetry", await buildTelemetry());
+  const pushTelemetry = async () => {
+    if (pollInFlight || !mainWindow || mainWindow.isDestroyed()) return;
+    pollInFlight = true;
+    try {
+      pollTickCount += 1;
+      if (pollTickCount % DISK_REFRESH_TICKS === 0) {
+        void queryDisks();
+      }
+      const snapshot = await buildTelemetry();
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send("xc:telemetry", snapshot);
+      }
+    } catch {
+      // ignore transient telemetry errors
+    } finally {
+      pollInFlight = false;
     }
-  }, 1500);
+  };
+  mainWindow.webContents.on("did-finish-load", () => {
+    void pushTelemetry();
+  });
+  pollTimer = setInterval(() => {
+    void pushTelemetry();
+  }, TELEMETRY_POLL_MS);
 }
 
 ipcMain.handle("xc:get-settings", () => settings);
@@ -515,6 +575,10 @@ app.on("window-all-closed", () => {
 });
 app.whenReady().then(() => {
   loadSettings();
+  if (process.platform === "win32") {
+    void queryWindowsStaticHardware().then((hw) => { staticWindowsHw = hw; });
+    void queryWindowsNetwork();
+  }
   void queryDisks();
   setupTray();
   server.once("error", (error) => {
