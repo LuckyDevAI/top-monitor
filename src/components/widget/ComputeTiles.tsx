@@ -3,6 +3,7 @@ import type { Language, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
 import { formatNetworkSpeed, getTempSeverity } from "@/lib/formatters";
 import { Sparkline } from "./Sparkline";
+import { getNetworkScale } from "@/lib/network-scale";
 import { ModuleCollapseButton } from "./ModuleControls";
 
 interface CpuTileProps {
@@ -147,6 +148,7 @@ interface NetworkTileProps {
 
 export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }: NetworkTileProps) {
   const t = getStrings(lang);
+  const scale = getNetworkScale(dlHistory, ulHistory);
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
@@ -187,7 +189,13 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }:
         </div>
       </div>
 
-      <Sparkline data={dlHistory} secondaryData={ulHistory} height={16} />
+      <div className="min-w-0 space-y-0.5" role="img" aria-label={`${t.modules.network}: 0–${scale.label}`}>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 text-[9px] text-muted-foreground">
+          <span className="min-w-0 truncate">0</span>
+          <span className="tabular-nums-mono shrink-0">{scale.label}</span>
+        </div>
+        <Sparkline data={dlHistory} secondaryData={ulHistory} max={scale.maxKbPerSec} height={24} />
+      </div>
       <div className="truncate text-[9px] text-muted-foreground">{network.interfaceName}</div>
     </section>
   );

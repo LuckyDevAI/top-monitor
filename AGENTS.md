@@ -31,6 +31,8 @@ use the editor.
 
 ## Architecture Decisions
 
+- **Network graph scale**: Compute shared upload/download chart limits from the current telemetry history in `network-scale.ts`, converting binary KB/s to decimal bit-rate tiers; this keeps the graph readable and prevents confusing byte rates with Ethernet link speeds.
+
 - **Time-zone city selection**: Resolve user-entered cities through Open-Meteo geocoding and store city IDs plus IANA zones and the eight-entry recent list together through `window.xc` settings; this supports DST-correct clocks and device-local persistence without a server.
 
 - **Device-local module layouts**: Keep ordering and its capped ten-entry history in widget settings through `window.xc`; dnd-kit handles pointer, touch and keyboard sorting so web and desktop share the same persisted layout without a cloud account. Use ordered grid placement (not dense backfilling) so visual order matches saved order.
