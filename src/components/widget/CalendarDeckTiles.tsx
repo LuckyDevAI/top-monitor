@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Calendar as CalendarIcon,
   ExternalLink,
   Pause,
   Play,
@@ -74,7 +75,11 @@ export function CalendarTile({
 
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
-      <div className="flex items-center justify-end gap-0.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <CalendarIcon className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.calendar}</span>
+        </div>
         <div className="flex shrink-0 items-center gap-0.5">
           {offline && (
             <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-status-warn/15 px-1 py-0 text-[9px] normal-case text-status-warn">
@@ -193,7 +198,11 @@ export function StreamDeckTile({
 
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <Volume2 className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.streamDeck}</span>
+        </div>
         <div className="flex min-w-0 shrink-0 items-center gap-1">
           <span className="max-w-[70px] truncate text-[9px] text-muted-foreground">{audio.trackLabel}</span>
           <ModuleCollapseButton

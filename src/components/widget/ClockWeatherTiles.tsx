@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import {
+  Clock,
   Cloud,
   CloudLightning,
   CloudRain,
   CloudSnow,
   Globe,
+  MapPin,
   Plus,
   RefreshCw,
   Sun,
@@ -78,7 +80,11 @@ export function ClockTile({ lang, timeZones, onUpdateTimeZones, onCollapse }: Cl
 
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-end gap-0.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <Clock className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.clock}</span>
+        </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <Popover>
             <PopoverTrigger asChild>
@@ -202,7 +208,11 @@ export function WeatherTile({ settings, onUpdateWeather, onCollapse }: WeatherTi
 
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
-      <div className="flex items-center justify-end gap-0.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <MapPin className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{weather?.city ?? t.modules.weather}</span>
+        </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
@@ -283,9 +293,6 @@ export function WeatherTile({ settings, onUpdateWeather, onCollapse }: WeatherTi
             <div className="mt-0.5 truncate text-[10px] text-muted-foreground">
               {weather ? weatherCodeLabel(weather.weatherCode, settings.language) : "Open-Meteo"}
             </div>
-            {weather && (
-              <div className="truncate text-[9px] text-muted-foreground/80">{weather.city}</div>
-            )}
           </div>
         </div>
         <div className="tabular-nums-mono flex shrink-0 flex-col items-end gap-0 text-[9px] leading-tight text-muted-foreground">

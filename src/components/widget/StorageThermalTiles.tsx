@@ -1,6 +1,8 @@
 import {
+  Activity,
   Fan,
   FolderOpen,
+  HardDrive,
   RefreshCw,
   ShieldAlert,
   Thermometer,
@@ -54,7 +56,11 @@ export function ThermalsTile({
 
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <Thermometer className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.thermals}</span>
+        </div>
         <div className="flex shrink-0 items-center gap-1">
           <span className={`size-1.5 rounded-full ${dotColor}`} />
           {sensorStatus !== "elevated" && (
@@ -143,7 +149,11 @@ export function DisksTile({
 
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <HardDrive className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.disks}</span>
+        </div>
         <div className="flex shrink-0 items-center gap-1">
           <label className="flex cursor-pointer items-center gap-0.5 text-[9px] text-muted-foreground" title={t.includeRemovable}>
             <Usb className="size-2.5" />
@@ -277,7 +287,11 @@ export function DiskIoTile({ lang, enabled, diskIo, onToggle, onCollapse }: Disk
   const t = getStrings(lang);
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
-      <div className="flex items-center justify-end gap-0.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <Activity className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.diskIo}</span>
+        </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <Switch
             checked={enabled}

@@ -8,4 +8,7 @@
 - [x] Mostrare tipo disco e temperatura SMART sulla riga di ogni disco fisso, a sinistra dello spazio libero
 - [x] Layout moduli a 2 misure (1 Quadrato e 2 Quadrati / Doppio Quadrato) con griglia adattiva
 - [x] Cambiare la scritta del footer in "FREE FOR YOU APPRENTICE.TECHNOLOGY"
-- [x] Verificare il layout finale in browser, test automatici e commit finale- [x] Togliere il titolo dai moduli aperti, lasciando solo la freccia giu
+- [x] Verificare il layout finale in browser, test automatici e commit finale
+- [x] Togliere il titolo dai moduli aperti, lasciando solo la freccia giu
+- [x] Ripristinare i titoli nei moduli aperti, escluso Orologio Rotondo
+- [ ] Spostamento libero dei moduli con cronologia delle ultime 10 posizioni e comando `< layout >` nel footer (in attesa di "CREA")
