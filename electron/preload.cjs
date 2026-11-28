@@ -1,0 +1,26 @@
+const { contextBridge, ipcRenderer } = require("electron");
+
+contextBridge.exposeInMainWorld("xc", {
+  isElectron: true,
+  getSettings: () => ipcRenderer.invoke("xc:get-settings"),
+  saveSettings: (patch) => ipcRenderer.invoke("xc:save-settings", patch),
+  getTelemetry: () => ipcRenderer.invoke("xc:get-telemetry"),
+  onTelemetry: (callback) => {
+    const handler = (_event, snapshot) => callback(snapshot);
+    ipcRenderer.on("xc:telemetry", handler);
+    return () => ipcRenderer.removeListener("xc:telemetry", handler);
+  },
+  refreshDisks: () => ipcRenderer.invoke("xc:refresh-disks"),
+  openDrive: (letter) => ipcRenderer.invoke("xc:open-drive", letter),
+  setVolume: (volume) => ipcRenderer.invoke("xc:set-volume", volume),
+  toggleMute: () => ipcRenderer.invoke("xc:toggle-mute"),
+  mediaControl: (action) => ipcRenderer.invoke("xc:media-control", action),
+  launchTarget: (kind, target) => ipcRenderer.invoke("xc:launch-target", { kind, target }),
+  openExternal: (url) => ipcRenderer.invoke("xc:open-external", url),
+  minimizeWindow: () => ipcRenderer.invoke("xc:window-minimize"),
+  closeToTray: () => ipcRenderer.invoke("xc:window-tray"),
+  resizeHeight: (height) => ipcRenderer.invoke("xc:window-resize-height", height),
+  requestSensorElevation: () => ipcRenderer.invoke("xc:sensors-elevate"),
+  setTaskScheduler: (enabled) => ipcRenderer.invoke("xc:sensors-task-scheduler", enabled),
+  fetchCalendarUrl: (url) => ipcRenderer.invoke("xc:calendar-fetch-url", url),
+});

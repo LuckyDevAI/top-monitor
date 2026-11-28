@@ -1,0 +1,476 @@
+const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, net, shell } = require("electron");
+const { execFile, spawn } = require("node:child_process");
+const fs = require("node:fs");
+const http = require("node:http");
+const os = require("node:os");
+const path = require("node:path");
+const { Readable, pipeline } = require("node:stream");
+const { pathToFileURL } = require("node:url");
+
+const PORT = 20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
+const HOST = `127.0.0.1:${PORT}`;
+const DIST = path.join(__dirname, "dist");
+const SERVER = ["index.mjs", "index.js"].map((f) => path.join(DIST, "server", f)).find((f) => fs.existsSync(f));
+const CLIENT = SERVER ? path.join(DIST, "client") : DIST;
+
+const DEFAULT_SETTINGS = {
+  language: "it",
+  accentColor: "#38bdf8",
+  enabledModules: {
+    clock: true,
+    analogClock: true,
+    weather: true,
+    cpu: true,
+    gpu: true,
+    network: true,
+    thermals: true,
+    disks: true,
+    diskIo: true,
+    calendar: true,
+    streamDeck: true,
+  },
+  advancedSensors: true,
+  sensorsWithoutUac: false,
+  smartEnabled: true,
+  includeRemovableDisks: false,
+  diskIoEnabled: true,
+  autoStartWindows: false,
+  minimizeToTray: true,
+  weatherMode: "auto",
+  weatherCity: "Milano",
+  timeZones: [
+    { id: "tz-utc", label: "UTC", timeZone: "UTC" },
+    { id: "tz-ny", label: "New York", timeZone: "America/New_York" },
+  ],
+  calendarMode: "none",
+  calendarUrl: "",
+  calendarFileName: "",
+  calendarIcsContent: "",
+  calendarLinkUrl: "https://calendar.google.com",
+  streamDeckButtons: [
+    { id: "sd-1", label: "Terminal", kind: "app", target: process.platform === "win32" ? "wt.exe" : process.platform === "darwin" ? "/System/Applications/Utilities/Terminal.app" : "x-terminal-emulator" },
+    { id: "sd-2", label: "Apprentice", kind: "url", target: "https://apprentice.technology" },
+  ],
+  wizardCompleted: false,
+};
+
+let settings = { ...DEFAULT_SETTINGS, enabledModules: { ...DEFAULT_SETTINGS.enabledModules } };
+let mainWindow = null;
+let tray = null;
+let isQuitting = false;
+let pollTimer = null;
+let latestDisks = [];
+let prevCpuTimes = null;
+let prevNetSample = null;
+let audioState = { volume: 65, muted: false, playing: false, trackLabel: "System Audio" };
+
+function settingsPath() {
+  return path.join(app.getPath("userData"), "top-monitor-settings.json");
+}
+
+function loadSettings() {
+  try {
+    const raw = fs.readFileSync(settingsPath(), "utf8");
+    const parsed = JSON.parse(raw);
+    settings = {
+      ...DEFAULT_SETTINGS,
+      ...parsed,
+      enabledModules: { ...DEFAULT_SETTINGS.enabledModules, ...(parsed.enabledModules || {}) },
+    };
+  } catch {
+    settings = { ...DEFAULT_SETTINGS, enabledModules: { ...DEFAULT_SETTINGS.enabledModules } };
+  }
+}
+
+function saveSettings(patch) {
+  settings = {
+    ...settings,
+    ...patch,
+    enabledModules: { ...settings.enabledModules, ...(patch.enabledModules || {}) },
+  };
+  try {
+    fs.mkdirSync(app.getPath("userData"), { recursive: true });
+    fs.writeFileSync(settingsPath(), JSON.stringify(settings, null, 2), "utf8");
+  } catch {
+    // ignore disk write errors
+  }
+  if (typeof patch.autoStartWindows === "boolean" && (process.platform === "win32" || process.platform === "darwin")) {
+    try {
+      app.setLoginItemSettings({ openAtLogin: patch.autoStartWindows });
+    } catch {
+      // ignore login item errors
+    }
+  }
+  if (typeof patch.includeRemovableDisks === "boolean") {
+    void queryDisks();
+  }
+  return settings;
+}
+
+function sampleCpuPercent() {
+  const cpus = os.cpus();
+  let idle = 0;
+  let total = 0;
+  for (const cpu of cpus) {
+    idle += cpu.times.idle;
+    total += cpu.times.user + cpu.times.nice + cpu.times.sys + cpu.times.irq + cpu.times.idle;
+  }
+  let load = 0;
+  if (prevCpuTimes && total > prevCpuTimes.total) {
+    const dIdle = idle - prevCpuTimes.idle;
+    const dTotal = total - prevCpuTimes.total;
+    load = Math.max(0, Math.min(100, Math.round((1 - dIdle / dTotal) * 100)));
+  }
+  prevCpuTimes = { idle, total };
+  const first = cpus[0];
+  return {
+    name: first ? first.model.trim() : "CPU",
+    loadPercent: load,
+    clockGhz: first && first.speed ? Number((first.speed / 1000).toFixed(2)) : 0,
+    cores: cpus.length || 1,
+    threads: cpus.length || 1,
+  };
+}
+
+function getPrimaryNetInterface() {
+  const ifaces = os.networkInterfaces();
+  for (const [name, list] of Object.entries(ifaces)) {
+    if (!list) continue;
+    for (const addr of list) {
+      if (addr.family === "IPv4" && !addr.internal) {
+        return { interfaceName: name, localIp: addr.address };
+      }
+    }
+  }
+  return { interfaceName: "LAN", localIp: "127.0.0.1" };
+}
+
+function sampleLinuxNetKb() {
+  try {
+    const text = fs.readFileSync("/proc/net/dev", "utf8");
+    let rx = 0;
+    let tx = 0;
+    for (const line of text.split("\n").slice(2)) {
+      const parts = line.trim().split(/[:\s]+/);
+      if (parts.length < 10 || parts[0] === "lo") continue;
+      rx += Number(parts[1] || 0);
+      tx += Number(parts[9] || 0);
+    }
+    const now = Date.now();
+    let dl = 0;
+    let ul = 0;
+    if (prevNetSample && now > prevNetSample.ts) {
+      const dt = (now - prevNetSample.ts) / 1000;
+      dl = Math.max(0, Math.round((rx - prevNetSample.rx) / 1024 / dt));
+      ul = Math.max(0, Math.round((tx - prevNetSample.tx) / 1024 / dt));
+    }
+    prevNetSample = { rx, tx, ts: now };
+    return { downloadKbPerSec: dl, uploadKbPerSec: ul };
+  } catch {
+    return { downloadKbPerSec: 0, uploadKbPerSec: 0 };
+  }
+}
+
+function queryDisks() {
+  const defaultLabel = settings.language === "it" ? "Disco locale" : "Local Disk";
+  return new Promise((resolve) => {
+    if (process.platform === "win32") {
+      const filter = settings.includeRemovableDisks ? "DriveType=2 OR DriveType=3" : "DriveType=3";
+      const psScript = [
+        "$shellNames = @{}",
+        "try { $sh = New-Object -ComObject Shell.Application; foreach ($it in $sh.NameSpace(17).Items()) { if ($it.Path -match '^([A-Za-z]:)\\\\?$') { $shellNames[$Matches[1].ToUpper()] = ($it.Name -replace '\\s*\\([A-Za-z]:\\)\\s*$','').Trim() } } } catch {}",
+        `Get-CimInstance Win32_LogicalDisk -Filter "${filter}" | ForEach-Object { $id=$_.DeviceID.ToUpper(); $lbl=if($shellNames.ContainsKey($id) -and $shellNames[$id]){$shellNames[$id]}elseif($_.VolumeName){$_.VolumeName}else{''}; [PSCustomObject]@{ DeviceID=$id; Label=$lbl; Size=$_.Size; FreeSpace=$_.FreeSpace; DriveType=$_.DriveType } } | ConvertTo-Json -Compress`,
+      ].join("; ");
+      execFile("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", psScript], { windowsHide: true, timeout: 6000 }, (_err, stdout) => {
+        try {
+          const parsed = JSON.parse(stdout || "[]");
+          const list = Array.isArray(parsed) ? parsed : [parsed];
+          latestDisks = list
+            .filter((d) => d && d.Size > 0)
+            .map((d) => {
+              const totalGb = Math.round(d.Size / 1073741824);
+              const freeGb = Math.round((d.FreeSpace || 0) / 1073741824);
+              const usedGb = Math.max(0, totalGb - freeGb);
+              return {
+                letter: d.DeviceID,
+                label: (d.Label && String(d.Label).trim()) || defaultLabel,
+                usedGb,
+                totalGb,
+                freeGb,
+                usedPercent: totalGb > 0 ? Math.round((usedGb / totalGb) * 100) : 0,
+                removable: d.DriveType === 2,
+              };
+            });
+        } catch {
+          // keep previous disks
+        }
+        resolve(latestDisks);
+      });
+      return;
+    }
+
+    execFile("df", ["-kP"], { timeout: 4000 }, (_err, stdout) => {
+      const seen = new Set();
+      const result = [];
+      for (const line of String(stdout || "").split("\n").slice(1)) {
+        const parts = line.trim().split(/\s+/);
+        if (parts.length < 6) continue;
+        const fsName = parts[0];
+        const totalKb = Number(parts[1] || 0);
+        const usedKb = Number(parts[2] || 0);
+        const availKb = Number(parts[3] || 0);
+        const mount = parts.slice(5).join(" ");
+        if (!fsName.startsWith("/") || totalKb < 1048576 || seen.has(mount)) continue;
+        if (mount.startsWith("/System/Volumes/") && mount !== "/System/Volumes/Data") continue;
+        seen.add(mount);
+        const totalGb = Math.round(totalKb / 1048576);
+        const usedGb = Math.round(usedKb / 1048576);
+        const freeGb = Math.round(availKb / 1048576);
+        const label = mount === "/" ? (process.platform === "darwin" ? "Macintosh HD" : "Root") : path.basename(mount);
+        const removable = mount.startsWith("/Volumes/") || mount.startsWith("/media/") || mount.startsWith("/run/media/");
+        if (removable && !settings.includeRemovableDisks) continue;
+        result.push({
+          letter: mount,
+          label,
+          usedGb,
+          totalGb,
+          freeGb,
+          usedPercent: totalGb > 0 ? Math.round((usedGb / totalGb) * 100) : 0,
+          removable,
+        });
+      }
+      if (result.length > 0) latestDisks = result;
+      resolve(latestDisks);
+    });
+  });
+}
+
+function buildTelemetry() {
+  const cpu = sampleCpuPercent();
+  const totalMemGb = Number((os.totalmem() / 1073741824).toFixed(1));
+  const freeMemGb = Number((os.freemem() / 1073741824).toFixed(1));
+  const usedMemGb = Number(Math.max(0, totalMemGb - freeMemGb).toFixed(1));
+  const netInfo = getPrimaryNetInterface();
+  const netSpeed = process.platform === "linux" ? sampleLinuxNetKb() : { downloadKbPerSec: 0, uploadKbPerSec: 0 };
+
+  return {
+    timestamp: Date.now(),
+    sensorStatus: settings.advancedSensors ? "basic" : "offline",
+    cpu,
+    gpu: { name: `${process.platform === "darwin" ? "Apple / Metal" : process.platform === "win32" ? "Windows" : "Linux"} GPU`, loadPercent: 0, vramUsedGb: 0, vramTotalGb: 0, tempC: null },
+    ram: {
+      usedGb: usedMemGb,
+      totalGb: totalMemGb,
+      usedPercent: totalMemGb > 0 ? Math.round((usedMemGb / totalMemGb) * 100) : 0,
+    },
+    network: { ...netInfo, ...netSpeed },
+    thermals: { cpuTempC: null, gpuTempC: null, fans: [] },
+    disks: latestDisks,
+    smart: [],
+    diskIo: { active: settings.diskIoEnabled, totalReadMbPerSec: 0, totalWriteMbPerSec: 0, drives: [] },
+    audio: { ...audioState },
+  };
+}
+
+async function fileResponse(file, range) {
+  const { size } = fs.statSync(file);
+  const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(range ?? "") ?? [];
+  const start = from ? Number(from) : Math.max(size - Number(to || size), 0);
+  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
+  const partial = Boolean(from || to) && start <= end;
+  const response = await net.fetch(pathToFileURL(file).href, partial ? { headers: { range: `bytes=${start}-${end}` } } : undefined);
+  const type = response.headers.get("content-type") ?? "application/octet-stream";
+  const headers = { "content-type": type, "accept-ranges": "bytes", "content-length": String(partial ? end - start + 1 : size) };
+  if (partial) headers["content-range"] = `bytes ${start}-${end}/${size}`;
+  return new Response(response.body, { status: partial ? 206 : 200, headers });
+}
+
+let appServer;
+async function respond(req) {
+  const url = new URL(req.url, `http://${HOST}`);
+  const file = path.join(CLIENT, decodeURIComponent(url.pathname));
+  if (file.startsWith(CLIENT + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+    return fileResponse(file, req.headers.range);
+  }
+  if (!SERVER) return fileResponse(path.join(CLIENT, "index.html"));
+  appServer ??= (await import(pathToFileURL(SERVER).href)).default;
+  const headers = new Headers();
+  for (const [name, value] of Object.entries(req.headers)) headers.set(name, String(value));
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const body = chunks.length ? Buffer.concat(chunks) : undefined;
+  const request = new Request(url, { method: req.method, headers, body });
+  const response = await appServer.fetch(request, {}, { waitUntil() {}, passThroughOnException() {} });
+  const responseHeaders = new Headers(response.headers);
+  for (const name of ["content-encoding", "content-length", "transfer-encoding"]) responseHeaders.delete(name);
+  return new Response(response.body, { status: response.status, headers: responseHeaders });
+}
+
+const server = http.createServer(async (req, res) => {
+  const site = req.headers["sec-fetch-site"];
+  const navigation = req.method === "GET" && req.headers["sec-fetch-mode"] === "navigate" && req.headers["sec-fetch-dest"] === "document";
+  if (req.headers.host !== HOST || (site && site !== "same-origin" && site !== "none" && !navigation)) return res.writeHead(403).end();
+  try {
+    const response = await respond(req);
+    const headers = Object.fromEntries(response.headers);
+    const cookies = response.headers.getSetCookie();
+    if (cookies.length) headers["set-cookie"] = cookies;
+    res.writeHead(response.status, headers);
+    if (response.body) pipeline(Readable.fromWeb(response.body), res, () => {});
+    else res.end();
+  } catch (error) {
+    console.error(error);
+    res.writeHead(500).end(String(error));
+  }
+});
+
+function setupTray() {
+  const iconDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWElEQVR42mNgGAWjYBSMglEwCogF/xkYGP4Tqm4/sQYQBv8ZGBj+E6puP7EGEAb/GRgY/hOqbj+xBhAG/xkYGP4Tqm4/sQYQBv8ZGBj+E6puP7EGEAb/GRgY/gMApA4g2eR6xF0AAAAASUVORK5CYII=";
+  try {
+    tray = new Tray(nativeImage.createFromDataURL(iconDataUrl));
+    tray.setToolTip("TOP MONITOR");
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: "Mostra TOP MONITOR", click: () => { mainWindow?.show(); mainWindow?.focus(); } },
+        { type: "separator" },
+        { label: "Esci", click: () => { isQuitting = true; app.quit(); } },
+      ]),
+    );
+    tray.on("click", () => {
+      if (mainWindow?.isVisible()) mainWindow.hide();
+      else { mainWindow?.show(); mainWindow?.focus(); }
+    });
+  } catch {
+    tray = null;
+  }
+}
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 680,
+    height: 640,
+    minWidth: 280,
+    minHeight: 170,
+    frame: false,
+    resizable: true,
+    backgroundColor: "#12151e",
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  mainWindow.loadURL(`http://${HOST}/`);
+  mainWindow.on("close", (event) => {
+    if (!isQuitting && settings.minimizeToTray && tray) {
+      event.preventDefault();
+      mainWindow.hide();
+    }
+  });
+  pollTimer = setInterval(() => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("xc:telemetry", buildTelemetry());
+    }
+  }, 1500);
+}
+
+ipcMain.handle("xc:get-settings", () => settings);
+ipcMain.handle("xc:save-settings", (_e, patch) => saveSettings(patch || {}));
+ipcMain.handle("xc:get-telemetry", () => buildTelemetry());
+ipcMain.handle("xc:refresh-disks", () => queryDisks());
+ipcMain.handle("xc:open-drive", async (_e, letter) => {
+  const target = process.platform === "win32" && /^[A-Za-z]:$/.test(letter) ? `${letter}\\` : letter;
+  const err = await shell.openPath(target);
+  return { ok: !err, message: err || undefined };
+});
+ipcMain.handle("xc:open-external", (_e, url) => {
+  if (/^https?:\/\//i.test(url)) return shell.openExternal(url);
+  return Promise.resolve();
+});
+ipcMain.handle("xc:launch-target", async (_e, { kind, target }) => {
+  if (kind === "url") {
+    if (/^https?:\/\//i.test(target)) await shell.openExternal(target);
+    return { ok: true };
+  }
+  try {
+    if (fs.existsSync(target)) {
+      await shell.openPath(target);
+    } else {
+      spawn(target, [], { detached: true, stdio: "ignore", shell: process.platform === "win32" }).unref();
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, message: String(err) };
+  }
+});
+ipcMain.handle("xc:set-volume", (_e, volume) => {
+  audioState.volume = Math.max(0, Math.min(100, Math.round(Number(volume) || 0)));
+  if (audioState.volume > 0) audioState.muted = false;
+  if (process.platform === "darwin") execFile("osascript", ["-e", `set volume output volume ${audioState.volume}`], () => {});
+  else if (process.platform === "linux") execFile("pactl", ["set-sink-volume", "@DEFAULT_SINK@", `${audioState.volume}%`], () => {});
+  return { volume: audioState.volume, muted: audioState.muted };
+});
+ipcMain.handle("xc:toggle-mute", () => {
+  audioState.muted = !audioState.muted;
+  if (process.platform === "darwin") execFile("osascript", ["-e", `set volume output muted ${audioState.muted}`], () => {});
+  else if (process.platform === "linux") execFile("pactl", ["set-sink-mute", "@DEFAULT_SINK@", audioState.muted ? "1" : "0"], () => {});
+  return { volume: audioState.volume, muted: audioState.muted };
+});
+ipcMain.handle("xc:media-control", (_e, action) => {
+  if (action === "playPause") audioState.playing = !audioState.playing;
+  return { playing: audioState.playing };
+});
+ipcMain.handle("xc:window-minimize", () => mainWindow?.minimize());
+ipcMain.handle("xc:window-tray", () => {
+  if (settings.minimizeToTray && tray) mainWindow?.hide();
+  else { isQuitting = true; app.quit(); }
+});
+ipcMain.handle("xc:window-resize-height", (_e, height) => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const [w] = mainWindow.getSize();
+  mainWindow.setSize(w, Math.max(170, Math.min(1100, Math.round(Number(height) || 640))));
+});
+ipcMain.handle("xc:sensors-elevate", () => ({ ok: false, status: "basic" }));
+ipcMain.handle("xc:sensors-task-scheduler", () => ({ ok: true }));
+ipcMain.handle("xc:calendar-fetch-url", async (_e, url) => {
+  try {
+    const res = await net.fetch(url);
+    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
+    return { ok: true, ics: await res.text() };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+});
+
+app.on("web-contents-created", (_event, contents) => {
+  contents.setWindowOpenHandler(({ url }) => {
+    const own = `${URL.parse(contents.getURL())?.origin}/`;
+    if (url === "about:blank" || url.startsWith(own) || url.startsWith(`blob:${own}`)) return { action: "allow" };
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+});
+
+if (!app.requestSingleInstanceLock()) app.exit(0);
+app.on("second-instance", () => {
+  if (mainWindow?.isMinimized()) mainWindow.restore();
+  mainWindow?.show();
+  mainWindow?.focus();
+});
+app.on("before-quit", () => {
+  isQuitting = true;
+  if (pollTimer) clearInterval(pollTimer);
+});
+app.on("window-all-closed", () => {
+  if (isQuitting || !tray) app.quit();
+});
+app.whenReady().then(() => {
+  loadSettings();
+  void queryDisks();
+  setupTray();
+  server.once("error", (error) => {
+    dialog.showErrorBox(app.getName(), `Could not start: port ${PORT} is in use (${error.code}).`);
+    app.quit();
+  });
+  server.listen(PORT, "127.0.0.1", createWindow);
+});
