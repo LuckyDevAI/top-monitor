@@ -21,6 +21,7 @@ import { fetchOpenMeteoWeather } from "@/lib/weather-service";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { ModuleCollapseButton } from "./ModuleControls";
 
 const PRESET_ZONES: TimeZoneEntry[] = [
   { id: "tz-utc", label: "UTC", timeZone: "UTC" },
@@ -50,9 +51,10 @@ interface ClockTileProps {
   lang: Language;
   timeZones: TimeZoneEntry[];
   onUpdateTimeZones: (next: TimeZoneEntry[]) => void;
+  onCollapse: () => void;
 }
 
-export function ClockTile({ lang, timeZones, onUpdateTimeZones }: ClockTileProps) {
+export function ClockTile({ lang, timeZones, onUpdateTimeZones, onCollapse }: ClockTileProps) {
   const t = getStrings(lang);
   const [now, setNow] = useState<Date | null>(null);
 
@@ -83,38 +85,45 @@ export function ClockTile({ lang, timeZones, onUpdateTimeZones }: ClockTileProps
           <Clock className="size-3.5" style={{ color: "var(--widget-accent)" }} />
           <span>{t.modules.clock}</span>
         </div>
-        <Popover>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              className="rounded p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              title={t.addTimezone}
-              aria-label={t.addTimezone}
-            >
-              <Globe className="size-3.5" />
-            </button>
-          </PopoverTrigger>
-          <PopoverContent className="w-52 p-2" align="end">
-            <p className="mb-1.5 text-xs font-medium text-foreground">{t.addTimezone}</p>
-            <div className="flex flex-col gap-1">
-              {availablePresets.length === 0 ? (
-                <span className="text-[11px] text-muted-foreground">—</span>
-              ) : (
-                availablePresets.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => onUpdateTimeZones([...timeZones, preset])}
-                    className="flex items-center justify-between rounded px-2 py-1 text-left text-xs hover:bg-secondary"
-                  >
-                    <span>{preset.label}</span>
-                    <Plus className="size-3 text-muted-foreground" />
-                  </button>
-                ))
-              )}
-            </div>
-          </PopoverContent>
-        </Popover>
+        <div className="flex items-center gap-1">
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="rounded p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                title={t.addTimezone}
+                aria-label={t.addTimezone}
+              >
+                <Globe className="size-3.5" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-52 p-2" align="end">
+              <p className="mb-1.5 text-xs font-medium text-foreground">{t.addTimezone}</p>
+              <div className="flex flex-col gap-1">
+                {availablePresets.length === 0 ? (
+                  <span className="text-[11px] text-muted-foreground">—</span>
+                ) : (
+                  availablePresets.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => onUpdateTimeZones([...timeZones, preset])}
+                      className="flex items-center justify-between rounded px-2 py-1 text-left text-xs hover:bg-secondary"
+                    >
+                      <span>{preset.label}</span>
+                      <Plus className="size-3 text-muted-foreground" />
+                    </button>
+                  ))
+                )}
+              </div>
+            </PopoverContent>
+          </Popover>
+          <ModuleCollapseButton
+            label={t.collapseModule}
+            moduleName={t.modules.clock}
+            onClick={onCollapse}
+          />
+        </div>
       </div>
 
       <div>
@@ -162,9 +171,10 @@ function WeatherIcon({ code }: { code: number }) {
 interface WeatherTileProps {
   settings: WidgetSettings;
   onUpdateWeather: (patch: Pick<WidgetSettings, "weatherMode" | "weatherCity">) => void;
+  onCollapse: () => void;
 }
 
-export function WeatherTile({ settings, onUpdateWeather }: WeatherTileProps) {
+export function WeatherTile({ settings, onUpdateWeather, onCollapse }: WeatherTileProps) {
   const t = getStrings(settings.language);
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -265,6 +275,11 @@ export function WeatherTile({ settings, onUpdateWeather }: WeatherTileProps) {
               </form>
             </PopoverContent>
           </Popover>
+          <ModuleCollapseButton
+            label={t.collapseModule}
+            moduleName={t.modules.weather}
+            onClick={onCollapse}
+          />
         </div>
       </div>
 

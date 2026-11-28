@@ -27,12 +27,14 @@ import { Slider } from "@/components/ui/slider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { ModuleCollapseButton } from "./ModuleControls";
 
 interface CalendarTileProps {
   settings: WidgetSettings;
   events: CalendarEventItem[];
   offline: boolean;
   onOpenCalendarWizard: () => void;
+  onCollapse: () => void;
 }
 
 export function CalendarTile({
@@ -40,6 +42,7 @@ export function CalendarTile({
   events,
   offline,
   onOpenCalendarWizard,
+  onCollapse,
 }: CalendarTileProps) {
   const t = getStrings(settings.language);
   const locale = settings.language === "it" ? "it-IT" : "en-US";
@@ -68,14 +71,21 @@ export function CalendarTile({
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onOpenCalendarWizard}
-          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-secondary hover:text-foreground"
-        >
-          <Settings2 className="size-3" />
-          {t.configure}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onOpenCalendarWizard}
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+          >
+            <Settings2 className="size-3" />
+            {t.configure}
+          </button>
+          <ModuleCollapseButton
+            label={t.collapseModule}
+            moduleName={t.modules.calendar}
+            onClick={onCollapse}
+          />
+        </div>
       </div>
 
       {settings.calendarMode === "none" ? (
@@ -123,6 +133,7 @@ interface StreamDeckTileProps {
   onMediaControl: (action: "prev" | "playPause" | "next") => void;
   onLaunch: (btn: StreamDeckButton) => void;
   onUpdateButtons: (buttons: StreamDeckButton[]) => void;
+  onCollapse: () => void;
 }
 
 export function StreamDeckTile({
@@ -134,6 +145,7 @@ export function StreamDeckTile({
   onMediaControl,
   onLaunch,
   onUpdateButtons,
+  onCollapse,
 }: StreamDeckTileProps) {
   const t = getStrings(lang);
   const [open, setOpen] = useState(false);
@@ -163,7 +175,14 @@ export function StreamDeckTile({
           <Volume2 className="size-3.5" style={{ color: "var(--widget-accent)" }} />
           <span>{t.modules.streamDeck}</span>
         </div>
-        <span className="truncate text-[11px] text-muted-foreground">{audio.trackLabel}</span>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-[11px] text-muted-foreground">{audio.trackLabel}</span>
+          <ModuleCollapseButton
+            label={t.collapseModule}
+            moduleName={t.modules.streamDeck}
+            onClick={onCollapse}
+          />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

@@ -12,12 +12,14 @@ import type { Language, SensorStatus, TelemetrySnapshot } from "@/lib/top-monito
 import { getStrings } from "@/lib/i18n";
 import { formatMbPerSec, getDiskUsageSeverity } from "@/lib/formatters";
 import { Switch } from "@/components/ui/switch";
+import { ModuleCollapseButton } from "./ModuleControls";
 
 interface ThermalsTileProps {
   lang: Language;
   sensorStatus: SensorStatus;
   thermals: TelemetrySnapshot["thermals"];
   onRequestElevation: () => void;
+  onCollapse: () => void;
 }
 
 export function ThermalsTile({
@@ -25,6 +27,7 @@ export function ThermalsTile({
   sensorStatus,
   thermals,
   onRequestElevation,
+  onCollapse,
 }: ThermalsTileProps) {
   const t = getStrings(lang);
   const dotColor =
@@ -53,6 +56,11 @@ export function ThermalsTile({
               {t.elevateNow}
             </button>
           )}
+          <ModuleCollapseButton
+            label={t.collapseModule}
+            moduleName={t.modules.thermals}
+            onClick={onCollapse}
+          />
         </div>
       </div>
 
@@ -97,6 +105,7 @@ interface DisksTileProps {
   onToggleRemovable: (val: boolean) => void;
   onRefresh: () => void;
   onOpenDrive: (letter: string) => void;
+  onCollapse: () => void;
 }
 
 export function DisksTile({
@@ -106,6 +115,7 @@ export function DisksTile({
   onToggleRemovable,
   onRefresh,
   onOpenDrive,
+  onCollapse,
 }: DisksTileProps) {
   const t = getStrings(lang);
   return (
@@ -135,6 +145,11 @@ export function DisksTile({
           >
             <RefreshCw className="size-3.5" />
           </button>
+          <ModuleCollapseButton
+            label={t.collapseModule}
+            moduleName={t.modules.disks}
+            onClick={onCollapse}
+          />
         </div>
       </div>
 
@@ -201,9 +216,10 @@ interface SmartTileProps {
   enabled: boolean;
   drives: TelemetrySnapshot["smart"];
   onToggle: (val: boolean) => void;
+  onCollapse: () => void;
 }
 
-export function SmartTile({ lang, enabled, drives, onToggle }: SmartTileProps) {
+export function SmartTile({ lang, enabled, drives, onToggle, onCollapse }: SmartTileProps) {
   const t = getStrings(lang);
   return (
     <section className="widget-tile flex flex-col justify-between gap-2 p-3">
@@ -212,12 +228,19 @@ export function SmartTile({ lang, enabled, drives, onToggle }: SmartTileProps) {
           <Thermometer className="size-3.5" style={{ color: "var(--widget-accent)" }} />
           <span>{t.modules.smart}</span>
         </div>
-        <Switch
-          checked={enabled}
-          onCheckedChange={onToggle}
-          aria-label={t.smartEnabled}
-          className="scale-75"
-        />
+        <div className="flex items-center gap-1">
+          <Switch
+            checked={enabled}
+            onCheckedChange={onToggle}
+            aria-label={t.smartEnabled}
+            className="scale-75"
+          />
+          <ModuleCollapseButton
+            label={t.collapseModule}
+            moduleName={t.modules.smart}
+            onClick={onCollapse}
+          />
+        </div>
       </div>
 
       {!enabled ? (
@@ -257,9 +280,10 @@ interface DiskIoTileProps {
   enabled: boolean;
   diskIo: TelemetrySnapshot["diskIo"];
   onToggle: (val: boolean) => void;
+  onCollapse: () => void;
 }
 
-export function DiskIoTile({ lang, enabled, diskIo, onToggle }: DiskIoTileProps) {
+export function DiskIoTile({ lang, enabled, diskIo, onToggle, onCollapse }: DiskIoTileProps) {
   const t = getStrings(lang);
   return (
     <section className="widget-tile col-span-full flex flex-col justify-between gap-2 p-3">
@@ -268,12 +292,19 @@ export function DiskIoTile({ lang, enabled, diskIo, onToggle }: DiskIoTileProps)
           <Activity className="size-3.5" style={{ color: "var(--widget-accent)" }} />
           <span>{t.modules.diskIo}</span>
         </div>
-        <Switch
-          checked={enabled}
-          onCheckedChange={onToggle}
-          aria-label={t.diskIoEnabled}
-          className="scale-75"
-        />
+        <div className="flex items-center gap-1">
+          <Switch
+            checked={enabled}
+            onCheckedChange={onToggle}
+            aria-label={t.diskIoEnabled}
+            className="scale-75"
+          />
+          <ModuleCollapseButton
+            label={t.collapseModule}
+            moduleName={t.modules.diskIo}
+            onClick={onCollapse}
+          />
+        </div>
       </div>
 
       {!enabled ? (

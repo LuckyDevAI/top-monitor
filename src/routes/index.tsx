@@ -21,6 +21,7 @@ import {
   ThermalsTile,
 } from "@/components/widget/StorageThermalTiles";
 import { CalendarTile, StreamDeckTile } from "@/components/widget/CalendarDeckTiles";
+import { CollapsedModulesDock } from "@/components/widget/ModuleControls";
 import { SettingsModal } from "@/components/widget/SettingsModal";
 import { FirstRunWizard } from "@/components/widget/FirstRunWizard";
 
@@ -169,7 +170,8 @@ function TopMonitorPage() {
   }, []);
 
   const t = getStrings(settings.language);
-  const activeCount = MODULE_ORDER.filter((id) => settings.enabledModules[id]).length;
+  const activeModules = MODULE_ORDER.filter((id) => settings.enabledModules[id]);
+  const closedModules = MODULE_ORDER.filter((id) => !settings.enabledModules[id]);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
     const updated = await getXcBridge().saveSettings(patch);
@@ -329,18 +331,15 @@ function TopMonitorPage() {
         </header>
 
         {!collapsed && (
-          <div className="p-2.5">
-            {activeCount === 0 ? (
-              <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                {t.noModulesActive}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <>
+            {activeModules.length > 0 && (
+              <div className="grid grid-cols-1 gap-2 p-2.5 sm:grid-cols-2">
                 {settings.enabledModules.clock && (
                   <ClockTile
                     lang={settings.language}
                     timeZones={settings.timeZones}
                     onUpdateTimeZones={(timeZones) => void updateSettings({ timeZones })}
+                    onCollapse={() => toggleModule("clock", false)}
                   />
                 )}
 
@@ -348,19 +347,33 @@ function TopMonitorPage() {
                   <WeatherTile
                     settings={settings}
                     onUpdateWeather={(patch) => void updateSettings(patch)}
+                    onCollapse={() => toggleModule("weather", false)}
                   />
                 )}
 
                 {settings.enabledModules.cpu && telemetry && (
-                  <CpuTile lang={settings.language} cpu={telemetry.cpu} history={cpuHist} />
+                  <CpuTile
+                    lang={settings.language}
+                    cpu={telemetry.cpu}
+                    history={cpuHist}
+                    onCollapse={() => toggleModule("cpu", false)}
+                  />
                 )}
 
                 {settings.enabledModules.gpu && telemetry && (
-                  <GpuTile lang={settings.language} gpu={telemetry.gpu} />
+                  <GpuTile
+                    lang={settings.language}
+                    gpu={telemetry.gpu}
+                    onCollapse={() => toggleModule("gpu", false)}
+                  />
                 )}
 
                 {settings.enabledModules.ram && telemetry && (
-                  <RamTile lang={settings.language} ram={telemetry.ram} />
+                  <RamTile
+                    lang={settings.language}
+                    ram={telemetry.ram}
+                    onCollapse={() => toggleModule("ram", false)}
+                  />
                 )}
 
                 {settings.enabledModules.network && telemetry && (
@@ -369,6 +382,7 @@ function TopMonitorPage() {
                     network={telemetry.network}
                     dlHistory={dlHist}
                     ulHistory={ulHist}
+                    onCollapse={() => toggleModule("network", false)}
                   />
                 )}
 
@@ -381,6 +395,7 @@ function TopMonitorPage() {
                       const res = await getXcBridge().requestSensorElevation();
                       if (res.ok) toast(t.sensorElevated);
                     }}
+                    onCollapse={() => toggleModule("thermals", false)}
                   />
                 )}
 
@@ -390,6 +405,7 @@ function TopMonitorPage() {
                     enabled={settings.smartEnabled}
                     drives={telemetry.smart}
                     onToggle={(smartEnabled) => void updateSettings({ smartEnabled })}
+                    onCollapse={() => toggleModule("smart", false)}
                   />
                 )}
 
@@ -399,6 +415,7 @@ function TopMonitorPage() {
                     enabled={settings.diskIoEnabled}
                     diskIo={telemetry.diskIo}
                     onToggle={(diskIoEnabled) => void updateSettings({ diskIoEnabled })}
+                    onCollapse={() => toggleModule("diskIo", false)}
                   />
                 )}
 
@@ -412,6 +429,7 @@ function TopMonitorPage() {
                     }
                     onRefresh={() => void getXcBridge().refreshDisks()}
                     onOpenDrive={(letter) => void handleOpenDrive(letter)}
+                    onCollapse={() => toggleModule("disks", false)}
                   />
                 )}
 
@@ -424,6 +442,7 @@ function TopMonitorPage() {
                       setWizardStep(2);
                       setWizardOpen(true);
                     }}
+                    onCollapse={() => toggleModule("calendar", false)}
                   />
                 )}
 
@@ -439,11 +458,17 @@ function TopMonitorPage() {
                     onUpdateButtons={(streamDeckButtons) =>
                       void updateSettings({ streamDeckButtons })
                     }
+                    onCollapse={() => toggleModule("streamDeck", false)}
                   />
                 )}
               </div>
             )}
-          </div>
+            <CollapsedModulesDock
+              lang={settings.language}
+              closedIds={closedModules}
+              onExpand={(id) => toggleModule(id, true)}
+            />
+          </>
         )}
 
         <footer className="flex items-center justify-center border-t border-border/70 bg-card/80 px-3 py-1.5">

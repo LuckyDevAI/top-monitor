@@ -3,14 +3,16 @@ import type { Language, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
 import { formatNetworkSpeed } from "@/lib/formatters";
 import { Sparkline } from "./Sparkline";
+import { ModuleCollapseButton } from "./ModuleControls";
 
 interface CpuTileProps {
   lang: Language;
   cpu: TelemetrySnapshot["cpu"];
   history: number[];
+  onCollapse: () => void;
 }
 
-export function CpuTile({ lang, cpu, history }: CpuTileProps) {
+export function CpuTile({ lang, cpu, history, onCollapse }: CpuTileProps) {
   const t = getStrings(lang);
   return (
     <section className="widget-tile flex flex-col justify-between gap-2 p-3">
@@ -19,9 +21,12 @@ export function CpuTile({ lang, cpu, history }: CpuTileProps) {
           <Cpu className="size-3.5" style={{ color: "var(--widget-accent)" }} />
           <span>{t.modules.cpu}</span>
         </div>
-        <span className="tabular-nums-mono text-xs text-muted-foreground">
-          {cpu.clockGhz.toFixed(2)} GHz
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="tabular-nums-mono text-xs text-muted-foreground">
+            {cpu.clockGhz.toFixed(2)} GHz
+          </span>
+          <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.cpu} onClick={onCollapse} />
+        </div>
       </div>
 
       <div className="flex items-baseline justify-between gap-2">
@@ -42,9 +47,10 @@ export function CpuTile({ lang, cpu, history }: CpuTileProps) {
 interface GpuTileProps {
   lang: Language;
   gpu: TelemetrySnapshot["gpu"];
+  onCollapse: () => void;
 }
 
-export function GpuTile({ lang, gpu }: GpuTileProps) {
+export function GpuTile({ lang, gpu, onCollapse }: GpuTileProps) {
   const t = getStrings(lang);
   const vramPct = gpu.vramTotalGb > 0 ? Math.round((gpu.vramUsedGb / gpu.vramTotalGb) * 100) : 0;
   return (
@@ -54,9 +60,12 @@ export function GpuTile({ lang, gpu }: GpuTileProps) {
           <Gpu className="size-3.5" style={{ color: "var(--widget-accent)" }} />
           <span>{t.modules.gpu}</span>
         </div>
-        <span className="tabular-nums-mono text-xs text-muted-foreground">
-          {gpu.tempC !== null ? `${gpu.tempC}°C` : "—°C"}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="tabular-nums-mono text-xs text-muted-foreground">
+            {gpu.tempC !== null ? `${gpu.tempC}°C` : "—°C"}
+          </span>
+          <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.gpu} onClick={onCollapse} />
+        </div>
       </div>
 
       <div className="flex items-baseline justify-between gap-2">
@@ -90,9 +99,10 @@ export function GpuTile({ lang, gpu }: GpuTileProps) {
 interface RamTileProps {
   lang: Language;
   ram: TelemetrySnapshot["ram"];
+  onCollapse: () => void;
 }
 
-export function RamTile({ lang, ram }: RamTileProps) {
+export function RamTile({ lang, ram, onCollapse }: RamTileProps) {
   const t = getStrings(lang);
   const freeGb = Math.max(0, ram.totalGb - ram.usedGb);
   const barColor =
@@ -109,9 +119,12 @@ export function RamTile({ lang, ram }: RamTileProps) {
           <MemoryStick className="size-3.5" style={{ color: "var(--widget-accent)" }} />
           <span>{t.modules.ram}</span>
         </div>
-        <span className="tabular-nums-mono text-xs text-muted-foreground">
-          {freeGb.toFixed(1)} GB {t.freeSpace}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="tabular-nums-mono text-xs text-muted-foreground">
+            {freeGb.toFixed(1)} GB {t.freeSpace}
+          </span>
+          <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.ram} onClick={onCollapse} />
+        </div>
       </div>
 
       <div className="flex items-baseline justify-between gap-2">
@@ -138,9 +151,10 @@ interface NetworkTileProps {
   network: TelemetrySnapshot["network"];
   dlHistory: number[];
   ulHistory: number[];
+  onCollapse: () => void;
 }
 
-export function NetworkTile({ lang, network, dlHistory, ulHistory }: NetworkTileProps) {
+export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }: NetworkTileProps) {
   const t = getStrings(lang);
   return (
     <section className="widget-tile flex flex-col justify-between gap-2 p-3">
@@ -149,9 +163,16 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory }: NetworkTile
           <Network className="size-3.5" style={{ color: "var(--widget-accent)" }} />
           <span>{t.modules.network}</span>
         </div>
-        <span className="tabular-nums-mono text-[11px] text-muted-foreground">
-          {network.localIp}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="tabular-nums-mono text-[11px] text-muted-foreground">
+            {network.localIp}
+          </span>
+          <ModuleCollapseButton
+            label={t.collapseModule}
+            moduleName={t.modules.network}
+            onClick={onCollapse}
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
