@@ -40,8 +40,8 @@ export function AnalogClockTile({ lang, onCollapse }: AnalogClockTileProps) {
   const angles = now ? getAnalogClockAngles(now) : { hourDeg: 0, minuteDeg: 0, secondDeg: 0 };
 
   return (
-    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-end gap-1">
+    <section className="widget-tile relative aspect-square w-full min-w-0 p-0.5">
+      <div className="absolute right-1 top-1 z-10 flex items-center justify-end gap-1">
         <ModuleCollapseButton
           label={t.collapseModule}
           moduleName={t.modules.analogClock}
@@ -49,10 +49,10 @@ export function AnalogClockTile({ lang, onCollapse }: AnalogClockTileProps) {
         />
       </div>
 
-      <div className="flex min-h-[186px] flex-1 items-center justify-center py-0.5">
+      <div className="flex h-full w-full items-center justify-center">
         <svg
           viewBox="0 0 100 100"
-          className="aspect-square max-h-full w-full max-w-[340px] text-foreground"
+          className="aspect-square h-full w-full text-foreground"
           role="img"
           aria-label={t.modules.analogClock}
         >

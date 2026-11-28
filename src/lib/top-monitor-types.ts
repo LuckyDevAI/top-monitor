@@ -30,6 +30,7 @@ export interface StreamDeckButton {
 }
 
 export interface WidgetSettings {
+  layoutHistory?: import("./module-layout").ModuleLayoutHistory;
   language: Language;
   accentColor: string;
   enabledModules: Record<ModuleId, boolean>;

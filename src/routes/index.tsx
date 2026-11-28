@@ -2,6 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Minus, Monitor, Settings, X } from "lucide-react";
 import { toast } from "sonner";
+import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { SortableModule } from "@/components/widget/SortableModule";
+import { LayoutControls } from "@/components/widget/LayoutControls";
+import { moveModule, normalizeLayoutHistory, recordLayout } from "@/lib/module-layout";
+import { Button } from "@/components/ui/button";
 import type {
   CalendarEventItem,
   ModuleId,
@@ -94,6 +100,10 @@ function TopMonitorPage() {
   const [windowHeight, setWindowHeight] = useState<number | null>(null);
   const [gridColumns, setGridColumns] = useState(4);
   const [squareRowHeight, setSquareRowHeight] = useState(138);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   const widgetRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -273,8 +283,10 @@ function TopMonitorPage() {
   }, [windowHeight]);
 
   const t = getStrings(settings.language);
-  const activeModules = MODULE_ORDER.filter((id) => settings.enabledModules[id]);
-  const closedModules = MODULE_ORDER.filter((id) => !settings.enabledModules[id]);
+  const layoutHistory = normalizeLayoutHistory(settings.layoutHistory);
+  const moduleOrder = layoutHistory.entries[layoutHistory.index] ?? MODULE_ORDER;
+  const activeModules = moduleOrder.filter((id) => settings.enabledModules[id]);
+  const closedModules = moduleOrder.filter((id) => !settings.enabledModules[id]);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
     const updated = await getXcBridge().saveSettings(patch);
@@ -285,6 +297,19 @@ function TopMonitorPage() {
     void updateSettings({
       enabledModules: { ...settings.enabledModules, [id]: enabled },
     });
+  };
+
+  const handleModuleMove = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const from = moduleOrder.find((id) => id === active.id);
+    const to = moduleOrder.find((id) => id === over.id);
+    if (!from || !to) return;
+    void updateSettings({ layoutHistory: recordLayout(layoutHistory, moveModule(moduleOrder, from, to)) });
+  };
+
+  const selectLayout = (index: number) => {
+    if (!layoutHistory.entries[index]) return;
+    void updateSettings({ layoutHistory: { ...layoutHistory, index } });
   };
 
   const sensorStatus = telemetry?.sensorStatus ?? "offline";
@@ -469,8 +494,10 @@ function TopMonitorPage() {
           <>
             {activeModules.length > 0 && (
               <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-1.5">
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleModuleMove}>
+                <SortableContext items={activeModules} strategy={rectSortingStrategy}>
                 <div
-                  className={`grid grid-flow-dense gap-1.5 ${
+                  className={`grid gap-1.5 ${
                     windowHeight !== null || isElectron ? "min-h-full auto-rows-fr" : ""
                   }`}
                   style={{
@@ -609,18 +636,19 @@ function TopMonitorPage() {
                     }
                     if (!content) return null;
                     return (
-                      <div
+                      <SortableModule
                         key={id}
-                        data-module-id={id}
-                        data-module-size={span}
-                        className="min-w-0"
-                        style={{ gridColumn: `span ${span} / span ${span}` }}
+                        id={id}
+                        span={span}
+                        label={`${settings.language === "it" ? "Sposta" : "Move"} ${t.modules[id]}`}
                       >
                         {content}
-                      </div>
+                      </SortableModule>
                     );
                   })}
                 </div>
+                </SortableContext>
+                </DndContext>
               </div>
             )}
             <CollapsedModulesDock
@@ -631,14 +659,16 @@ function TopMonitorPage() {
           </>
         )}
 
-        <footer className="flex shrink-0 items-center justify-center border-t border-border/70 bg-card/80 px-2.5 py-1">
-          <button
+        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-1 gap-y-0.5 border-t border-border/70 bg-card/80 px-2 py-1">
+          <LayoutControls history={layoutHistory} lang={settings.language} onSelect={selectLayout} />
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => void getXcBridge().openExternal("https://apprentice.technology")}
-            className="font-mono text-[9px] font-medium tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
+            className="h-auto min-w-0 max-w-full whitespace-normal px-0 py-0.5 font-mono text-[9px] font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             {t.footerText}
-          </button>
+          </Button>
         </footer>
 
         {isFloatingDesktop &&

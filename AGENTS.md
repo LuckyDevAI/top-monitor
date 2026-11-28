@@ -31,6 +31,8 @@ use the editor.
 
 ## Architecture Decisions
 
+- **Device-local module layouts**: Keep ordering and its capped ten-entry history in widget settings through `window.xc`; dnd-kit handles pointer, touch and keyboard sorting so web and desktop share the same persisted layout without a cloud account. Use ordered grid placement (not dense backfilling) so visual order matches saved order.
+
 - **Transparent `window.xc` desktop bridge (`src/lib/xc-bridge.ts`)**: All UI tiles talk exclusively through `getXcBridge()`, which delegates to Electron's `window.xc` when present and falls back to a stateful browser hardware simulator in web preview so both environments share identical UI code.
 - **Isolated Electron + .NET 8 sidecar directory (`desktop/`)**: Desktop packaging (`package.json`, `main.js`, `preload.js`, `sensors.js`, and `sidecar/XC.Sensors`) lives under `desktop/` so Windows Electron 33 / `electron-builder` dependencies do not conflict with the TanStack Start web bundle.
 - **Cross-platform Electron loopback wrapper (`electron/`)**: `electron/main.cjs` and `electron/preload.cjs` serve the compiled TanStack Start bundle over `http://127.0.0.1` and expose native OS telemetry (`window.xc`) with zero runtime npm dependencies so `@electron/packager` produces standalone Windows, Linux, and macOS builds.
