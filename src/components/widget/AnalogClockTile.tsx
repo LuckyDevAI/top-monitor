@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Clock3 } from "lucide-react";
 import type { Language } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
 import { ModuleCollapseButton } from "./ModuleControls";
@@ -42,11 +41,7 @@ export function AnalogClockTile({ lang, onCollapse }: AnalogClockTileProps) {
 
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Clock3 className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.analogClock}</span>
-        </div>
+      <div className="flex items-center justify-end gap-1">
         <ModuleCollapseButton
           label={t.collapseModule}
           moduleName={t.modules.analogClock}

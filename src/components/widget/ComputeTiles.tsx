@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Cpu, Gpu, MemoryStick, Network } from "lucide-react";
+import { ArrowDown, ArrowUp, MemoryStick } from "lucide-react";
 import type { Language, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
 import { formatNetworkSpeed, getTempSeverity } from "@/lib/formatters";
@@ -16,17 +16,11 @@ export function CpuTile({ lang, cpu, history, onCollapse }: CpuTileProps) {
   const t = getStrings(lang);
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Cpu className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.cpu}</span>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <span className="tabular-nums-mono text-[10px] text-muted-foreground">
-            {cpu.clockGhz.toFixed(2)}G
-          </span>
-          <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.cpu} onClick={onCollapse} />
-        </div>
+      <div className="flex items-center justify-end gap-1">
+        <span className="tabular-nums-mono text-[10px] text-muted-foreground">
+          {cpu.clockGhz.toFixed(2)}G
+        </span>
+        <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.cpu} onClick={onCollapse} />
       </div>
 
       <div className="flex items-baseline justify-between gap-1">
@@ -74,17 +68,11 @@ export function GpuTile({ lang, gpu, ram, onCollapse }: GpuTileProps) {
 
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Gpu className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.gpu}</span>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <span className={`tabular-nums-mono text-[10px] font-medium ${gpuTempClass}`}>
-            {gpu.tempC !== null ? `${gpu.tempC}°C` : "—°C"}
-          </span>
-          <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.gpu} onClick={onCollapse} />
-        </div>
+      <div className="flex items-center justify-end gap-1">
+        <span className={`tabular-nums-mono text-[10px] font-medium ${gpuTempClass}`}>
+          {gpu.tempC !== null ? `${gpu.tempC}°C` : "—°C"}
+        </span>
+        <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.gpu} onClick={onCollapse} />
       </div>
 
       <div className="space-y-1">
@@ -149,21 +137,15 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, onCollapse }:
   const t = getStrings(lang);
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Network className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.network}</span>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <span className="tabular-nums-mono text-[9px] text-muted-foreground">
-            {network.localIp}
-          </span>
-          <ModuleCollapseButton
-            label={t.collapseModule}
-            moduleName={t.modules.network}
-            onClick={onCollapse}
-          />
-        </div>
+      <div className="flex items-center justify-end gap-1">
+        <span className="tabular-nums-mono text-[9px] text-muted-foreground">
+          {network.localIp}
+        </span>
+        <ModuleCollapseButton
+          label={t.collapseModule}
+          moduleName={t.modules.network}
+          onClick={onCollapse}
+        />
       </div>
 
       <div className="space-y-0.5">
