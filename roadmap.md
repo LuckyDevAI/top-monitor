@@ -16,6 +16,7 @@
 
 - [x] Aggiungere Desktop Virtuali 1x1 con nove pulsanti, scorciatoie Windows e simulazione web.
 - [x] Scritta finale gialla RGB 255,255,0 e blu al passaggio del puntatore; verificare a schermo.
+- [x] Sfondo del grafico LAN nero come gli altri moduli, con griglia rossa e tracce leggibili; verificare a schermo.
 - [ ] Confermare i nove comandi nativi su Windows: richiede un nuovo pacchetto con queste modifiche e prova su PC reale; lo ZIP 1.0.3 resta invariato.
 
 - [x] Correggere e verificare misure esatte: singoli 100×100, Stream Deck 200×100, Dischi & Temp 200×200 in entrambi gli orientamenti.
