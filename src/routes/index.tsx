@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Minus, Monitor, Settings, X } from "lucide-react";
+import { Minus, Monitor, MoreHorizontal, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
@@ -8,6 +8,7 @@ import { SortableModule } from "@/components/widget/SortableModule";
 import { LayoutControls } from "@/components/widget/LayoutControls";
 import { moveModule, normalizeLayoutHistory, recordLayout } from "@/lib/module-layout";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type {
   CalendarEventItem,
   ModuleId,
@@ -22,6 +23,7 @@ import {
   getAdaptiveColumns,
   getModuleColSpan,
   getSquareRowHeight,
+  SQUARE_BASE_SIZE,
   WIDGET_DEFAULT_WIDTH,
   WIDGET_MAX_WIDTH,
   WIDGET_MIN_HEIGHT,
@@ -45,7 +47,7 @@ import { SettingsModal } from "@/components/widget/SettingsModal";
 import { FirstRunWizard } from "@/components/widget/FirstRunWizard";
 
 const CALENDAR_CACHE_KEY = "top-monitor-calendar-cache-v1";
-const WINDOW_RECT_KEY = "top-monitor-window-rect-v1";
+const WINDOW_RECT_KEY = "top-monitor-window-rect-v2";
 const HISTORY_LIMIT = 24;
 
 const RESIZE_HANDLES: Array<{ edge: ResizeEdge; className: string; label: string }> = [
@@ -100,7 +102,7 @@ function TopMonitorPage() {
   const [windowWidth, setWindowWidth] = useState(WIDGET_DEFAULT_WIDTH);
   const [windowHeight, setWindowHeight] = useState<number | null>(null);
   const [gridColumns, setGridColumns] = useState(4);
-  const [squareRowHeight, setSquareRowHeight] = useState(138);
+  const [squareRowHeight, setSquareRowHeight] = useState(SQUARE_BASE_SIZE);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -432,7 +434,7 @@ function TopMonitorPage() {
         {isElectron && <div className="app-no-drag h-1 w-full shrink-0" />}
 
         <header
-          className="app-drag flex shrink-0 select-none items-center justify-between gap-2 border-b border-border/80 bg-card/90 px-2.5 py-1.5"
+          className="app-drag grid shrink-0 select-none grid-cols-[1fr_auto_1fr] items-center gap-1 border-b border-border/80 bg-card/90 px-2.5 py-1.5"
           onPointerDown={(e) => {
             if (isElectron || isCompactViewport || (e.target as HTMLElement).closest("button")) return;
             const r = widgetRef.current?.getBoundingClientRect();
@@ -460,7 +462,26 @@ function TopMonitorPage() {
             )}
           </div>
 
-          <div className="app-no-drag flex shrink-0 items-center gap-0.5">
+          <div className="app-no-drag flex justify-center">
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className="flex h-5 items-center justify-center rounded-md px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  title={t.quickMenu}
+                  aria-label={t.quickMenu}
+                >
+                  <MoreHorizontal className="size-3.5" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="center" className="w-52 p-2.5">
+                <div className="text-[11px] font-semibold text-foreground">{t.quickMenu}</div>
+                <p className="mt-1 text-[10px] text-muted-foreground">{t.quickMenuEmpty}</p>
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          <div className="app-no-drag flex shrink-0 items-center justify-end gap-0.5">
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
@@ -495,7 +516,7 @@ function TopMonitorPage() {
           <>
             {activeModules.length > 0 && (
               <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-1.5">
-                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleModuleMove}>
+                <DndContext id="top-monitor-dnd" sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleModuleMove}>
                 <SortableContext items={activeModules} strategy={rectSortingStrategy}>
                 <div
                   className={`grid gap-1.5 ${

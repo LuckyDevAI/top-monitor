@@ -60,6 +60,9 @@ export function CalendarTile({
   const locale = settings.language === "it" ? "it-IT" : "en-US";
   const linkUrl = settings.calendarLinkUrl.trim() || "https://calendar.google.com";
   const linkLabel = getCalendarLinkLabel(linkUrl, t.openCalendarLink);
+  const today = new Date();
+  const dayNum = today.getDate();
+  const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(today);
 
   const formatEventDate = (iso: string, allDay?: boolean) => {
     const d = new Date(iso);
@@ -74,10 +77,10 @@ export function CalendarTile({
   };
 
   return (
-    <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
+    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          <CalendarIcon className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <CalendarIcon className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="truncate">{t.modules.calendar}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
@@ -112,21 +115,27 @@ export function CalendarTile({
       </div>
 
       {settings.calendarMode === "none" ? (
-        <div className="space-y-1">
+        <div className="flex flex-1 flex-col items-center justify-center gap-0.5">
           <button
             type="button"
             onClick={() => onOpenCalendarLink(linkUrl)}
-            className="flex w-full items-center justify-between gap-1.5 rounded border border-border/70 bg-secondary/60 px-2 py-1 text-left text-[10px] font-medium text-foreground transition-colors hover:border-[var(--widget-accent)] hover:bg-secondary"
+            className="flex flex-col items-center justify-center rounded-lg px-2 py-0.5 text-center transition-colors hover:bg-secondary/70"
+            title={`${t.openCalendarLink} (${linkLabel})`}
           >
-            <span className="truncate">{linkLabel}</span>
-            <ExternalLink className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+            <span className="tabular-nums-mono text-2xl font-bold leading-none text-foreground">
+              {dayNum}
+            </span>
+            <span className="mt-0.5 text-[9px] font-medium capitalize text-muted-foreground">
+              {weekdayShort}
+            </span>
           </button>
-          <div className="flex items-center justify-between gap-1 px-0.5 text-[9px] text-muted-foreground">
-            <span className="truncate">{t.calendarDisabled}</span>
-            <button type="button" onClick={onOpenCalendarWizard} className="shrink-0 underline hover:text-foreground">
-              {t.configure}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onOpenCalendarLink(linkUrl)}
+            className="max-w-full truncate text-[8px] font-medium text-muted-foreground hover:text-foreground"
+          >
+            {linkLabel}
+          </button>
         </div>
       ) : events.length === 0 ? (
         <div className="py-1 text-[10px] text-muted-foreground">{t.noEvents}</div>

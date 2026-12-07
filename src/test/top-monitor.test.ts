@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatNetworkSpeed,
+  formatStorageMax,
   formatStorageSize,
   getDiskUsageSeverity,
   getTempSeverity,
@@ -13,7 +14,9 @@ import {
   applyWindowResize,
   getAdaptiveColumns,
   getModuleColSpan,
+  getSquareRowHeight,
   MODULE_TILE_SIZE,
+  SQUARE_BASE_SIZE,
 } from "@/lib/window-geometry";
 import { getAnalogClockAngles } from "@/components/widget/AnalogClockTile";
 
@@ -47,6 +50,14 @@ describe("TOP MONITOR core rules", () => {
     expect(formatStorageSize(156)).toBe("156G");
     expect(formatStorageSize(452)).toBe("452G");
     expect(formatStorageSize(1147)).toBe("1.12T");
+  });
+
+  it("formats maximum sensor disk capacities cleanly (e.g. 2 TB, 1 TB, 500 GB)", () => {
+    expect(formatStorageMax(1905)).toBe("2 TB");
+    expect(formatStorageMax(1853)).toBe("2 TB");
+    expect(formatStorageMax(931)).toBe("1 TB");
+    expect(formatStorageMax(464)).toBe("500 GB");
+    expect(formatStorageMax(238)).toBe("256 GB");
   });
 
   it("parses ICS files including recurring RRULE events", () => {
@@ -110,11 +121,17 @@ describe("TOP MONITOR core rules", () => {
     expect(getModuleColSpan("analogClock", 4)).toBe(1);
     expect(getModuleColSpan("analogClock", 6)).toBe(1);
     expect(getModuleColSpan("analogClock", 1)).toBe(1);
-    expect(getAdaptiveColumns(280)).toBe(1);
-    expect(getAdaptiveColumns(400)).toBe(2);
-    expect(getAdaptiveColumns(520)).toBe(3);
+    expect(getAdaptiveColumns(240)).toBe(2);
+    expect(getAdaptiveColumns(340)).toBe(3);
+    expect(getAdaptiveColumns(425)).toBe(4);
     expect(getAdaptiveColumns(640)).toBe(4);
     expect(getAdaptiveColumns(920)).toBe(6);
+
+    // Quadrati base 100x100 px che crescono proporzionalmente allargando la finestra
+    expect(SQUARE_BASE_SIZE).toBe(100);
+    expect(getSquareRowHeight(418, 4)).toBe(100);
+    expect(getSquareRowHeight(625, 4)).toBe(152);
+    expect(getSquareRowHeight(825, 4)).toBe(202);
   });
 
   it("calculates exact analog clock hand angles for the square round-clock tile", () => {

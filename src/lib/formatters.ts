@@ -50,6 +50,22 @@ export function formatStorageSize(gb: number): string {
   return `${Math.round(safe)}G`;
 }
 
+export function formatStorageMax(gb: number): string {
+  const safe = Number.isFinite(gb) && gb > 0 ? gb : 0;
+  const binaryTb = safe / 1024;
+  const decimalTb = (safe * 1.073741824) / 1000;
+  if (decimalTb >= 0.95) {
+    const roundedDec = Math.round(decimalTb);
+    const roundedBin = Math.round(binaryTb);
+    if (roundedBin >= 1 && Math.abs(binaryTb - roundedBin) <= 0.05) return `${roundedBin} TB`;
+    if (roundedDec >= 1 && Math.abs(decimalTb - roundedDec) <= 0.1) return `${roundedDec} TB`;
+    return `${decimalTb.toFixed(1)} TB`;
+  }
+  if (safe >= 455 && safe <= 475) return "500 GB";
+  if (safe >= 230 && safe <= 245) return "256 GB";
+  return `${Math.round(safe)} GB`;
+}
+
 export function formatNetworkSpeed(kbPerSec: number): string {
   const safe = Number.isFinite(kbPerSec) && kbPerSec > 0 ? kbPerSec : 0;
   if (safe >= 1024) {

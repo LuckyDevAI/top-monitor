@@ -19,10 +19,11 @@ export interface ResizeLimits {
   minY?: number;
 }
 
-export const WIDGET_MIN_WIDTH = 260;
+export const WIDGET_MIN_WIDTH = 230;
 export const WIDGET_MAX_WIDTH = 1400;
-export const WIDGET_MIN_HEIGHT = 170;
-export const WIDGET_DEFAULT_WIDTH = 660;
+export const WIDGET_MIN_HEIGHT = 160;
+export const WIDGET_DEFAULT_WIDTH = 440;
+export const SQUARE_BASE_SIZE = 100;
 
 export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   clock: 1,
@@ -97,14 +98,14 @@ export function applyWindowResize(
 
 export function getAdaptiveColumns(containerWidth: number): number {
   if (containerWidth >= 900) return 6;
-  if (containerWidth >= 610) return 4;
-  if (containerWidth >= 460) return 3;
-  if (containerWidth >= 310) return 2;
+  if (containerWidth >= 418) return 4;
+  if (containerWidth >= 312) return 3;
+  if (containerWidth >= 206) return 2;
   return 1;
 }
 
 export function getSquareRowHeight(containerWidth: number, columns: number, gap = 6): number {
-  if (columns <= 1) return 112;
-  const cellWidth = (containerWidth - gap * (columns - 1)) / columns;
-  return Math.round(Math.max(114, Math.min(156, cellWidth * 0.88)));
+  const safeCols = Math.max(1, columns);
+  const cellWidth = (containerWidth - gap * (safeCols - 1)) / safeCols;
+  return Math.round(Math.max(SQUARE_BASE_SIZE, cellWidth));
 }

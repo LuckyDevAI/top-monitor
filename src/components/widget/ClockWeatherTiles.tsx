@@ -9,7 +9,6 @@ import {
   RefreshCw,
   Sun,
   WifiOff,
-  Wind,
   X,
 } from "lucide-react";
 import type { Language, TimeZoneEntry, WeatherData, WidgetSettings } from "@/lib/top-monitor-types";
@@ -68,8 +67,8 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          <Clock className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <Clock className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="truncate">{t.modules.clock}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
@@ -83,18 +82,18 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
       </div>
 
       <div className="flex min-w-0 flex-col gap-0.5">
-        <div className="tabular-nums-mono text-base font-semibold leading-tight tracking-tight text-foreground">
+        <div className="tabular-nums-mono text-lg font-bold leading-none tracking-tight text-foreground">
           {timeStr}
         </div>
-        <div className="text-[10px] capitalize leading-tight text-muted-foreground">{dateStr}</div>
+        <div className="truncate text-[9px] capitalize leading-tight text-muted-foreground">{dateStr}</div>
       </div>
 
       {timeZones.length > 0 && (
-        <div className="grid grid-cols-2 gap-1 border-t border-border/50 pt-1">
+        <div className="grid grid-cols-2 gap-0.5 border-t border-border/50 pt-0.5">
           {timeZones.map((tz) => (
             <span
               key={tz.id}
-              className="flex min-w-0 flex-wrap items-center gap-x-0.5 rounded bg-secondary/80 px-1 py-0 text-[9px] leading-4 text-foreground"
+              className="flex min-w-0 flex-wrap items-center gap-x-0.5 rounded bg-secondary/80 px-0.5 py-0 text-[8px] leading-3.5 text-foreground"
             >
               <span className="min-w-0 max-w-full truncate text-muted-foreground">{tz.label}</span>
               <span className="tabular-nums-mono shrink-0 font-medium">
@@ -119,11 +118,11 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
 }
 
 function WeatherIcon({ code }: { code: number }) {
-  if (code === 0 || code === 1) return <Sun className="size-4 shrink-0 text-status-warn" />;
-  if (code >= 95) return <CloudLightning className="size-4 shrink-0 text-status-warn" />;
-  if (code >= 71 && code <= 77) return <CloudSnow className="size-4 shrink-0 text-primary" />;
-  if (code >= 51) return <CloudRain className="size-4 shrink-0 text-primary" />;
-  return <Cloud className="size-4 shrink-0 text-muted-foreground" />;
+  if (code === 0 || code === 1) return <Sun className="size-6 shrink-0 text-status-warn" />;
+  if (code >= 95) return <CloudLightning className="size-6 shrink-0 text-status-warn" />;
+  if (code >= 71 && code <= 77) return <CloudSnow className="size-6 shrink-0 text-primary" />;
+  if (code >= 51) return <CloudRain className="size-6 shrink-0 text-primary" />;
+  return <Cloud className="size-6 shrink-0 text-foreground/85" />;
 }
 
 interface WeatherTileProps {
@@ -165,11 +164,14 @@ export function WeatherTile({ settings, onUpdateWeather, onCollapse }: WeatherTi
   }, [retryIn]);
 
   return (
-    <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
+    <section
+      className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5"
+      title={weather ? `${weather.city} · ${weather.tempC}°C · Wind ${weather.windKmh} km/h · RH ${weather.humidity}%` : undefined}
+    >
       <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          <MapPin className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{weather?.city ?? t.modules.weather}</span>
+        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <MapPin className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
+          <span className="truncate">{t.modules.weather}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <button
@@ -185,9 +187,9 @@ export function WeatherTile({ settings, onUpdateWeather, onCollapse }: WeatherTi
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="rounded px-1 py-0 text-[9px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="rounded px-0.5 py-0 text-[8px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
-                {settings.weatherMode === "auto" ? "Geo-IP" : t.manualCity}
+                {settings.weatherMode === "auto" ? "Geo" : t.manualCity}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-60 space-y-2 p-3" align="end">
@@ -241,23 +243,19 @@ export function WeatherTile({ settings, onUpdateWeather, onCollapse }: WeatherTi
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-1.5">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <WeatherIcon code={weather?.weatherCode ?? 2} />
-          <div className="min-w-0">
-            <div className="tabular-nums-mono text-base font-semibold leading-none text-foreground">
-              {weather ? `${weather.tempC}°C` : "--°C"}
-            </div>
-            <div className="mt-0.5 truncate text-[10px] text-muted-foreground">
-              {weather ? weatherCodeLabel(weather.weatherCode, settings.language) : "Open-Meteo"}
-            </div>
-          </div>
+      <div className="flex items-center justify-between gap-1">
+        <div className="tabular-nums-mono text-2xl font-bold leading-none text-foreground">
+          {weather ? `${weather.tempC}°` : "--°"}
         </div>
-        <div className="tabular-nums-mono flex shrink-0 flex-col items-end gap-0 text-[9px] leading-tight text-muted-foreground">
-          <span className="flex items-center gap-0.5">
-            <Wind className="size-2.5" /> {weather?.windKmh ?? "--"}
-          </span>
-          <span>RH {weather?.humidity ?? "--"}%</span>
+        <WeatherIcon code={weather?.weatherCode ?? 2} />
+      </div>
+
+      <div className="min-w-0 leading-tight">
+        <div className="truncate text-[9px] font-medium text-foreground">
+          {weather ? weatherCodeLabel(weather.weatherCode, settings.language) : "Open-Meteo"}
+        </div>
+        <div className="truncate text-[8px] text-muted-foreground">
+          {weather?.city ?? settings.weatherCity}
         </div>
       </div>
 

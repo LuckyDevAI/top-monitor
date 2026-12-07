@@ -161,9 +161,21 @@
 }
 
 @utility widget-tile {
-  background-color: var(--color-card);
-  border: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent);
-  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-surface-elevated) 92%, var(--color-card)) 0%,
+    var(--color-card) 100%
+  );
+  border: 1px solid color-mix(in oklab, var(--color-border) 75%, transparent);
+  border-radius: var(--radius-2xl);
+}
+
+.sensor-glow-ok {
+  filter: drop-shadow(0 0 3px color-mix(in oklab, var(--metric-ok) 65%, transparent));
+}
+
+.sensor-glow-accent {
+  filter: drop-shadow(0 0 3px color-mix(in oklab, var(--widget-accent) 60%, transparent));
 }
 
 @utility tabular-nums-mono {

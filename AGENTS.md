@@ -33,7 +33,8 @@ use the editor.
 
 - **Network graph scale**: Compute shared upload/download chart limits from current history in `network-scale.ts`; byte-rate tiers match the binary MB/s readout, while Ethernet Gb/s tiers use decimal bits, keeping units consistent without clipping.
 - **Active network telemetry**: On Windows, select an up adapter using the preferred default route and read its description and byte counters together on each sample in both Electron wrappers; this prevents displaying one adapter while graphing another and handles adapter changes.
-- **Network presentation**: Keep the network tile and its gridded two-series chart isolated from compute tiles; pass the bridge environment from the page and open external speed tests through `window.xc` so simulated browser data is not mistaken for native telemetry.
+- **Network presentation**: Keep the network tile isolated from compute tiles, pass the bridge environment from the page, and open external speed tests through `window.xc` so simulated browser data is not mistaken for native telemetry.
+- **Digital sensor primitives (`src/components/widget/DigitalSensors.tsx`)**: Share SVG arc gauges, liquid wave fills, storage pie charts, battery capsules, and circular rings across tiles using semantic CSS tokens so square modules stay legible from the base square size upward as the main window scales.
 
 - **Time-zone city selection**: Resolve user-entered cities through Open-Meteo geocoding and store city IDs plus IANA zones and the eight-entry recent list together through `window.xc` settings; this supports DST-correct clocks and device-local persistence without a server.
 
