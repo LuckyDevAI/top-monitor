@@ -81,6 +81,7 @@ export function createDefaultSettings(): WidgetSettings {
     calendarIcsContent: "",
     calendarLinkUrl: "https://calendar.google.com",
     calendarAgendaDays: 1,
+    showOnAllDesktops: false,
     streamDeckButtons: [
       { id: "sd-1", label: "Terminal", kind: "app", target: "wt.exe" },
       { id: "sd-2", label: "Task Mgr", kind: "app", target: "taskmgr.exe" },

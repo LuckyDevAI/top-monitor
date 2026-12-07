@@ -30,7 +30,7 @@ export function VirtualDesktopsTile({ lang, isElectron, onCollapse }: { lang: La
   return (
     <section aria-label={t.modules.virtualDesktops} className="widget-tile flex h-full min-h-0 min-w-0 flex-col gap-1 overflow-hidden p-1.5">
       <div className="flex min-w-0 shrink-0 items-center justify-between gap-1">
-        <span className="truncate text-[9px] font-medium uppercase tracking-wide text-muted-foreground" title={t.modules.virtualDesktops}>{t.modules.virtualDesktops}</span>
+        <span className="whitespace-nowrap text-[9px] font-medium uppercase tracking-wide text-muted-foreground" title={t.modules.virtualDesktops}>{t.tileTitles.virtualDesktops}</span>
         <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.virtualDesktops} onClick={onCollapse} />
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-3 gap-1 overflow-hidden">
@@ -38,9 +38,9 @@ export function VirtualDesktopsTile({ lang, isElectron, onCollapse }: { lang: La
           const Icon = icons[action.icon];
           const label = desktopActionLabel(action, lang);
           return <button key={action.id} type="button" aria-label={`${label} (${action.keys})`} title={`${label} · ${action.keys}${action.id === "snap-layouts" ? " · Windows 11" : ""}`} disabled={busy}
-            onClick={() => void launch(action)} className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded border border-border bg-secondary/60 px-0.5 text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50">
-            <Icon className="size-3 shrink-0 text-primary" />
-            <span className="w-full truncate text-center text-[7px] leading-tight">{lang === "it" ? compactLabels[action.id] : action.id === "settings" ? "Settings" : action.id === "task-view" ? "View" : action.id === "new" ? "New" : action.id === "switch-window" ? "Windows" : compactLabels[action.id]}</span>
+            onClick={() => void launch(action)} className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-px overflow-hidden rounded border border-border bg-secondary/60 px-0.5 text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50">
+            <Icon className="size-2.5 shrink-0 text-primary" />
+            <span className="w-full whitespace-nowrap text-center text-[6.5px] leading-none tracking-tight">{lang === "it" ? compactLabels[action.id] : action.id === "settings" ? "Settings" : action.id === "task-view" ? "View" : action.id === "new" ? "New" : action.id === "switch-window" ? "Windows" : compactLabels[action.id]}</span>
           </button>;
         })}
       </div>

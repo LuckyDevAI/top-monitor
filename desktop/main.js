@@ -55,6 +55,7 @@ const store = new Store({
     calendarIcsContent: "",
     calendarLinkUrl: "https://calendar.google.com",
     calendarAgendaDays: 1,
+    showOnAllDesktops: false,
     streamDeckButtons: [
       { id: "sd-1", label: "Terminal", kind: "app", target: "wt.exe" },
       { id: "sd-2", label: "Task Mgr", kind: "app", target: "taskmgr.exe" },
@@ -523,6 +524,11 @@ function registerIpc() {
     return undefined;
   });
   ipcMain.handle("xc:window-minimize", () => mainWindow?.minimize());
+  ipcMain.handle("xc:set-all-desktops", (_e, enabled) => {
+    const value = enabled === true;
+    try { mainWindow?.setVisibleOnAllWorkspaces(value, { visibleOnFullScreen: true }); } catch {}
+    return { ok: true, native: process.platform !== "win32" };
+  });
   ipcMain.handle("xc:window-tray", () => mainWindow?.hide());
   ipcMain.handle("xc:window-resize-height", (_ev, rawHeight) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;

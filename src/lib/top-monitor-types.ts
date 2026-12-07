@@ -69,6 +69,7 @@ export interface WidgetSettings {
   calendarIcsContent: string;
   calendarLinkUrl: string;
   calendarAgendaDays: CalendarAgendaDays;
+  showOnAllDesktops: boolean;
   streamDeckButtons: StreamDeckButton[];
   wizardCompleted: boolean;
 }
@@ -184,6 +185,7 @@ export interface XcApi {
   openExternal: (url: string) => Promise<void>;
   minimizeWindow: () => Promise<void>;
   closeToTray: () => Promise<void>;
+  setAllDesktops?: (enabled: boolean) => Promise<{ ok: boolean; native: boolean }>;
   resizeHeight: (height: number) => Promise<void>;
   requestSensorElevation: () => Promise<{ ok: boolean; status: SensorStatus }>;
   setTaskScheduler: (enabled: boolean) => Promise<{ ok: boolean }>;

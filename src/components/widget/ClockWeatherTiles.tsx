@@ -69,7 +69,7 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
       <div className="flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Clock className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.clock}</span>
+          <span className="whitespace-nowrap" title={t.modules.clock}>{t.tileTitles.clock}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <TimeZoneCityPicker lang={lang} timeZones={timeZones} recentCities={recentCities} onSelect={onSelectCity} />
@@ -171,7 +171,7 @@ export function WeatherTile({ settings, onUpdateWeather, onCollapse }: WeatherTi
       <div className="flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <MapPin className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.weather}</span>
+          <span className="whitespace-nowrap" title={t.modules.weather}>{t.tileTitles.weather}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <button

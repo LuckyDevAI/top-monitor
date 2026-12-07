@@ -90,7 +90,7 @@ export function CalendarTile({
       <div className="flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <CalendarIcon className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.calendar}</span>
+          <span className="whitespace-nowrap" title={t.modules.calendar}>{t.tileTitles.calendar}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           {offline && (
@@ -134,7 +134,7 @@ export function CalendarTile({
           <span className="tabular-nums-mono text-2xl font-bold leading-none text-foreground">{dayNum}</span>
           <span className="text-[9px] font-medium capitalize text-muted-foreground">{weekdayShort}</span>
         </button>
-        <span className="min-w-0 flex-1 truncate text-right text-[7px] text-muted-foreground">{linkLabel}</span>
+        <span className="min-w-0 flex-1 break-words text-right text-[6.5px] leading-tight text-muted-foreground">{linkLabel}</span>
       </div>
 
       <div className="grid shrink-0 grid-cols-3 gap-0.5" role="group" aria-label={t.calendarAgenda}>
@@ -245,7 +245,7 @@ export function StreamDeckTile({
       <div className="flex shrink-0 items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           <Volume2 className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.streamDeck}</span>
+          <span className="whitespace-nowrap" title={t.modules.streamDeck}>{t.tileTitles.streamDeck}</span>
         </div>
         <div className="flex min-w-0 shrink-0 items-center gap-1">
           <span className="max-w-[70px] truncate text-[9px] text-muted-foreground">{audio.trackLabel}</span>
@@ -322,14 +322,14 @@ export function StreamDeckTile({
             <button
               type="button"
               onClick={() => onLaunch(btn)}
-              className="flex w-full items-center gap-1 rounded border border-border/70 bg-secondary/60 px-1.5 py-0.5 text-left text-[10px] font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary"
+              className="flex h-full w-full items-center gap-1 rounded border border-border/70 bg-secondary/60 px-1 py-0.5 text-left text-[8px] font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary"
             >
               {btn.kind === "url" ? (
                 <ExternalLink className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
               ) : (
                 <Terminal className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
               )}
-              <span className="truncate">{btn.label}</span>
+              <span className="min-w-0 break-words leading-[1.05]" title={btn.label}>{btn.label}</span>
             </button>
             <button
               type="button"
@@ -346,11 +346,11 @@ export function StreamDeckTile({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="flex items-center justify-center gap-0.5 rounded border border-dashed border-border px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+              className="flex items-center justify-center gap-0.5 rounded border border-dashed border-border px-1 py-0.5 text-[8px] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
               title={t.addShortcut}
             >
               <Plus className="size-2.5 shrink-0" />
-              <span className="truncate">{t.add}</span>
+              <span className="whitespace-nowrap">{t.add}</span>
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-64 space-y-2 p-3" align="end">

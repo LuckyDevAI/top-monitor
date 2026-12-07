@@ -101,7 +101,9 @@ function SupportIndexPage() {
         </Accordion>
       </section>
 
-      <SupportTicketForm lang={lang} />
+      <div id="contact" className="scroll-mt-4">
+        <SupportTicketForm lang={lang} />
+      </div>
     </div>
   );
 }

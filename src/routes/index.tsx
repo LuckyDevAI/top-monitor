@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Download, LifeBuoy, Minus, Monitor, MoreHorizontal, RotateCcw, Settings, X } from "lucide-react";
+import { Download, Layers, LifeBuoy, Mail, MessageCircle, Minus, Monitor, MoreHorizontal, RotateCcw, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -543,13 +543,42 @@ function TopMonitorPage() {
                   <span>{t.settings}</span>
                 </button>
 
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.showOnAllDesktops === true}
+                  onClick={() => {
+                    const next = settings.showOnAllDesktops !== true;
+                    void updateSettings({ showOnAllDesktops: next });
+                    const bridge = getXcBridge();
+                    if (isElectron && bridge.setAllDesktops) void bridge.setAllDesktops(next);
+                  }}
+                  className={`flex w-full items-start gap-2 rounded-md border px-2.5 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-secondary ${settings.showOnAllDesktops === true ? "border-primary/80 bg-primary/15" : "border-border/70 bg-secondary/50"}`}
+                >
+                  <Layers className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                  <span className="min-w-0 space-y-0.5">
+                    <span className="block">{t.allDesktops}{settings.showOnAllDesktops === true ? " ✓" : ""}</span>
+                    <span className="block text-[10px] font-normal leading-snug text-muted-foreground">{t.allDesktopsShortcut}</span>
+                  </span>
+                </button>
+
                 <Link
                   to="/support"
                   onClick={() => setMenuOpen(false)}
                   className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
                 >
-                  <LifeBuoy className="size-3.5 shrink-0 text-primary" />
-                  <span>{t.supportMenuLabel}</span>
+                  <MessageCircle className="size-3.5 shrink-0 text-primary" />
+                  <span>{t.helpChat}</span>
+                </Link>
+
+                <Link
+                  to="/support"
+                  hash="contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                >
+                  <Mail className="size-3.5 shrink-0 text-primary" />
+                  <span>{t.contactForm}</span>
                 </Link>
 
                 <Link

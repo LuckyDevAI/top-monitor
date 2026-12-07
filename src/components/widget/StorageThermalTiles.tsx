@@ -55,7 +55,7 @@ export function ThermalsTile({
       <div className="flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Thermometer className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.thermals}</span>
+          <span className="whitespace-nowrap" title={t.modules.thermals}>{t.tileTitles.thermals}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <span className={`size-1.5 rounded-full ${dotColor}`} />
@@ -149,7 +149,7 @@ export function DisksTile({
       <div className="flex shrink-0 items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           <HardDrive className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.disks}</span>
+          <span className="whitespace-nowrap" title={t.modules.disks}>{t.tileTitles.disks}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <label className="flex cursor-pointer items-center gap-0.5 text-[9px] text-muted-foreground" title={t.includeRemovable}>
@@ -226,7 +226,7 @@ export function DisksTile({
                     <span className="tabular-nums-mono font-semibold text-foreground">
                       {disk.letter}
                     </span>
-                    <span className="truncate text-muted-foreground">{disk.label}</span>
+                    <span className="min-w-0 break-words text-[8px] leading-tight text-muted-foreground" title={disk.label}>{disk.label}</span>
                     {disk.removable && (
                       <span className="rounded bg-secondary px-0.5 text-[8px] text-muted-foreground">
                         USB
@@ -298,7 +298,7 @@ export function DiskIoTile({ lang, enabled, diskIo, onToggle, onCollapse }: Disk
       <div className="flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Activity className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate">{t.modules.diskIo}</span>
+          <span className="whitespace-nowrap" title={t.modules.diskIo}>{t.tileTitles.diskIo}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <Switch

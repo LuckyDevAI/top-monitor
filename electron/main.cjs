@@ -61,6 +61,7 @@ const DEFAULT_SETTINGS = {
   calendarIcsContent: "",
   calendarLinkUrl: "https://calendar.google.com",
   calendarAgendaDays: 1,
+  showOnAllDesktops: false,
   streamDeckButtons: [
     { id: "sd-1", label: "Terminal", kind: "app", target: process.platform === "win32" ? "wt.exe" : process.platform === "darwin" ? "/System/Applications/Utilities/Terminal.app" : "x-terminal-emulator" },
     { id: "sd-2", label: "Apprentice", kind: "url", target: "https://apprentice.technology" },
@@ -502,6 +503,7 @@ function createWindow() {
       pollInFlight = false;
     }
   };
+  try { if (settings.showOnAllDesktops) mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch {}
   mainWindow.webContents.on("did-finish-load", () => {
     void pushTelemetry();
   });
@@ -564,6 +566,12 @@ ipcMain.handle("xc:media-control", (_e, action) => {
   return { playing: audioState.playing };
 });
 ipcMain.handle("xc:window-minimize", () => mainWindow?.minimize());
+ipcMain.handle("xc:set-all-desktops", (_e, enabled) => {
+  const value = enabled === true;
+  try { mainWindow?.setVisibleOnAllWorkspaces(value, { visibleOnFullScreen: true }); } catch {}
+  saveSettings({ showOnAllDesktops: value });
+  return { ok: true, native: process.platform !== "win32" };
+});
 ipcMain.handle("xc:window-tray", () => {
   if (settings.minimizeToTray && tray) mainWindow?.hide();
   else { isQuitting = true; app.quit(); }

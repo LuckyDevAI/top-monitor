@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld("xc", {
   openExternal: (url) => ipcRenderer.invoke("xc:open-external", url),
   minimizeWindow: () => ipcRenderer.invoke("xc:window-minimize"),
   closeToTray: () => ipcRenderer.invoke("xc:window-tray"),
+  setAllDesktops: (enabled) => ipcRenderer.invoke("xc:set-all-desktops", enabled === true),
   resizeHeight: (height) => ipcRenderer.invoke("xc:window-resize-height", height),
   requestSensorElevation: () => ipcRenderer.invoke("xc:sensors-elevate"),
   setTaskScheduler: (enabled) => ipcRenderer.invoke("xc:sensors-task-scheduler", enabled),
