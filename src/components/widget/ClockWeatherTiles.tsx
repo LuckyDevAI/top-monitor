@@ -65,8 +65,8 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
     : "—";
 
   return (
-    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-between gap-1">
+    <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col justify-between gap-0.5 overflow-hidden p-1.5">
+      <div className="flex shrink-0 items-center justify-between gap-1">
         <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Clock className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="whitespace-nowrap" title={t.modules.clock}>{t.tileTitles.clock}</span>
@@ -89,13 +89,13 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
       </div>
 
       {timeZones.length > 0 && (
-        <div className="grid grid-cols-2 gap-0.5 border-t border-border/50 pt-0.5">
+        <div className="no-scrollbar grid min-h-0 grid-cols-2 content-start gap-0.5 overflow-y-auto border-t border-border/50 pt-0.5">
           {timeZones.map((tz) => (
             <span
               key={tz.id}
-              className="flex min-w-0 flex-wrap items-center gap-x-0.5 rounded bg-secondary/80 px-0.5 py-0 text-[8px] leading-3.5 text-foreground"
+              className="flex min-w-0 items-center gap-x-0.5 rounded bg-secondary/80 px-0.5 py-0 text-[7px] leading-3 text-foreground"
             >
-              <span className="min-w-0 max-w-full truncate text-muted-foreground">{tz.label}</span>
+              <span className="min-w-0 flex-1 truncate text-muted-foreground" title={tz.label}>{tz.label}</span>
               <span className="tabular-nums-mono shrink-0 font-medium">
                 {now ? formatTimeInZone(now, tz.timeZone) : "--:--"}
               </span>

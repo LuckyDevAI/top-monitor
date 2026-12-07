@@ -43,9 +43,9 @@ export function GpuTile({ gpu, ...props }: CommonProps & { gpu: TelemetrySnapsho
   const tempClass = gpu.tempC === null ? "text-muted-foreground" : severity === "critical" ? "text-status-crit" : severity === "warning" ? "text-status-warn" : "text-metric-ok";
   return (
     <ComputeFrame {...props} name="GPU" icon={<Gpu className="size-2.5 shrink-0" />}>
-      <div className="flex min-h-0 flex-1 flex-col justify-between gap-0.5 [&_[role=meter]>div]:h-2">
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-0 overflow-hidden pr-0.5 [&_[role=meter]>div]:h-1.5">
         <span className="text-[9px] font-semibold leading-3 tabular-nums-mono">GPU / {formatSensorClock(props.isElectron ? gpu.clockGhz : null)}</span>
-        <div className="flex items-end justify-between tabular-nums-mono"><span className="text-lg font-bold leading-none">{gpu.loadPercent}%</span><span className={`text-[8px] ${tempClass}`}>{gpu.tempC === null ? "—°C" : `${gpu.tempC}°C`}</span></div>
+        <div className="flex items-end justify-between tabular-nums-mono"><span className="text-base font-bold leading-none">{gpu.loadPercent}%</span><span className={`text-[8px] ${tempClass}`}>{gpu.tempC === null ? "—°C" : `${gpu.tempC}°C`}</span></div>
         <BatteryCapsuleGauge percent={gpu.loadPercent} tone={tone} ariaLabel={`GPU ${gpu.loadPercent}%`} />
         <span className="truncate text-[7px] leading-[9px] text-muted-foreground tabular-nums-mono">VRAM {gpu.vramUsedGb.toFixed(1)}/{gpu.vramTotalGb.toFixed(1)} GB</span>
         <span className="truncate text-[7px] leading-[9px]" title={gpu.name}>{gpu.name}</span>

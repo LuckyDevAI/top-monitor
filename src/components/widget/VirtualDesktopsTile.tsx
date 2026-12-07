@@ -30,7 +30,7 @@ export function VirtualDesktopsTile({ lang, isElectron, onCollapse }: { lang: La
   return (
     <section aria-label={t.modules.virtualDesktops} className="widget-tile flex h-full min-h-0 min-w-0 flex-col gap-1 overflow-hidden p-1.5">
       <div className="flex min-w-0 shrink-0 items-center justify-between gap-1">
-        <span className="whitespace-nowrap text-[9px] font-medium uppercase tracking-wide text-muted-foreground" title={t.modules.virtualDesktops}>{t.tileTitles.virtualDesktops}</span>
+        <span className="whitespace-pre-line text-[7px] font-medium uppercase leading-[8px] tracking-wide text-muted-foreground" title={t.modules.virtualDesktops}>{t.tileTitles.virtualDesktops}</span>
         <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.virtualDesktops} onClick={onCollapse} />
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-3 gap-1 overflow-hidden">

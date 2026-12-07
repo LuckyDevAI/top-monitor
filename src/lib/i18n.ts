@@ -151,7 +151,7 @@ export const TRANSLATIONS = {
       streamDeck: "Controlli Stream Deck",
       virtualDesktops: "Desktop Virtuali",
     } as Record<ModuleId, string>,
-    tileTitles: { clock: "ORA", analogClock: "OROLOGIO", weather: "METEO", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "RETE", thermals: "TEMP", disks: "DISCHI", diskIo: "I/O", calendar: "AGENDA", streamDeck: "DECK", virtualDesktops: "DESKTOP" } as Record<ModuleId, string>,
+    tileTitles: { clock: "ORA", analogClock: "OROLOGIO", weather: "METEO", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "RETE", thermals: "TEMP", disks: "DISCHI", diskIo: "I/O", calendar: "AGENDA", streamDeck: "DECK", virtualDesktops: "DESKTOP\nVIRTUALI" } as Record<ModuleId, string>,
   },
   en: {
     appTitle: "TOP MONITOR",
@@ -287,7 +287,7 @@ export const TRANSLATIONS = {
       streamDeck: "Stream Deck Controls",
       virtualDesktops: "Virtual Desktops",
     } as Record<ModuleId, string>,
-    tileTitles: { clock: "TIME", analogClock: "CLOCK", weather: "WEATHER", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "NETWORK", thermals: "TEMPS", disks: "DISKS", diskIo: "I/O", calendar: "AGENDA", streamDeck: "DECK", virtualDesktops: "DESKTOP" } as Record<ModuleId, string>,
+    tileTitles: { clock: "TIME", analogClock: "CLOCK", weather: "WEATHER", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "NETWORK", thermals: "TEMPS", disks: "DISKS", diskIo: "I/O", calendar: "AGENDA", streamDeck: "DECK", virtualDesktops: "VIRTUAL\nDESKTOPS" } as Record<ModuleId, string>,
   },
 } as const;
 
