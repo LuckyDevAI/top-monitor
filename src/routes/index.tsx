@@ -563,7 +563,12 @@ function TopMonitorPage() {
                   className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
                 >
                   <RefreshCw className="size-3.5 shrink-0" />
-                  <span>{t.updateCheck}</span>
+                  <span>
+                    {t.updateCheck}{" "}
+                    <span className="font-normal text-muted-foreground">
+                      ({DESKTOP_APP_VERSION})
+                    </span>
+                  </span>
                 </button>
 
                 <button
