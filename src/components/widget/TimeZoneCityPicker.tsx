@@ -37,7 +37,7 @@ export function TimeZoneCityPicker({ lang, timeZones, recentCities, onSelect }: 
 
   const choose = (city: TimeZoneEntry) => {
     const exists = timeZones.some((item) => item.id === city.id);
-    onSelect(exists ? timeZones : [...timeZones, city], rememberCity(recentCities, city));
+    onSelect(exists ? timeZones : [...timeZones, city].slice(-2), rememberCity(recentCities, city));
     setOpen(false); setQuery("");
   };
   const renderCity = (city: TimeZoneEntry) => {

@@ -90,25 +90,27 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
 
       {timeZones.length > 0 && (
         <div className="no-scrollbar grid min-h-0 grid-cols-2 content-start gap-0.5 overflow-y-auto border-t border-border/50 pt-0.5">
-          {timeZones.map((tz) => (
+          {timeZones.slice(0, 2).map((tz) => (
             <span
               key={tz.id}
-              className="flex min-w-0 items-center gap-x-0.5 rounded bg-secondary/80 px-0.5 py-0 text-[7px] leading-3 text-foreground"
+              className="flex min-w-0 flex-col rounded bg-secondary/80 px-0.5 py-px text-foreground"
             >
-              <span className="min-w-0 flex-1 truncate text-muted-foreground" title={tz.label}>{tz.label}</span>
-              <span className="tabular-nums-mono shrink-0 font-medium">
+              <span className="flex min-w-0 items-center gap-0.5">
+                <span className="min-w-0 flex-1 truncate text-[6px] leading-[8px] tracking-tight text-muted-foreground" title={tz.label}>{tz.label}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  type="button"
+                  onClick={() => onUpdateTimeZones(timeZones.filter((z) => z.id !== tz.id))}
+                  className="size-2 shrink-0 text-muted-foreground hover:text-foreground [&_svg]:size-1.5"
+                  aria-label={`${lang === "it" ? "Rimuovi" : "Remove"} ${tz.label}`}
+                >
+                  <X className="size-2" />
+                </Button>
+              </span>
+              <span className="tabular-nums-mono text-[8px] font-medium leading-[9px]">
                 {now ? formatTimeInZone(now, tz.timeZone) : "--:--"}
               </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                type="button"
-                onClick={() => onUpdateTimeZones(timeZones.filter((z) => z.id !== tz.id))}
-                className="size-3 shrink-0 text-muted-foreground hover:text-foreground [&_svg]:size-2"
-                aria-label={`${lang === "it" ? "Rimuovi" : "Remove"} ${tz.label}`}
-              >
-                <X className="size-2" />
-              </Button>
             </span>
           ))}
         </div>
