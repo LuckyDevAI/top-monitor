@@ -239,4 +239,11 @@ describe("TOP MONITOR core rules", () => {
     expect(cleanWebGlRenderer("Google SwiftShader")).toBeNull();
     expect(cleanWebGlRenderer("")).toBeNull();
   });
+
+  it("re-opens every module and the vertical orientation when Default restores the start layout", () => {
+    const defaults = createDefaultSettings();
+    expect(Object.keys(defaults.enabledModules)).toHaveLength(12);
+    expect(Object.values(defaults.enabledModules).every((on) => on === true)).toBe(true);
+    expect(defaults.layoutOrientation).toBe("vertical");
+  });
 });

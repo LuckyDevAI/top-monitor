@@ -83,6 +83,13 @@ export function recordLayout(
   return { entries, index: entries.length - 1 };
 }
 
+export function resetLayout(
+  history: ModuleLayoutHistory,
+  savedAt = Date.now(),
+): ModuleLayoutHistory {
+  return recordLayout(history, [...MODULE_ORDER], savedAt);
+}
+
 function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }

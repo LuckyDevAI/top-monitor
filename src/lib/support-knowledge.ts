@@ -32,7 +32,7 @@ export const QUICK_START_GUIDE: Record<Language, GuideStep[]> = {
     {
       title: "2. Cambia orientamento e apri le Impostazioni",
       summary:
-        "Dal menu centrale ··· puoi passare tra Layout verticale e Layout orizzontale, aprire le Impostazioni e scegliere i moduli attivi o il colore del bordo.",
+        "Dal menu centrale ··· scegli l'orientamento tra Verticale e Orizzontale e usi Default in mezzo per ripristinare tutto: moduli attivi, ordine e dimensioni tornano come al primo avvio. Da lì apri anche le Impostazioni e scegli i moduli attivi o il colore del bordo.",
     },
     {
       title: "3. Allinea il profilo web o usa la versione Windows",
@@ -79,7 +79,7 @@ export const SUPPORT_FAQS: Record<Language, FaqEntry[]> = {
     {
       question: "Come funzionano gli ultimi 10 layout e il cambio orientamento?",
       answer:
-        "Apri il menu centrale ··· nell'intestazione: trovi i due rettangoli Verticale e Orizzontale e la cronologia < layout > con data e ora di ciascuna delle ultime 10 disposizioni salvate.",
+        "Apri il menu centrale ··· nell'intestazione: trovi sulla stessa riga i tre pulsanti Verticale, Default e Orizzontale (Default riporta moduli, ordine e dimensioni a quelli iniziali) e la cronologia < layout > con data e ora di ciascuna delle ultime 10 disposizioni salvate.",
     },
     {
       question: "Cosa succede se elimino il mio account? È previsto un rimborso?",
@@ -124,7 +124,7 @@ export function buildSupportSystemPrompt(lang: Language): string {
       : "Always reply in clear, concise English, using bullet points when helpful.",
     "Conoscenza dell'app:",
     "- Moduli disponibili: Orologio & Data (con fusi orari e ultime 8 città), Orologio Rotondo (quadrato senza titolo), Meteo, CPU, GPU & RAM, Rete / LAN (con Speed Test esterno), Temperature & Ventole, Dischi & Temp (con torta spazio e capacità massima), I/O Dischi, Calendario, Controlli Stream Deck (incluso pulsante Esegui Win+R).",
-    "- Menu centrale ···: contiene Impostazioni, selettore orientamento Verticale / Orizzontale, cronologia degli ultimi 10 layout con data e ora e accesso a Guida & Assistenza AI.",
+    "- Menu centrale ···: contiene Impostazioni, selettore orientamento Verticale / Orizzontale, il pulsante Default in mezzo che ripristina moduli, ordine e dimensioni come al primo avvio, cronologia degli ultimi 10 layout con data e ora e accesso a Guida & Assistenza AI.",
     "- Web vs Desktop: sul browser i valori sono simulati e i modelli del PC (CPU, GPU, VRAM, RAM, LAN) sono personalizzabili da Impostazioni → Profilo hardware simulato (Web). Su Windows Desktop i sensori sono letti ogni 5 secondi.",
     "- Abbonamento standard: 19,90 €/anno (meno di un cappuccino al mese).",
     "REGOLE OBBLIGATORIE:",

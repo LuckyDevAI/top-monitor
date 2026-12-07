@@ -1,13 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Download, LifeBuoy, Minus, Monitor, MoreHorizontal, Settings, X } from "lucide-react";
+import { Download, LifeBuoy, Minus, Monitor, MoreHorizontal, RotateCcw, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, horizontalListSortingStrategy, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { SortableModule } from "@/components/widget/SortableModule";
 import { LayoutControls } from "@/components/widget/LayoutControls";
-import { moveModule, normalizeLayoutHistory, recordLayout } from "@/lib/module-layout";
+import { moveModule, normalizeLayoutHistory, recordLayout, resetLayout } from "@/lib/module-layout";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type {
@@ -331,25 +331,38 @@ function TopMonitorPage() {
     void updateSettings({ layoutHistory: { ...layoutHistory, index } });
   };
 
+  const applyWindowSize = (targetWidth: number) => {
+    if (isElectron || isCompactViewport || typeof window === "undefined") return;
+    setWindowWidth(targetWidth);
+    setWindowHeight(null);
+    setWindowPos((prev) => ({
+      x: Math.max(12, Math.min(prev?.x ?? 12, Math.max(12, Math.round((window.innerWidth - targetWidth) / 2)))),
+      y: prev?.y ?? 20,
+    }));
+    try {
+      window.localStorage.setItem(WINDOW_RECT_KEY, JSON.stringify({ width: targetWidth, height: null }));
+    } catch {
+      // ignore
+    }
+  };
+
   const selectOrientation = (next: LayoutOrientation) => {
     void updateSettings({ layoutOrientation: next });
-    if (!isElectron && !isCompactViewport && typeof window !== "undefined") {
-      const targetWidth =
-        next === "horizontal"
-          ? Math.min(WIDGET_MAX_WIDTH, Math.max(windowWidth, Math.min(1100, window.innerWidth - 32)))
-          : WIDGET_DEFAULT_WIDTH;
-      setWindowWidth(targetWidth);
-      setWindowHeight(null);
-      setWindowPos((prev) => ({
-        x: Math.max(12, Math.min(prev?.x ?? 12, Math.max(12, Math.round((window.innerWidth - targetWidth) / 2)))),
-        y: prev?.y ?? 20,
-      }));
-      try {
-        window.localStorage.setItem(WINDOW_RECT_KEY, JSON.stringify({ width: targetWidth, height: null }));
-      } catch {
-        // ignore
-      }
-    }
+    applyWindowSize(
+      next === "horizontal"
+        ? Math.min(WIDGET_MAX_WIDTH, Math.max(windowWidth, Math.min(1100, window.innerWidth - 32)))
+        : WIDGET_DEFAULT_WIDTH,
+    );
+  };
+
+  const resetToDefault = () => {
+    void updateSettings({
+      layoutOrientation: "vertical",
+      enabledModules: { ...createDefaultSettings().enabledModules },
+      layoutHistory: resetLayout(layoutHistory),
+    });
+    applyWindowSize(WIDGET_DEFAULT_WIDTH);
+    toast(t.layoutDefaultDone);
   };
 
   const sensorStatus = telemetry?.sensorStatus ?? "offline";
@@ -546,32 +559,42 @@ function TopMonitorPage() {
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {t.layoutOrientationTitle}
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1.5">
                     <button
                       type="button"
                       aria-pressed={layoutOrientation === "vertical"}
                       onClick={() => selectOrientation("vertical")}
-                      className={`flex flex-col items-center justify-center gap-1 rounded-md border px-2 py-2 text-[11px] font-medium transition-colors ${
+                      className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-1 py-2 text-[10px] font-medium transition-colors ${
                         layoutOrientation === "vertical"
                           ? "border-primary/80 bg-primary/15 text-foreground"
                           : "border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
                       }`}
                     >
-                      <span aria-hidden="true" className="inline-block h-5 w-3 rounded-[2px] border-[1.5px] border-current" />
-                      <span>{t.layoutVertical}</span>
+                      <span aria-hidden="true" className="inline-block h-5 w-3 shrink-0 rounded-[2px] border-[1.5px] border-current" />
+                      <span className="w-full truncate text-center">{t.layoutVertical}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetToDefault}
+                      title={t.layoutDefaultHint}
+                      aria-label={t.layoutDefaultHint}
+                      className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-md border border-border/70 bg-secondary/40 px-1 py-2 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    >
+                      <RotateCcw aria-hidden="true" className="size-3.5 shrink-0" />
+                      <span className="w-full truncate text-center">{t.layoutDefault}</span>
                     </button>
                     <button
                       type="button"
                       aria-pressed={layoutOrientation === "horizontal"}
                       onClick={() => selectOrientation("horizontal")}
-                      className={`flex flex-col items-center justify-center gap-1 rounded-md border px-2 py-2 text-[11px] font-medium transition-colors ${
+                      className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-1 py-2 text-[10px] font-medium transition-colors ${
                         layoutOrientation === "horizontal"
                           ? "border-primary/80 bg-primary/15 text-foreground"
                           : "border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
                       }`}
                     >
-                      <span aria-hidden="true" className="inline-block h-3 w-5 rounded-[2px] border-[1.5px] border-current" />
-                      <span>{t.layoutHorizontal}</span>
+                      <span aria-hidden="true" className="inline-block h-3 w-5 shrink-0 rounded-[2px] border-[1.5px] border-current" />
+                      <span className="w-full truncate text-center">{t.layoutHorizontal}</span>
                     </button>
                   </div>
                 </div>

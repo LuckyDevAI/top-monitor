@@ -6,6 +6,7 @@ import {
   normalizeLayoutHistory,
   normalizeOrder,
   recordLayout,
+  resetLayout,
 } from "@/lib/module-layout";
 
 describe("module layout history", () => {
@@ -72,6 +73,17 @@ describe("module layout history", () => {
     const history = normalizeLayoutHistory({ entries: [{ order: ["cpu", "network"], savedAt: 1000 }], index: 0 });
     expect(history.entries[0]?.order.slice(0, 4)).toEqual(["cpu", "gpu", "ram", "network"]);
     expect(history.entries[0]?.savedAt).toBe(1000);
+  });
+
+  it("restores the initial module order and keeps the previous layout reachable", () => {
+    let history = normalizeLayoutHistory(null);
+    history = recordLayout(history, moveModule(MODULE_ORDER, "cpu", "clock"), 1000);
+    const reset = resetLayout(history, 2000);
+    expect(reset.entries.at(-1)?.order).toEqual(MODULE_ORDER);
+    expect(reset.entries.at(-1)?.savedAt).toBe(2000);
+    expect(reset.index).toBe(reset.entries.length - 1);
+    expect(reset.entries[1]?.order[0]).toBe("cpu");
+    expect(resetLayout(reset, 3000)).toBe(reset);
   });
 
   it("migrates legacy array-only history and invalid stored module orders safely", () => {
