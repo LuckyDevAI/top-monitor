@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ModuleCollapseButton } from "./ModuleControls";
 import { TimeZoneCityPicker } from "./TimeZoneCityPicker";
+import { MAX_CLOCK_TIME_ZONES } from "@/lib/time-zone-cities";
 
 function formatTimeInZone(date: Date, timeZone?: string, withSeconds = false): string {
   try {
@@ -65,7 +66,7 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
     : "—";
 
   return (
-    <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col justify-between gap-0.5 overflow-hidden p-1.5">
+    <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col gap-0.5 overflow-hidden p-1">
       <div className="flex shrink-0 items-center justify-between gap-1">
         <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Clock className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
@@ -81,19 +82,19 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 shrink-0 flex-col">
         <div className="tabular-nums-mono text-lg font-bold leading-none tracking-tight text-foreground">
           {timeStr}
         </div>
-        <div className="truncate text-[9px] capitalize leading-tight text-muted-foreground">{dateStr}</div>
+        <div className="truncate text-[9px] capitalize leading-[10px] text-clock-date">{dateStr}</div>
       </div>
 
       {timeZones.length > 0 && (
-        <div className="no-scrollbar grid min-h-0 grid-cols-2 content-start gap-0.5 overflow-y-auto border-t border-border/50 pt-0.5">
-          {timeZones.slice(0, 2).map((tz) => (
+        <div className="mt-auto grid shrink-0 grid-cols-2 content-start gap-0.5 border-t border-border/50 pt-0.5">
+          {timeZones.slice(0, MAX_CLOCK_TIME_ZONES).map((tz) => (
             <span
               key={tz.id}
-              className="flex min-w-0 flex-col rounded bg-secondary/80 px-0.5 py-px text-foreground"
+              className="flex min-w-0 flex-col rounded bg-secondary/80 px-0.5 text-foreground"
             >
               <span className="flex min-w-0 items-center gap-0.5">
                 <span className="min-w-0 flex-1 truncate text-[6px] leading-[8px] tracking-tight text-muted-foreground" title={tz.label}>{tz.label}</span>

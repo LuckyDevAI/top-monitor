@@ -74,6 +74,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-status-ok: var(--status-ok);
+  --color-clock-date: var(--clock-date);
   --color-status-warn: var(--status-warn);
   --color-status-crit: var(--status-crit);
   --color-metric-ok: var(--metric-ok);
@@ -82,6 +83,7 @@
 }
 
 :root {
+  --clock-date: oklch(0.968 0.211 109.77);
   --radius: 0.5rem;
   --widget-accent: #38bdf8;
   --network-surface: oklch(0.12 0.01 255);

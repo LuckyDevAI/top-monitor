@@ -1,5 +1,13 @@
 import type { TimeZoneEntry } from "./top-monitor-types";
 
+export const MAX_CLOCK_TIME_ZONES = 4;
+
+export function selectClockCity(selected: TimeZoneEntry[], city: TimeZoneEntry): TimeZoneEntry[] {
+  return selected.some((item) => item.id === city.id)
+    ? selected
+    : [...selected, city].slice(-MAX_CLOCK_TIME_ZONES);
+}
+
 export const PRESET_ZONES: TimeZoneEntry[] = [
   { id: "tz-utc", label: "UTC", timeZone: "UTC" },
   { id: "tz-lon", label: "London", timeZone: "Europe/London" },

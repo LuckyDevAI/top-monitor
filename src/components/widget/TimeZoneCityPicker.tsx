@@ -3,7 +3,7 @@ import { Check, Globe, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { PRESET_ZONES, rememberCity, searchTimeZoneCities } from "@/lib/time-zone-cities";
+import { PRESET_ZONES, selectClockCity, rememberCity, searchTimeZoneCities } from "@/lib/time-zone-cities";
 import { getStrings } from "@/lib/i18n";
 import type { Language, TimeZoneEntry } from "@/lib/top-monitor-types";
 
@@ -36,8 +36,7 @@ export function TimeZoneCityPicker({ lang, timeZones, recentCities, onSelect }: 
   }, [query, lang, open]);
 
   const choose = (city: TimeZoneEntry) => {
-    const exists = timeZones.some((item) => item.id === city.id);
-    onSelect(exists ? timeZones : [...timeZones, city].slice(-2), rememberCity(recentCities, city));
+    onSelect(selectClockCity(timeZones, city), rememberCity(recentCities, city));
     setOpen(false); setQuery("");
   };
   const renderCity = (city: TimeZoneEntry) => {
