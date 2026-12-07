@@ -99,7 +99,7 @@ export function applyWindowResize(
 
 export function getAdaptiveColumns(containerWidth: number): number {
   if (containerWidth >= 900) return 6;
-  if (containerWidth >= 418) return 4;
+  if (containerWidth >= 620) return 4;
   if (containerWidth >= 312) return 3;
   if (containerWidth >= 206) return 2;
   return 1;

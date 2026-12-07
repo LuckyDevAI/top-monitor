@@ -127,8 +127,9 @@ describe("TOP MONITOR core rules", () => {
     expect(getModuleColSpan("analogClock", 1)).toBe(1);
     expect(getAdaptiveColumns(240)).toBe(2);
     expect(getAdaptiveColumns(340)).toBe(3);
-    expect(getAdaptiveColumns(425)).toBe(4);
-    expect(getAdaptiveColumns(640)).toBe(4);
+    expect(getAdaptiveColumns(425)).toBe(3);
+    expect(getAdaptiveColumns(440)).toBe(3);
+    expect(getAdaptiveColumns(620)).toBe(4);
     expect(getAdaptiveColumns(920)).toBe(6);
 
     // Quadrati base 100x100 px che crescono proporzionalmente allargando la finestra
