@@ -13,3 +13,7 @@
 - [x] Collegare monitor.apprentice.technology e verificare il monitor pubblico incorporato e interattivo.
 - [ ] Pubblicare la pagina download e il collegamento Windows: attende la pubblicazione dell'utente.
 - [ ] Conferma delle letture Ethernet reali: richiede esecuzione del nuovo pacchetto su un PC Windows.
+
+- [x] Aggiungere Desktop Virtuali 1x1 con nove pulsanti, scorciatoie Windows e simulazione web.
+- [x] Scritta finale gialla RGB 255,255,0 e blu al passaggio del puntatore; verificare a schermo.
+- [ ] Confermare i nove comandi nativi su Windows: richiede un nuovo pacchetto con queste modifiche e prova su PC reale; lo ZIP 1.0.3 resta invariato.

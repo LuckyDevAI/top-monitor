@@ -11,7 +11,7 @@ export function SortableModule({ id, span, label, orientation = "vertical", tile
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
   const isHorizontal = orientation === "horizontal";
   const isSquareCompute = id === "cpu" || id === "gpu" || id === "ram";
-  const fixedSquare = isSquareCompute || id === "network";
+  const fixedSquare = isSquareCompute || id === "network" || id === "virtualDesktops";
   const horizontalWidth = span === 2 ? tileSize * 2 + 6 : tileSize;
   return (
     <div ref={setNodeRef} data-module-id={id} data-module-size={span}

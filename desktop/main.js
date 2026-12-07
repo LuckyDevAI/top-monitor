@@ -14,6 +14,7 @@ const Store = require("electron-store");
 const si = require("systeminformation");
 const ical = require("node-ical");
 const sensors = require("./sensors");
+const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
 
 const store = new Store({
   name: "top-monitor-settings",
@@ -33,6 +34,7 @@ const store = new Store({
       diskIo: true,
       calendar: true,
       streamDeck: true,
+      virtualDesktops: true,
     },
     advancedSensors: true,
     sensorsWithoutUac: false,
@@ -504,6 +506,9 @@ function registerIpc() {
     if (kind === "url" && /^https?:\/\//i.test(target)) {
       await shell.openExternal(target);
       return { ok: true };
+    }
+    if (kind === "app" && String(target).startsWith("desktop:")) {
+      return runDesktopShortcut(target.slice(8), { platform: process.platform, window: mainWindow });
     }
     if (String(target || "").trim().toLowerCase() === "win+r") {
       spawn("explorer.exe", ["shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}"], { detached: true, stdio: "ignore" }).unref();

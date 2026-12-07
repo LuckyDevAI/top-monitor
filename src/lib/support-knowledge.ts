@@ -42,7 +42,7 @@ export const QUICK_START_GUIDE: Record<Language, GuideStep[]> = {
     {
       title: "4. Usa i Controlli Stream Deck e Esegui (Win+R)",
       summary:
-        "Regola il volume, controlla la riproduzione multimediale e lancia al volo Terminal, Task Mgr, Explorer o la finestra Esegui (Win+R).",
+        "Regola il volume, controlla la riproduzione multimediale e lancia al volo Terminal, Task Mgr, Explorer o la finestra Esegui (Win+R). Desktop Virtuali offre nove pulsanti in un quadrato: vista attività, nuovo desktop, precedente/successivo, finestre, snap sinistro/destro, layout Snap (Windows 11) e impostazioni Multitasking. Nel browser i comandi sono simulati.",
     },
   ],
   en: [
@@ -64,7 +64,7 @@ export const QUICK_START_GUIDE: Record<Language, GuideStep[]> = {
     {
       title: "4. Launch shortcuts including Run (Win+R)",
       summary:
-        "Control master volume, media playback, and quick actions like Terminal, Task Mgr, Explorer, and Windows Run (Win+R).",
+        "Control master volume, media playback, and quick actions like Terminal, Task Mgr, Explorer, and Windows Run (Win+R). Virtual Desktops provides nine buttons in one square: Task View, new desktop, previous/next, window switching, left/right snap, Snap layouts (Windows 11) and Multitasking settings. Browser commands are simulated.",
     },
   ],
 };
@@ -123,7 +123,7 @@ export function buildSupportSystemPrompt(lang: Language): string {
       ? "Rispondi sempre in italiano chiaro, conciso e pratico, usando elenchi puntati quando utile."
       : "Always reply in clear, concise English, using bullet points when helpful.",
     "Conoscenza dell'app:",
-    "- Moduli disponibili: Orologio & Data (con fusi orari e ultime 8 città), Orologio Rotondo (quadrato senza titolo), Meteo, CPU, GPU & RAM, Rete / LAN (con Speed Test esterno), Temperature & Ventole, Dischi & Temp (con torta spazio e capacità massima), I/O Dischi, Calendario, Controlli Stream Deck (incluso pulsante Esegui Win+R).",
+    "- Moduli disponibili: Orologio & Data (con fusi orari e ultime 8 città), Orologio Rotondo (quadrato senza titolo), Meteo, CPU, GPU & RAM, Rete / LAN (con Speed Test esterno), Temperature & Ventole, Dischi & Temp (con torta spazio e capacità massima), I/O Dischi, Calendario, Controlli Stream Deck (incluso pulsante Esegui Win+R), Desktop Virtuali (1x1, nove pulsanti: vista attività, nuovo, impostazioni Multitasking, precedente, finestre, successivo, snap sinistro, layout Snap Windows 11, snap destro; nel browser solo simulazione).",
     "- Menu centrale ···: contiene Impostazioni, selettore orientamento Verticale / Orizzontale, il pulsante Default in mezzo che ripristina moduli, ordine e dimensioni come al primo avvio, cronologia degli ultimi 10 layout con data e ora e accesso a Guida & Assistenza AI.",
     "- Web vs Desktop: sul browser i valori sono simulati e i modelli del PC (CPU, GPU, VRAM, RAM, LAN) sono personalizzabili da Impostazioni → Profilo hardware simulato (Web). Su Windows Desktop i sensori sono letti ogni 5 secondi.",
     "- Abbonamento standard: 19,90 €/anno (meno di un cappuccino al mese).",

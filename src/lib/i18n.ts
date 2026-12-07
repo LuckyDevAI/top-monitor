@@ -13,6 +13,7 @@ export const MODULE_ORDER: ModuleId[] = [
   "calendar",
   "disks",
   "streamDeck",
+  "virtualDesktops",
 ];
 
 export const TRANSLATIONS = {
@@ -135,6 +136,7 @@ export const TRANSLATIONS = {
       diskIo: "I/O Dischi",
       calendar: "Calendario",
       streamDeck: "Controlli Stream Deck",
+      virtualDesktops: "Desktop Virtuali",
     } as Record<ModuleId, string>,
   },
   en: {
@@ -256,6 +258,7 @@ export const TRANSLATIONS = {
       diskIo: "Disk I/O",
       calendar: "Calendar",
       streamDeck: "Stream Deck Controls",
+      virtualDesktops: "Virtual Desktops",
     } as Record<ModuleId, string>,
   },
 } as const;

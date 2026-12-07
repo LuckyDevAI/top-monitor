@@ -31,6 +31,7 @@
       "main.js",
       "preload.js",
       "sensors.js",
+      "windows-shortcuts.cjs",
       "renderer/**/*",
       "assets/**/*"
     ],

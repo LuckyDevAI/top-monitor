@@ -36,6 +36,7 @@ import {
 } from "@/lib/window-geometry";
 import { parseIcsEvents } from "@/lib/formatters";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
+import { VirtualDesktopsTile } from "@/components/widget/VirtualDesktopsTile";
 import { AnalogClockTile } from "@/components/widget/AnalogClockTile";
 import { CpuTile, GpuTile, RamTile } from "@/components/widget/ComputeTiles";
 import { NetworkTile } from "@/components/widget/NetworkTile";
@@ -776,6 +777,8 @@ function TopMonitorPage() {
                           onCollapse={() => toggleModule("disks", false)}
                         />
                       );
+                    } else if (id === "virtualDesktops") {
+                      content = <VirtualDesktopsTile lang={settings.language} isElectron={isElectron} onCollapse={() => toggleModule("virtualDesktops", false)} />;
                     } else if (id === "streamDeck" && telemetry) {
                       content = (
                         <StreamDeckTile
@@ -827,7 +830,7 @@ function TopMonitorPage() {
             variant="ghost"
             type="button"
             onClick={() => void getXcBridge().openExternal("https://apprentice.technology")}
-            className="h-auto min-w-0 max-w-full whitespace-normal px-0 py-0.5 font-mono text-[9px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="h-auto min-w-0 max-w-full whitespace-normal px-0 py-0.5 font-mono text-[9px] font-medium apprentice-footer-link transition-colors"
           >
             {t.footerText}
           </Button>

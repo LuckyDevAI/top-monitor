@@ -154,7 +154,7 @@ describe("TOP MONITOR core rules", () => {
     expect(MODULE_ORDER).toContain("gpu");
     expect(MODULE_ORDER).toContain("ram");
     expect(MODULE_ORDER).toContain("analogClock");
-    expect(MODULE_ORDER).toHaveLength(12);
+    expect(MODULE_ORDER).toHaveLength(13);
   });
 
   it("pairs SMART drive type and temperature inline with each fixed disk and skips removable USB drives", () => {
@@ -244,7 +244,7 @@ describe("TOP MONITOR core rules", () => {
 
   it("re-opens every module and the vertical orientation when Default restores the start layout", () => {
     const defaults = createDefaultSettings();
-    expect(Object.keys(defaults.enabledModules)).toHaveLength(12);
+    expect(Object.keys(defaults.enabledModules)).toHaveLength(13);
     expect(Object.values(defaults.enabledModules).every((on) => on === true)).toBe(true);
     expect(defaults.layoutOrientation).toBe("vertical");
   });
@@ -261,11 +261,11 @@ describe("TOP MONITOR core rules", () => {
 
     const all = getHorizontalLayout(MODULE_ORDER);
     expect(all.rows).toBe(2);
-    expect(all.columns).toBe(7);
+    expect(all.columns).toBe(8);
     expect(all.placements.get("clock")?.row).toBe(1);
     expect(all.placements.get("disks")?.span).toBe(2);
     expect(all.placements.get("disks")?.row).toBe(2);
     expect(all.placements.get("streamDeck")?.row).toBe(2);
-    expect(new Set(all.placements.keys()).size).toBe(12);
+    expect(new Set(all.placements.keys()).size).toBe(13);
   });
 });

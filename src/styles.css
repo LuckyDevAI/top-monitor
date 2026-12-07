@@ -230,3 +230,14 @@
     border-radius: 9999px;
   }
 }
+
+/* Exact brand link colors requested for the Apprentice footer. */
+.apprentice-footer-link {
+  --footer-default: #ffff00;
+  --footer-active: #0000ff;
+  color: var(--footer-default);
+}
+.apprentice-footer-link:hover,
+.apprentice-footer-link:focus-visible {
+  color: var(--footer-active);
+}

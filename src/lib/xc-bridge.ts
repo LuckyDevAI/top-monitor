@@ -60,6 +60,7 @@ export function createDefaultSettings(): WidgetSettings {
       diskIo: true,
       calendar: true,
       streamDeck: true,
+      virtualDesktops: true,
     },
     advancedSensors: true,
     sensorsWithoutUac: false,

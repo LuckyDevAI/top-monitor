@@ -16,6 +16,8 @@ const {
   queryWindowsLiveMetrics,
 } = require("./windows-telemetry.cjs");
 
+const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
+
 const PORT = 20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
 const HOST = `127.0.0.1:${PORT}`;
 const DIST = path.join(__dirname, "dist");
@@ -38,6 +40,7 @@ const DEFAULT_SETTINGS = {
     diskIo: true,
     calendar: true,
     streamDeck: true,
+    virtualDesktops: true,
   },
   advancedSensors: true,
   sensorsWithoutUac: false,
@@ -523,6 +526,9 @@ ipcMain.handle("xc:launch-target", async (_e, { kind, target }) => {
   if (kind === "url") {
     if (/^https?:\/\//i.test(target)) await shell.openExternal(target);
     return { ok: true };
+  }
+  if (kind === "app" && String(target).startsWith("desktop:")) {
+    return runDesktopShortcut(target.slice(8), { platform: process.platform, window: mainWindow });
   }
   try {
     if (process.platform === "win32" && String(target || "").trim().toLowerCase() === "win+r") {
