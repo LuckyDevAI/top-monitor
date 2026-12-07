@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { LifeBuoy, Minus, Monitor, MoreHorizontal, Settings, X } from "lucide-react";
+import { Download, LifeBuoy, Minus, Monitor, MoreHorizontal, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -531,6 +531,15 @@ function TopMonitorPage() {
                 >
                   <LifeBuoy className="size-3.5 shrink-0 text-primary" />
                   <span>{t.supportMenuLabel}</span>
+                </Link>
+
+                <Link
+                  to="/download"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                >
+                  <Download className="size-3.5 shrink-0 text-primary" />
+                  <span>{settings.language === "it" ? "Scarica desktop" : "Download desktop"}</span>
                 </Link>
 
                 <div className="space-y-1.5 border-t border-border/70 pt-2.5">

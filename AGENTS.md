@@ -31,6 +31,9 @@ use the editor.
 
 ## Architecture Decisions
 
+- **Single-source distribution**: Apprentice embeds the published monitor rather than copied UI; `/api/public/download/windows` redirects without caching to a checked project-owned asset from `windows-release.ts`. Update this manifest only after packaging and integrity verification; installed desktop ZIPs require a fresh download, not automatic updates.
+- **Desktop build**: Use `electron/build.config.ts` with Nitro disabled to build the in-process fetch server; do not ship project secrets or change the web deployment configuration for packaging.
+
 - **Network graph scale**: Compute shared upload/download chart limits from current history in `network-scale.ts`; convert KiB/s counters to decimal Mb/s or Gb/s for both readouts and tiers, and expand beyond the largest tier without clipping. Render a fixed-window grid history in the network tile, not an arc gauge; its sortable wrapper keeps the adaptive square height to avoid stretching with taller neighboring modules.
 - **Active network telemetry**: On Windows, select an up adapter using the preferred default route and read its description and byte counters together on each sample in both Electron wrappers; this prevents displaying one adapter while graphing another and handles adapter changes.
 - **Network presentation**: Keep the network tile isolated from compute tiles, pass the bridge environment from the page, and open external speed tests through `window.xc` so simulated browser data is not mistaken for native telemetry.

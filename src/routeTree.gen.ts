@@ -10,14 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DownloadRouteImport } from './routes/download'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
 import { Route as SupportIndexRouteImport } from './routes/support.index'
 import { Route as SupportThreadIdRouteImport } from './routes/support.$threadId'
+import { Route as ApiPublicDownloadWindowsRouteImport } from './routes/api/public/download/windows'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadRoute = DownloadRouteImport.update({
+  id: '/download',
+  path: '/download',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -40,47 +47,75 @@ const SupportThreadIdRoute = SupportThreadIdRouteImport.update({
   path: '/$threadId',
   getParentRoute: () => SupportRoute,
 } as any)
+const ApiPublicDownloadWindowsRoute =
+  ApiPublicDownloadWindowsRouteImport.update({
+    id: '/api/public/download/windows',
+    path: '/api/public/download/windows',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/download': typeof DownloadRoute
   '/support': typeof SupportRouteWithChildren
   '/api/support-chat': typeof ApiSupportChatRoute
   '/support/$threadId': typeof SupportThreadIdRoute
   '/support/': typeof SupportIndexRoute
+  '/api/public/download/windows': typeof ApiPublicDownloadWindowsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/download': typeof DownloadRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/support/$threadId': typeof SupportThreadIdRoute
   '/support': typeof SupportIndexRoute
+  '/api/public/download/windows': typeof ApiPublicDownloadWindowsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/download': typeof DownloadRoute
   '/support': typeof SupportRouteWithChildren
   '/api/support-chat': typeof ApiSupportChatRoute
   '/support/$threadId': typeof SupportThreadIdRoute
   '/support/': typeof SupportIndexRoute
+  '/api/public/download/windows': typeof ApiPublicDownloadWindowsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/support' | '/api/support-chat' | '/support/$threadId' | '/support/'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/support-chat' | '/support/$threadId' | '/support'
-  id:
-    | '__root__'
     | '/'
+    | '/download'
     | '/support'
     | '/api/support-chat'
     | '/support/$threadId'
     | '/support/'
+    | '/api/public/download/windows'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/download'
+    | '/api/support-chat'
+    | '/support/$threadId'
+    | '/support'
+    | '/api/public/download/windows'
+  id:
+    | '__root__'
+    | '/'
+    | '/download'
+    | '/support'
+    | '/api/support-chat'
+    | '/support/$threadId'
+    | '/support/'
+    | '/api/public/download/windows'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DownloadRoute: typeof DownloadRoute
   SupportRoute: typeof SupportRouteWithChildren
   ApiSupportChatRoute: typeof ApiSupportChatRoute
+  ApiPublicDownloadWindowsRoute: typeof ApiPublicDownloadWindowsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -90,6 +125,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/download': {
+      id: '/download'
+      path: '/download'
+      fullPath: '/download'
+      preLoaderRoute: typeof DownloadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -120,6 +162,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportThreadIdRouteImport
       parentRoute: typeof SupportRoute
     }
+    '/api/public/download/windows': {
+      id: '/api/public/download/windows'
+      path: '/api/public/download/windows'
+      fullPath: '/api/public/download/windows'
+      preLoaderRoute: typeof ApiPublicDownloadWindowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -138,8 +187,10 @@ const SupportRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DownloadRoute: DownloadRoute,
   SupportRoute: SupportRouteWithChildren,
   ApiSupportChatRoute: ApiSupportChatRoute,
+  ApiPublicDownloadWindowsRoute: ApiPublicDownloadWindowsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
