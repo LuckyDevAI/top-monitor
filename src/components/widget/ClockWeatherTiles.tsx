@@ -5,7 +5,7 @@ import {
   CloudLightning,
   CloudRain,
   CloudSnow,
-  MapPin,
+  Globe,
   RefreshCw,
   Sun,
   WifiOff,
@@ -67,7 +67,7 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Clock className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="whitespace-nowrap" title={t.modules.clock}>{t.tileTitles.clock}</span>
         </div>
@@ -168,12 +168,11 @@ export function WeatherTile({ settings, onUpdateWeather, onCollapse }: WeatherTi
       className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5"
       title={weather ? `${weather.city} · ${weather.tempC}°C · Wind ${weather.windKmh} km/h · RH ${weather.humidity}%` : undefined}
     >
-      <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
-          <MapPin className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
+      <div className="flex items-center justify-between gap-0.5">
+        <div className="flex shrink-0 items-center gap-0.5 text-[8px] font-medium uppercase tracking-wider text-muted-foreground">
           <span className="whitespace-nowrap" title={t.modules.weather}>{t.tileTitles.weather}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-0">
           <button
             type="button"
             onClick={() => void load()}
@@ -187,9 +186,11 @@ export function WeatherTile({ settings, onUpdateWeather, onCollapse }: WeatherTi
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="rounded px-0.5 py-0 text-[8px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="rounded p-0.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                title={settings.weatherMode === "auto" ? t.autoGeoIp : t.manualCity}
+                aria-label={settings.weatherMode === "auto" ? t.autoGeoIp : t.manualCity}
               >
-                {settings.weatherMode === "auto" ? "Geo" : t.manualCity}
+                <Globe className="size-2.5" style={{ color: "var(--widget-accent)" }} />
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-60 space-y-2 p-3" align="end">

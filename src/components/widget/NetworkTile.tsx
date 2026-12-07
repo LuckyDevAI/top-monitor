@@ -44,7 +44,7 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
       title={`DL ${download} · UL ${upload} · ${network.interfaceName}`}
     >
       <div className="flex min-w-0 items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase leading-3 text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase leading-3 text-muted-foreground">
           <Network className="network-download size-2.5 shrink-0" />
           <span className="whitespace-nowrap" title={t.modules.network}>{t.tileTitles.network}</span>
         </div>

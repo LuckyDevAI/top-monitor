@@ -188,6 +188,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* In-module lists stay scrollable without showing a side bar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}
+
 .network-download {
   color: var(--widget-accent);
 }

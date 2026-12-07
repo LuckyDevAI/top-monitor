@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Calendar as CalendarIcon,
   ExternalLink,
   Pause,
   Play,
@@ -88,8 +87,7 @@ export function CalendarTile({
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
-          <CalendarIcon className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
+        <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <span className="whitespace-nowrap" title={t.modules.calendar}>{t.tileTitles.calendar}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
@@ -100,17 +98,8 @@ export function CalendarTile({
           )}
           <button
             type="button"
-            onClick={() => onOpenCalendarLink(linkUrl)}
-            className="inline-flex items-center gap-0.5 rounded px-1 py-0 text-[9px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            title={`${t.openCalendarLink} (${linkLabel})`}
-            aria-label={t.openCalendarLink}
-          >
-            <ExternalLink className="size-2.5" style={{ color: "var(--widget-accent)" }} />
-          </button>
-          <button
-            type="button"
             onClick={onOpenCalendarWizard}
-            className="inline-flex items-center gap-0.5 rounded px-1 py-0 text-[9px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="inline-flex items-center gap-0.5 rounded px-0.5 py-0 text-[9px] text-muted-foreground hover:bg-secondary hover:text-foreground"
             title={t.configure}
             aria-label={t.configure}
           >
@@ -178,7 +167,7 @@ export function CalendarTile({
           {t.noEvents}
         </div>
       ) : (
-        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5" aria-label={t.calendarAgenda}>
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto no-scrollbar" aria-label={t.calendarAgenda}>
           {agendaEvents.map((ev) => (
             <div key={ev.id} className="rounded bg-secondary/40 px-1.5 py-1 text-[9px]">
               <div className="flex min-w-0 items-center gap-1 font-medium leading-tight text-foreground">
@@ -243,7 +232,7 @@ export function StreamDeckTile({
   return (
     <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col justify-between gap-1 overflow-hidden p-1.5">
       <div className="flex shrink-0 items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           <Volume2 className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="whitespace-nowrap" title={t.modules.streamDeck}>{t.tileTitles.streamDeck}</span>
         </div>
@@ -316,7 +305,7 @@ export function StreamDeckTile({
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-3 content-start gap-1 overflow-y-auto overflow-x-hidden pr-0.5 overscroll-contain">
+      <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-3 content-start gap-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar">
         {buttons.map((btn) => (
           <div key={btn.id} className="group relative min-w-0">
             <button

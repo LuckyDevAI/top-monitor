@@ -53,7 +53,7 @@ export function ThermalsTile({
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Thermometer className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="whitespace-nowrap" title={t.modules.thermals}>{t.tileTitles.thermals}</span>
         </div>
@@ -147,28 +147,32 @@ export function DisksTile({
   return (
     <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col justify-start gap-1.5 overflow-hidden p-1.5">
       <div className="flex shrink-0 items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          <HardDrive className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
+        <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <HardDrive className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="whitespace-nowrap" title={t.modules.disks}>{t.tileTitles.disks}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <label className="flex cursor-pointer items-center gap-0.5 text-[9px] text-muted-foreground" title={t.includeRemovable}>
-            <Usb className="size-2.5" />
-            <Switch
-              checked={includeRemovable}
-              onCheckedChange={onToggleRemovable}
-              aria-label={t.includeRemovable}
-              className="scale-[0.65]"
-            />
+            <Usb className="size-2" />
+            <span className="flex h-3.5 w-6 shrink-0 items-center overflow-hidden">
+              <Switch
+                checked={includeRemovable}
+                onCheckedChange={onToggleRemovable}
+                aria-label={t.includeRemovable}
+                className="h-5 w-9 origin-left scale-[0.65]"
+              />
+            </span>
           </label>
           <label className="flex cursor-pointer items-center gap-0.5 text-[9px] text-muted-foreground" title={t.smartEnabled}>
-            <Thermometer className="size-2.5" />
-            <Switch
-              checked={smartEnabled}
-              onCheckedChange={onToggleSmart}
-              aria-label={t.smartEnabled}
-              className="scale-[0.65]"
-            />
+            <Thermometer className="size-2" />
+            <span className="flex h-3.5 w-6 shrink-0 items-center overflow-hidden">
+              <Switch
+                checked={smartEnabled}
+                onCheckedChange={onToggleSmart}
+                aria-label={t.smartEnabled}
+                className="h-5 w-9 origin-left scale-[0.65]"
+              />
+            </span>
           </label>
           <button
             type="button"
@@ -189,7 +193,7 @@ export function DisksTile({
 
       <div
         data-disk-list="true"
-        className="flex min-h-0 flex-1 flex-col justify-start gap-1 overflow-y-auto overflow-x-hidden pr-0.5 overscroll-contain"
+        className="flex min-h-0 flex-1 flex-col justify-start gap-[3px] overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
       >
         {pairedDisks.map(({ disk, smart }) => {
           const severity = getDiskUsageSeverity(disk.usedPercent);
@@ -217,57 +221,61 @@ export function DisksTile({
               key={disk.letter}
               type="button"
               onClick={() => onOpenDrive(disk.letter)}
-              className="group flex w-full shrink-0 items-center gap-1.5 rounded-lg bg-secondary/40 px-1.5 py-1 text-left transition-colors hover:bg-secondary/80"
+              className="group flex w-full shrink-0 items-center gap-1 rounded-md bg-secondary/40 px-1 py-0.5 text-left transition-colors hover:bg-secondary/80"
             >
-              <PieStorageChart percent={disk.usedPercent} tone={diskTone} size={22} />
+              <PieStorageChart percent={disk.usedPercent} tone={diskTone} size={16} />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-1 text-[10px]">
-                  <div className="flex min-w-0 items-center gap-1">
-                    <span className="tabular-nums-mono font-semibold text-foreground">
-                      {disk.letter}
-                    </span>
-                    <span className="min-w-0 break-words text-[8px] leading-tight text-muted-foreground" title={disk.label}>{disk.label}</span>
-                    {disk.removable && (
-                      <span className="rounded bg-secondary px-0.5 text-[8px] text-muted-foreground">
-                        USB
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    {smart && (
-                      <span
-                        className="inline-flex items-center gap-0.5 rounded bg-background/60 px-1 py-0 text-[8px]"
-                        title={
-                          smart.tempC !== null
-                            ? `${smart.bus} · ${smart.name} · ${smart.tempC}°C`
-                            : `${smart.bus} · ${smart.name}`
-                        }
-                      >
-                        <span className="text-muted-foreground">{smart.bus}</span>
-                        {smart.tempC !== null && (
-                          <span className={`tabular-nums-mono font-semibold ${tempColor}`}>
-                            {smart.tempC}°C
-                          </span>
-                        )}
-                      </span>
-                    )}
-                    <span className="tabular-nums-mono text-[8px] font-semibold text-foreground/85">
-                      {maxCapacity}
-                    </span>
-                    <FolderOpen className="size-2.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                  </div>
-                </div>
-                <div className="mt-0.5 flex items-center justify-between gap-1.5 text-[8px]">
+                <div className="flex items-center gap-1 text-[9px] leading-[11px]">
+                  <span className="tabular-nums-mono shrink-0 font-semibold text-foreground">
+                    {disk.letter}
+                  </span>
                   <span
-                    className={`tabular-nums-mono font-semibold ${
+                    className="min-w-0 flex-1 truncate text-[8px] text-muted-foreground"
+                    title={disk.label}
+                  >
+                    {disk.label}
+                  </span>
+                  {disk.removable && (
+                    <span className="shrink-0 rounded bg-secondary px-0.5 text-[7px] text-muted-foreground">
+                      USB
+                    </span>
+                  )}
+                  <span
+                    className="tabular-nums-mono shrink-0 font-semibold"
+                    style={{ color: barColor }}
+                  >
+                    {disk.usedPercent}%
+                  </span>
+                </div>
+                <div className="mt-0.5 flex items-center gap-1 text-[7px] leading-[9px]">
+                  <span
+                    className={`tabular-nums-mono shrink-0 font-semibold ${
                       severity === "normal" ? "text-metric-ok" : "text-muted-foreground"
                     }`}
                   >
                     {formatStorageSize(disk.freeGb)} {t.freeSpace}
                   </span>
-                  <span className="tabular-nums-mono font-semibold" style={{ color: barColor }}>
-                    {disk.usedPercent}%
+                  {smart && (
+                    <span
+                      className="inline-flex shrink-0 items-center gap-0.5 rounded bg-background/60 px-0.5 text-[7px]"
+                      title={
+                        smart.tempC !== null
+                          ? `${smart.bus} · ${smart.name} · ${smart.tempC}°C`
+                          : `${smart.bus} · ${smart.name}`
+                      }
+                    >
+                      <span className="text-muted-foreground">{smart.bus}</span>
+                      {smart.tempC !== null && (
+                        <span className={`tabular-nums-mono font-semibold ${tempColor}`}>
+                          {smart.tempC}°C
+                        </span>
+                      )}
+                    </span>
+                  )}
+                  <span className="tabular-nums-mono shrink-0 font-semibold text-foreground/85">
+                    {maxCapacity}
                   </span>
+                  <FolderOpen className="size-2 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                 </div>
               </div>
             </button>
@@ -296,17 +304,19 @@ export function DiskIoTile({ lang, enabled, diskIo, onToggle, onCollapse }: Disk
   return (
     <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-0.5 p-1.5">
       <div className="flex items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Activity className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="whitespace-nowrap" title={t.modules.diskIo}>{t.tileTitles.diskIo}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
-          <Switch
-            checked={enabled}
-            onCheckedChange={onToggle}
-            aria-label={t.diskIoEnabled}
-            className="scale-[0.65]"
-          />
+          <span className="flex h-3.5 w-6 shrink-0 items-center overflow-hidden">
+            <Switch
+              checked={enabled}
+              onCheckedChange={onToggle}
+              aria-label={t.diskIoEnabled}
+              className="h-5 w-9 origin-left scale-[0.65]"
+            />
+          </span>
           <ModuleCollapseButton
             label={t.collapseModule}
             moduleName={t.modules.diskIo}
