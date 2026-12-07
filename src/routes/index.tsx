@@ -11,6 +11,7 @@ import { moveModule, normalizeLayoutHistory, recordLayout, resetLayout } from "@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type {
+  CalendarAgendaDays,
   CalendarEventItem,
   LayoutOrientation,
   ModuleId,
@@ -212,7 +213,7 @@ function TopMonitorPage() {
         return;
       }
       if (settings.calendarMode === "file") {
-        setEvents(settings.calendarIcsContent ? parseIcsEvents(settings.calendarIcsContent) : []);
+        setEvents(settings.calendarIcsContent ? parseIcsEvents(settings.calendarIcsContent, new Date(), 100) : []);
         setCalOffline(false);
         return;
       }
@@ -220,7 +221,7 @@ function TopMonitorPage() {
         const res = await getXcBridge().fetchCalendarUrl(settings.calendarUrl);
         if (cancelled) return;
         if (res.ok && res.ics) {
-          const parsed = parseIcsEvents(res.ics);
+          const parsed = parseIcsEvents(res.ics, new Date(), 100);
           setEvents(parsed);
           setCalOffline(false);
           try {
@@ -758,6 +759,9 @@ function TopMonitorPage() {
                             setWizardStep(2);
                             setWizardOpen(true);
                           }}
+                          onAgendaDaysChange={(calendarAgendaDays: CalendarAgendaDays) =>
+                            void updateSettings({ calendarAgendaDays })
+                          }
                           onCollapse={() => toggleModule("calendar", false)}
                         />
                       );

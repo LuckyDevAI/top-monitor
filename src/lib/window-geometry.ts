@@ -48,7 +48,7 @@ export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   network: 1,
   thermals: 1,
   diskIo: 1,
-  calendar: 1,
+  calendar: 2,
   disks: 4,
   streamDeck: 2,
   virtualDesktops: 1,
@@ -56,7 +56,8 @@ export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
 
 export function getModuleColSpan(moduleId: ModuleId, gridColumns: number): number {
   const columns = Math.max(1, gridColumns);
-  return Math.min(MODULE_TILE_SIZE[moduleId] === 1 ? 1 : 2, columns);
+  const isWide = moduleId === "disks" || moduleId === "streamDeck";
+  return Math.min(isWide ? 2 : 1, columns);
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -146,12 +147,13 @@ export function getModuleScale(tileSize: number): number {
 }
 
 export function getModuleRowSpan(moduleId: ModuleId): number {
-  return MODULE_TILE_SIZE[moduleId] === 4 ? 2 : 1;
+  return moduleId === "disks" || moduleId === "calendar" ? 2 : 1;
 }
 
 export function getModuleDimensions(moduleId: ModuleId, tileSize = SQUARE_BASE_SIZE) {
+  const isWide = moduleId === "disks" || moduleId === "streamDeck";
   return {
-    width: (MODULE_TILE_SIZE[moduleId] === 1 ? 1 : 2) * tileSize,
+    width: (isWide ? 2 : 1) * tileSize,
     height: getModuleRowSpan(moduleId) * tileSize,
   };
 }

@@ -54,4 +54,4 @@ use the editor.
 
 - **Virtual desktop shortcuts**: Keep the nine-command tile single-square and route allowlisted `desktop:` actions through `launchTarget`; identical `windows-shortcuts.cjs` helpers in both desktop wrappers minimize the monitor before SendInput and restore it without focus, so window actions target the previous application. Include the helper in each packaging file list; never interpolate renderer input into PowerShell.
 
-- **Exact module footprints**: Single tiles 100×100, Stream Deck 200×100, Disks 200×200; gaps stay outside the measure, two-row disk occupancy prevents overlap. Base window shows exactly those sizes; dragging the border scales modules and text in proportion instead of adding empty space.
+- **Exact module footprints**: Singles 100×100, Calendar 100×200, Stream Deck 200×100, Disks 200×200; gaps excluded. Border drags scale modules and text proportionally.

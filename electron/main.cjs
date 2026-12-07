@@ -60,6 +60,7 @@ const DEFAULT_SETTINGS = {
   calendarFileName: "",
   calendarIcsContent: "",
   calendarLinkUrl: "https://calendar.google.com",
+  calendarAgendaDays: 1,
   streamDeckButtons: [
     { id: "sd-1", label: "Terminal", kind: "app", target: process.platform === "win32" ? "wt.exe" : process.platform === "darwin" ? "/System/Applications/Utilities/Terminal.app" : "x-terminal-emulator" },
     { id: "sd-2", label: "Apprentice", kind: "url", target: "https://apprentice.technology" },

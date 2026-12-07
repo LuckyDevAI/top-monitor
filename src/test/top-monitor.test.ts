@@ -9,6 +9,7 @@ import {
   parseIcsEvents,
 } from "@/lib/formatters";
 import { MODULE_ORDER } from "@/lib/i18n";
+import { getAgendaEvents } from "@/lib/calendar-agenda";
 import { createDefaultSettings, normalizeSimulatedHardware } from "@/lib/xc-bridge";
 import { cleanWebGlRenderer } from "@/lib/hardware-detect";
 import { MAX_INTERFACE_LABEL, shortenInterfaceLabel } from "@/lib/network-label";
@@ -30,6 +31,17 @@ import {
 import { getAnalogClockAngles } from "@/components/widget/AnalogClockTile";
 
 describe("TOP MONITOR core rules", () => {
+  const agendaNow = new Date(2026, 11, 7, 12, 0, 0);
+  const agendaFixtures = [
+    { id: "yesterday", title: "Ieri", start: new Date(2026, 11, 6, 15).toISOString() },
+    { id: "today", title: "Oggi", start: new Date(2026, 11, 7, 15).toISOString() },
+    { id: "day-2", title: "Giorno 2", start: new Date(2026, 11, 8, 9).toISOString() },
+    { id: "day-3", title: "Giorno 3", start: new Date(2026, 11, 9, 9).toISOString() },
+    { id: "day-4", title: "Giorno 4", start: new Date(2026, 11, 10, 9).toISOString() },
+    { id: "day-7", title: "Giorno 7", start: new Date(2026, 11, 13, 9).toISOString() },
+    { id: "day-8", title: "Giorno 8", start: new Date(2026, 11, 14, 9).toISOString() },
+  ];
+
   it("classifies disk usage thresholds (<85 normal, >=85 warning/orange, >=95 critical/red)", () => {
     expect(getDiskUsageSeverity(42)).toBe("normal");
     expect(getDiskUsageSeverity(84.9)).toBe("normal");
@@ -104,6 +116,43 @@ describe("TOP MONITOR core rules", () => {
     expect(events[2]?.start).toBe("2026-11-30T09:00:00.000Z");
   });
 
+  it("shows only today's events in the 1-day agenda", () => {
+    expect(getAgendaEvents(agendaFixtures, 1, agendaNow).map((event) => event.id)).toEqual(["today"]);
+  });
+
+  it("includes today and the next two calendar days in the 3-day agenda", () => {
+    expect(getAgendaEvents(agendaFixtures, 3, agendaNow).map((event) => event.id)).toEqual([
+      "today",
+      "day-2",
+      "day-3",
+    ]);
+  });
+
+  it("includes today and the next six calendar days in the 7-day agenda", () => {
+    expect(getAgendaEvents(agendaFixtures, 7, agendaNow).map((event) => event.id)).toEqual([
+      "today",
+      "day-2",
+      "day-3",
+      "day-4",
+      "day-7",
+    ]);
+  });
+
+  it("limits every agenda range to the first five events in chronological order", () => {
+    const sixEvents = Array.from({ length: 6 }, (_, index) => ({
+      id: `event-${index + 1}`,
+      title: `Evento ${index + 1}`,
+      start: new Date(2026, 11, 7 + index, 9).toISOString(),
+    }));
+    expect(getAgendaEvents(sixEvents, 7, agendaNow).map((event) => event.id)).toEqual([
+      "event-1",
+      "event-2",
+      "event-3",
+      "event-4",
+      "event-5",
+    ]);
+  });
+
   it("resizes TOP MONITOR from right, left, top, bottom and corners while anchoring the opposite edge", () => {
     const orig = { x: 200, y: 100, width: 620, height: 420 };
     const limits = { minWidth: 260, maxWidth: 1200, minHeight: 170, maxHeight: 900, minX: 8, minY: 8 };
@@ -156,9 +205,11 @@ describe("TOP MONITOR core rules", () => {
   });
 
   it("uses exact requested module dimensions without including inter-module gaps", () => {
-    for (const id of MODULE_ORDER.filter((id) => id !== "disks" && id !== "streamDeck")) {
+    for (const id of MODULE_ORDER.filter((id) => id !== "disks" && id !== "streamDeck" && id !== "calendar")) {
       expect(getModuleDimensions(id)).toEqual({ width: 100, height: 100 });
     }
+    expect(getModuleColSpan("calendar", 3)).toBe(1);
+    expect(getModuleDimensions("calendar")).toEqual({ width: 100, height: 200 });
     expect(getModuleDimensions("streamDeck")).toEqual({ width: 200, height: 100 });
     expect(getModuleDimensions("disks")).toEqual({ width: 200, height: 200 });
   });
@@ -173,6 +224,7 @@ describe("TOP MONITOR core rules", () => {
     expect(getTileSize(490, 3)).toBe(159);
     expect(getModuleScale(159)).toBeCloseTo(1.59, 2);
     expect(getModuleDimensions("cpu", 159)).toEqual({ width: 159, height: 159 });
+    expect(getModuleDimensions("calendar", 159)).toEqual({ width: 159, height: 318 });
     expect(getModuleDimensions("streamDeck", 159)).toEqual({ width: 318, height: 159 });
     expect(getModuleDimensions("disks", 159)).toEqual({ width: 318, height: 318 });
 
@@ -226,6 +278,7 @@ describe("TOP MONITOR core rules", () => {
   it("provides a default direct calendar link in widget settings", () => {
     const defaults = createDefaultSettings();
     expect(defaults.calendarLinkUrl).toBe("https://calendar.google.com");
+    expect(defaults.calendarAgendaDays).toBe(1);
   });
 
   it("includes the Esegui (win+r) shortcut by default in Stream Deck controls", () => {
@@ -309,8 +362,9 @@ describe("TOP MONITOR core rules", () => {
         }
       }
     }
-    // 11 moduli singoli + Stream Deck (2 celle) + Dischi & Temp (4 celle)
-    expect(occupied.size).toBe(17);
+    // 10 singoli + Calendario (2 celle) + Stream Deck (2) + Dischi & Temp (4)
+    expect(occupied.size).toBe(18);
+    expect(layout.placements.get("calendar")).toMatchObject({ span: 1, rowSpan: 2 });
     expect(layout.placements.get("disks")).toMatchObject({ span: 2, rowSpan: 2 });
     // Nessuna cella vuota prima dell'ultima riga: eventuali spazi restano in fondo.
     for (let row = 1; row < layout.rows; row += 1) {

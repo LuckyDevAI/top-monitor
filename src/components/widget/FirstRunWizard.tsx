@@ -73,6 +73,7 @@ export function FirstRunWizard({
       calendarFileName: draft.calendarFileName,
       calendarIcsContent: draft.calendarIcsContent,
       calendarLinkUrl: draft.calendarLinkUrl.trim() || "https://calendar.google.com",
+      calendarAgendaDays: draft.calendarAgendaDays,
       advancedSensors: draft.advancedSensors,
       sensorsWithoutUac: draft.sensorsWithoutUac,
       smartEnabled: draft.smartEnabled,

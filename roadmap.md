@@ -21,3 +21,4 @@
 - [x] Correggere e verificare misure esatte: singoli 100×100, Stream Deck 200×100, Dischi & Temp 200×200 in entrambi gli orientamenti.
 - [x] Bordo azzurro aderente ai moduli: trascinando la finestra crescono insieme moduli e testi in proporzione (3 colonne in Verticale, 2 righe in Orizzontale), Default riporta a 100×100; 67 test superati e verifica a schermo.
 - [x] Nome scheda di rete visibile in massimo 20 caratteri su una riga («Ethernet · PCIe 5GbE»), nome completo nel tooltip; test e verifica a schermo.
+- [x] Calendario 1 colonna × 2 righe: avviso Aggiungi calendario senza ICS, agenda di 1, 3 o 7 giorni e soli primi 5 eventi anche su più giorni; 72 test superati e flusso verificato a schermo.

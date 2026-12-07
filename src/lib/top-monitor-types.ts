@@ -16,6 +16,7 @@ export type ModuleId =
 export type Language = "it" | "en";
 export type SensorStatus = "elevated" | "basic" | "offline";
 export type CalendarMode = "none" | "file" | "url";
+export type CalendarAgendaDays = 1 | 3 | 7;
 export type LayoutOrientation = "vertical" | "horizontal";
 
 export interface TimeZoneEntry {
@@ -67,6 +68,7 @@ export interface WidgetSettings {
   calendarFileName: string;
   calendarIcsContent: string;
   calendarLinkUrl: string;
+  calendarAgendaDays: CalendarAgendaDays;
   streamDeckButtons: StreamDeckButton[];
   wizardCompleted: boolean;
 }

@@ -80,6 +80,7 @@ export function createDefaultSettings(): WidgetSettings {
     calendarFileName: "",
     calendarIcsContent: "",
     calendarLinkUrl: "https://calendar.google.com",
+    calendarAgendaDays: 1,
     streamDeckButtons: [
       { id: "sd-1", label: "Terminal", kind: "app", target: "wt.exe" },
       { id: "sd-2", label: "Task Mgr", kind: "app", target: "taskmgr.exe" },

@@ -16,6 +16,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import type {
+  CalendarAgendaDays,
   CalendarEventItem,
   Language,
   StreamDeckButton,
@@ -23,6 +24,7 @@ import type {
   WidgetSettings,
 } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
+import { getAgendaEvents } from "@/lib/calendar-agenda";
 import { Slider } from "@/components/ui/slider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
@@ -45,6 +47,7 @@ interface CalendarTileProps {
   offline: boolean;
   onOpenCalendarLink: (url: string) => void;
   onOpenCalendarWizard: () => void;
+  onAgendaDaysChange: (days: CalendarAgendaDays) => void;
   onCollapse: () => void;
 }
 
@@ -54,6 +57,7 @@ export function CalendarTile({
   offline,
   onOpenCalendarLink,
   onOpenCalendarWizard,
+  onAgendaDaysChange,
   onCollapse,
 }: CalendarTileProps) {
   const t = getStrings(settings.language);
@@ -63,6 +67,11 @@ export function CalendarTile({
   const today = new Date();
   const dayNum = today.getDate();
   const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(today);
+  const agendaDays = settings.calendarAgendaDays ?? 1;
+  const agendaEvents = getAgendaEvents(events, agendaDays, today);
+  const hasCalendar =
+    (settings.calendarMode === "file" && Boolean(settings.calendarIcsContent.trim())) ||
+    (settings.calendarMode === "url" && Boolean(settings.calendarUrl.trim()));
 
   const formatEventDate = (iso: string, allDay?: boolean) => {
     const d = new Date(iso);
@@ -77,7 +86,7 @@ export function CalendarTile({
   };
 
   return (
-    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
+    <section className="widget-tile flex h-full min-w-0 flex-col gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <CalendarIcon className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
@@ -103,6 +112,7 @@ export function CalendarTile({
             onClick={onOpenCalendarWizard}
             className="inline-flex items-center gap-0.5 rounded px-1 py-0 text-[9px] text-muted-foreground hover:bg-secondary hover:text-foreground"
             title={t.configure}
+            aria-label={t.configure}
           >
             <Settings2 className="size-2.5" />
           </button>
@@ -114,45 +124,70 @@ export function CalendarTile({
         </div>
       </div>
 
-      {settings.calendarMode === "none" ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-0.5">
+      <div className="flex items-center gap-1.5 px-1">
+        <button
+          type="button"
+          onClick={() => onOpenCalendarLink(linkUrl)}
+          className="flex shrink-0 items-baseline gap-1 rounded text-left transition-colors hover:text-primary"
+          title={`${t.openCalendarLink} (${linkLabel})`}
+        >
+          <span className="tabular-nums-mono text-2xl font-bold leading-none text-foreground">{dayNum}</span>
+          <span className="text-[9px] font-medium capitalize text-muted-foreground">{weekdayShort}</span>
+        </button>
+        <span className="min-w-0 flex-1 truncate text-right text-[7px] text-muted-foreground">{linkLabel}</span>
+      </div>
+
+      <div className="grid shrink-0 grid-cols-3 gap-0.5" role="group" aria-label={t.calendarAgenda}>
+        {([1, 3, 7] as const).map((days) => {
+          const label = days === 1 ? t.calendarOneDay : `${days} ${t.calendarDays}`;
+          return (
+            <button
+              key={days}
+              type="button"
+              aria-label={label}
+              aria-pressed={agendaDays === days}
+              title={label}
+              onClick={() => onAgendaDaysChange(days)}
+              className={`h-4 rounded text-[8px] font-semibold transition-colors ${
+                agendaDays === days
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground"
+              }`}
+            >
+              {days}{settings.language === "it" ? "g" : "d"}
+            </button>
+          );
+        })}
+      </div>
+
+      {!hasCalendar ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border/80 bg-secondary/20 px-1.5 py-1 text-center">
+          <span className="text-[9px] font-semibold leading-tight text-foreground">{t.calendarNotConnected}</span>
+          <p className="text-[8px] leading-tight text-muted-foreground">{t.calendarConnectHint}</p>
           <button
             type="button"
-            onClick={() => onOpenCalendarLink(linkUrl)}
-            className="flex flex-col items-center justify-center rounded-lg px-2 py-0.5 text-center transition-colors hover:bg-secondary/70"
-            title={`${t.openCalendarLink} (${linkLabel})`}
+            onClick={onOpenCalendarWizard}
+            className="mt-0.5 inline-flex h-5 items-center justify-center gap-0.5 rounded bg-primary px-1.5 text-[8px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
-            <span className="tabular-nums-mono text-2xl font-bold leading-none text-foreground">
-              {dayNum}
-            </span>
-            <span className="mt-0.5 text-[9px] font-medium capitalize text-muted-foreground">
-              {weekdayShort}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenCalendarLink(linkUrl)}
-            className="max-w-full truncate text-[8px] font-medium text-muted-foreground hover:text-foreground"
-          >
-            {linkLabel}
+            <Plus className="size-2.5 shrink-0" />
+            <span>{t.addCalendar}</span>
           </button>
         </div>
-      ) : events.length === 0 ? (
-        <div className="py-1 text-[10px] text-muted-foreground">{t.noEvents}</div>
+      ) : agendaEvents.length === 0 ? (
+        <div className="flex min-h-0 flex-1 items-center justify-center px-1 text-center text-[9px] leading-tight text-muted-foreground">
+          {t.noEvents}
+        </div>
       ) : (
-        <div className="space-y-0.5">
-          {events.slice(0, 3).map((ev) => (
-            <div
-              key={ev.id}
-              className="flex items-center justify-between gap-1 rounded bg-secondary/40 px-1.5 py-0.5 text-[10px]"
-            >
-              <div className="flex min-w-0 items-center gap-1 font-medium text-foreground">
-                <span className="truncate">{ev.title}</span>
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5" aria-label={t.calendarAgenda}>
+          {agendaEvents.map((ev) => (
+            <div key={ev.id} className="rounded bg-secondary/40 px-1.5 py-1 text-[9px]">
+              <div className="flex min-w-0 items-center gap-1 font-medium leading-tight text-foreground">
+                <span className="truncate" title={ev.title}>{ev.title}</span>
                 {ev.recurring && <Repeat className="size-2.5 shrink-0 text-muted-foreground" />}
               </div>
-              <span className="tabular-nums-mono shrink-0 text-[9px] text-muted-foreground">
+              <div className="tabular-nums-mono mt-0.5 text-[8px] leading-tight text-muted-foreground">
                 {formatEventDate(ev.start, ev.allDay)}
-              </span>
+              </div>
             </div>
           ))}
         </div>
