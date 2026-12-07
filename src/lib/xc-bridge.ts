@@ -1,6 +1,7 @@
 import type {
   DiskInfo,
   SensorStatus,
+  SimulatedHardwareProfile,
   TelemetrySnapshot,
   WidgetSettings,
   XcApi,
@@ -8,9 +9,41 @@ import type {
 
 const SETTINGS_STORAGE_KEY = "top-monitor-settings-v1";
 
+export const DEFAULT_SIMULATED_HARDWARE: SimulatedHardwareProfile = {
+  cpuName: "AMD Ryzen 9 7900X",
+  cpuCores: 12,
+  cpuThreads: 24,
+  gpuName: "NVIDIA RTX 4070 SUPER",
+  gpuVramTotalGb: 12,
+  ramTotalGb: 32,
+  networkInterfaceName: "Ethernet · Realtek PCIe 5GbE Family Controller",
+};
+
+export function normalizeSimulatedHardware(
+  input?: Partial<SimulatedHardwareProfile> | null,
+): SimulatedHardwareProfile {
+  const cpuCores = Math.max(1, Math.min(256, Math.round(Number(input?.cpuCores) || DEFAULT_SIMULATED_HARDWARE.cpuCores)));
+  const rawThreads = Math.round(Number(input?.cpuThreads) || DEFAULT_SIMULATED_HARDWARE.cpuThreads);
+  const cpuThreads = Math.max(cpuCores, Math.min(512, rawThreads));
+  const gpuVramTotalGb = Math.max(1, Math.min(192, Number(input?.gpuVramTotalGb) || DEFAULT_SIMULATED_HARDWARE.gpuVramTotalGb));
+  const ramTotalGb = Math.max(2, Math.min(1024, Number(input?.ramTotalGb) || DEFAULT_SIMULATED_HARDWARE.ramTotalGb));
+  return {
+    cpuName: input?.cpuName?.trim() || DEFAULT_SIMULATED_HARDWARE.cpuName,
+    cpuCores,
+    cpuThreads,
+    gpuName: input?.gpuName?.trim() || DEFAULT_SIMULATED_HARDWARE.gpuName,
+    gpuVramTotalGb: Number(gpuVramTotalGb.toFixed(1)),
+    ramTotalGb: Number(ramTotalGb.toFixed(1)),
+    networkInterfaceName:
+      input?.networkInterfaceName?.trim() || DEFAULT_SIMULATED_HARDWARE.networkInterfaceName,
+  };
+}
+
 export function createDefaultSettings(): WidgetSettings {
   return {
     layoutOrientation: "vertical",
+    simulatedHardware: { ...DEFAULT_SIMULATED_HARDWARE },
+    runShortcutMigrated: true,
     language: "it",
     accentColor: "#38bdf8",
     enabledModules: {
@@ -49,6 +82,7 @@ export function createDefaultSettings(): WidgetSettings {
       { id: "sd-2", label: "Task Mgr", kind: "app", target: "taskmgr.exe" },
       { id: "sd-3", label: "Apprentice", kind: "url", target: "https://apprentice.technology" },
       { id: "sd-4", label: "Explorer", kind: "app", target: "explorer.exe" },
+      { id: "sd-run", label: "Esegui", kind: "app", target: "win+r" },
     ],
     wizardCompleted: false,
   };
@@ -91,9 +125,22 @@ function createBrowserSimulator(): XcApi {
       const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
       if (!raw) return defaults;
       const parsed = JSON.parse(raw) as Partial<WidgetSettings>;
+      const baseButtons = Array.isArray(parsed.streamDeckButtons)
+        ? parsed.streamDeckButtons
+        : defaults.streamDeckButtons;
+      const hasRun = baseButtons.some(
+        (btn) => btn.id === "sd-run" || btn.target.trim().toLowerCase() === "win+r",
+      );
+      const streamDeckButtons =
+        !parsed.runShortcutMigrated && !hasRun
+          ? [...baseButtons, { id: "sd-run", label: "Esegui", kind: "app" as const, target: "win+r" }]
+          : baseButtons;
       return {
         ...defaults,
         ...parsed,
+        simulatedHardware: normalizeSimulatedHardware(parsed.simulatedHardware),
+        streamDeckButtons,
+        runShortcutMigrated: true,
         enabledModules: {
           ...defaults.enabledModules,
           ...(parsed.enabledModules ?? {}),
@@ -141,6 +188,11 @@ function createBrowserSimulator(): XcApi {
   function buildSnapshot(): TelemetrySnapshot {
     const status = currentStatus();
     const elevated = status === "elevated";
+    const hw = normalizeSimulatedHardware(settings.simulatedHardware);
+    const ramUsedClamped = clamp(ramUsed, hw.ramTotalGb * 0.18, hw.ramTotalGb * 0.92);
+    const vramUsed = Number(
+      clamp((0.22 + (gpuLoad / 100) * 0.56) * hw.gpuVramTotalGb, 0.4, hw.gpuVramTotalGb).toFixed(1),
+    );
     const readC = settings.diskIoEnabled ? Number((Math.random() * 48 + 3.2).toFixed(2)) : 0;
     const writeC = settings.diskIoEnabled ? Number((Math.random() * 24 + 1.1).toFixed(2)) : 0;
     const readD = settings.diskIoEnabled ? Number((Math.random() * 16 + 0.4).toFixed(2)) : 0;
@@ -150,26 +202,26 @@ function createBrowserSimulator(): XcApi {
       timestamp: Date.now(),
       sensorStatus: status,
       cpu: {
-        name: "AMD Ryzen 9 7900X",
+        name: hw.cpuName,
         loadPercent: Math.round(cpuLoad),
         clockGhz: Number((3.8 + (cpuLoad / 100) * 1.6).toFixed(2)),
-        cores: 12,
-        threads: 24,
+        cores: hw.cpuCores,
+        threads: hw.cpuThreads,
       },
       gpu: {
-        name: "NVIDIA RTX 4070 SUPER",
+        name: hw.gpuName,
         loadPercent: Math.round(gpuLoad),
-        vramUsedGb: Number((3.1 + (gpuLoad / 100) * 5.2).toFixed(1)),
-        vramTotalGb: 12.0,
+        vramUsedGb: vramUsed,
+        vramTotalGb: hw.gpuVramTotalGb,
         tempC: elevated ? Math.round(gpuTemp) : null,
       },
       ram: {
-        usedGb: Number(ramUsed.toFixed(1)),
-        totalGb: 32.0,
-        usedPercent: Math.round((ramUsed / 32) * 100),
+        usedGb: Number(ramUsedClamped.toFixed(1)),
+        totalGb: hw.ramTotalGb,
+        usedPercent: Math.round((ramUsedClamped / hw.ramTotalGb) * 100),
       },
       network: {
-        interfaceName: "Ethernet · Realtek PCIe 5GbE Family Controller",
+        interfaceName: hw.networkInterfaceName,
         localIp: "192.168.1.42",
         downloadKbPerSec: Math.round(dlKb),
         uploadKbPerSec: Math.round(ulKb),
@@ -244,6 +296,9 @@ function createBrowserSimulator(): XcApi {
       settings = {
         ...settings,
         ...patch,
+        simulatedHardware: normalizeSimulatedHardware(
+          patch.simulatedHardware ?? settings.simulatedHardware,
+        ),
         enabledModules: patch.enabledModules
           ? { ...settings.enabledModules, ...patch.enabledModules }
           : settings.enabledModules,
@@ -305,6 +360,9 @@ function createBrowserSimulator(): XcApi {
     async launchTarget(kind, target) {
       if (kind === "url" && /^https?:\/\//i.test(target) && typeof window !== "undefined") {
         window.open(target, "_blank", "noopener,noreferrer");
+      }
+      if (kind === "app" && target.trim().toLowerCase() === "win+r") {
+        return { ok: true, message: "Esegui (Win+R) · attivo su Windows Desktop" };
       }
       return { ok: true, message: `${kind === "url" ? "URL" : "App"}: ${target}` };
     },

@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Minus, Monitor, MoreHorizontal, Settings, X } from "lucide-react";
+import { LifeBuoy, Minus, Monitor, MoreHorizontal, Settings, X } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, horizontalListSortingStrategy, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { SortableModule } from "@/components/widget/SortableModule";
@@ -85,6 +86,7 @@ export const Route = createFileRoute("/")({
 });
 
 function TopMonitorPage() {
+  const navigate = useNavigate();
   const [settings, setSettings] = useState<WidgetSettings>(() => createDefaultSettings());
   const [telemetry, setTelemetry] = useState<TelemetrySnapshot | null>(null);
   const [isElectron, setIsElectron] = useState(false);
@@ -135,6 +137,18 @@ function TopMonitorPage() {
     });
     return () => unsub?.();
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const intended = window.sessionStorage.getItem("top-monitor-post-auth");
+    if (!intended || !intended.startsWith("/support")) return;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        window.sessionStorage.removeItem("top-monitor-post-auth");
+        void navigate({ to: "/support" });
+      }
+    });
+  }, [navigate]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -512,6 +526,15 @@ function TopMonitorPage() {
                   <span>{t.settings}</span>
                 </button>
 
+                <Link
+                  to="/support"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                >
+                  <LifeBuoy className="size-3.5 shrink-0 text-primary" />
+                  <span>{t.supportMenuLabel}</span>
+                </Link>
+
                 <div className="space-y-1.5 border-t border-border/70 pt-2.5">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {t.layoutOrientationTitle}
@@ -826,6 +849,17 @@ function TopMonitorPage() {
           setWizardOpen(false);
         }}
       />
+
+      {!isElectron && (
+        <Link
+          to="/support"
+          className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-border bg-card/95 px-3.5 py-2 text-xs font-medium text-foreground shadow-lg transition-colors hover:border-primary/70 hover:bg-secondary"
+          aria-label={t.supportMenuLabel}
+        >
+          <LifeBuoy className="size-4 text-primary" />
+          <span>{t.helpButton}</span>
+        </Link>
+      )}
     </main>
   );
 }

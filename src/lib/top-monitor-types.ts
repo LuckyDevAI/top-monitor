@@ -30,9 +30,21 @@ export interface StreamDeckButton {
   color?: string;
 }
 
+export interface SimulatedHardwareProfile {
+  cpuName: string;
+  cpuCores: number;
+  cpuThreads: number;
+  gpuName: string;
+  gpuVramTotalGb: number;
+  ramTotalGb: number;
+  networkInterfaceName: string;
+}
+
 export interface WidgetSettings {
   layoutHistory?: import("./module-layout").ModuleLayoutHistory;
   layoutOrientation?: LayoutOrientation;
+  simulatedHardware?: SimulatedHardwareProfile;
+  runShortcutMigrated?: boolean;
   language: Language;
   accentColor: string;
   enabledModules: Record<ModuleId, boolean>;

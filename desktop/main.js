@@ -56,6 +56,7 @@ const store = new Store({
       { id: "sd-2", label: "Task Mgr", kind: "app", target: "taskmgr.exe" },
       { id: "sd-3", label: "Apprentice", kind: "url", target: "https://apprentice.technology" },
       { id: "sd-4", label: "Explorer", kind: "app", target: "explorer.exe" },
+      { id: "sd-run", label: "Esegui", kind: "app", target: "win+r" },
     ],
     wizardCompleted: false,
     bounds: { width: 660, height: 480 },
@@ -500,6 +501,10 @@ function registerIpc() {
   ipcMain.handle("xc:launch-target", async (_ev, { kind, target }) => {
     if (kind === "url" && /^https?:\/\//i.test(target)) {
       await shell.openExternal(target);
+      return { ok: true };
+    }
+    if (String(target || "").trim().toLowerCase() === "win+r") {
+      spawn("explorer.exe", ["shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}"], { detached: true, stdio: "ignore" }).unref();
       return { ok: true };
     }
     const err = await shell.openPath(target);

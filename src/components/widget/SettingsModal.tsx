@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import type { Language, ModuleId, WidgetSettings } from "@/lib/top-monitor-types";
+import { toast } from "sonner";
+import type { Language, ModuleId, SimulatedHardwareProfile, WidgetSettings } from "@/lib/top-monitor-types";
+import { DEFAULT_SIMULATED_HARDWARE, normalizeSimulatedHardware } from "@/lib/xc-bridge";
 import { getStrings, MODULE_ORDER } from "@/lib/i18n";
 import {
   Dialog,
@@ -10,6 +13,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const ACCENT_PRESETS = ["#38bdf8", "#22c55e", "#f59e0b", "#f43f5e", "#a855f7", "#e2e8f0"];
@@ -36,8 +40,43 @@ export function SettingsModal({
   onReopenWizard,
 }: SettingsModalProps) {
   const t = getStrings(settings.language);
+  const [hwDraft, setHwDraft] = useState<SimulatedHardwareProfile>(() =>
+    normalizeSimulatedHardware(settings.simulatedHardware),
+  );
+  const [hwError, setHwError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setHwDraft(normalizeSimulatedHardware(settings.simulatedHardware));
+      setHwError(null);
+    }
+  }, [open, settings.simulatedHardware]);
 
   const setLang = (language: Language) => onUpdate({ language });
+
+  const handleSaveHardware = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!hwDraft.cpuName.trim() || !hwDraft.gpuName.trim() || !hwDraft.networkInterfaceName.trim()) {
+      setHwError(settings.language === "it" ? "Inserisci CPU, GPU e scheda di rete." : "Enter CPU, GPU, and network adapter.");
+      return;
+    }
+    if (
+      !Number.isFinite(hwDraft.cpuCores) || hwDraft.cpuCores < 1 ||
+      !Number.isFinite(hwDraft.cpuThreads) || hwDraft.cpuThreads < hwDraft.cpuCores ||
+      !Number.isFinite(hwDraft.gpuVramTotalGb) || hwDraft.gpuVramTotalGb < 1 ||
+      !Number.isFinite(hwDraft.ramTotalGb) || hwDraft.ramTotalGb < 2
+    ) {
+      setHwError(
+        settings.language === "it"
+          ? "Controlla i valori numerici (RAM ≥ 2 GB, VRAM ≥ 1 GB, Thread ≥ Core)."
+          : "Check numeric values (RAM ≥ 2 GB, VRAM ≥ 1 GB, Threads ≥ Cores).",
+      );
+      return;
+    }
+    setHwError(null);
+    onUpdate({ simulatedHardware: normalizeSimulatedHardware(hwDraft) });
+    toast.success(t.profileSaved);
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -211,6 +250,77 @@ export function SettingsModal({
               </div>
             </div>
           </div>
+
+          {!isElectron && (
+            <form onSubmit={handleSaveHardware} className="space-y-2.5">
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t.simulatedProfileTitle}
+                </h3>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">{t.simulatedProfileHint}</p>
+              </div>
+              <div className="space-y-2 rounded-md bg-secondary/40 p-3">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label htmlFor="hw-cpu" className="text-[11px]">{t.cpuModelLabel}</Label>
+                    <Input id="hw-cpu" className="h-8 text-xs" value={hwDraft.cpuName}
+                      onChange={(e) => setHwDraft((p) => ({ ...p, cpuName: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="hw-cores" className="text-[11px]">{t.coresLabel}</Label>
+                    <Input id="hw-cores" type="number" min={1} max={256} className="h-8 text-xs" value={hwDraft.cpuCores}
+                      onChange={(e) => setHwDraft((p) => ({ ...p, cpuCores: Number(e.target.value) }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="hw-threads" className="text-[11px]">{t.threadsLabel}</Label>
+                    <Input id="hw-threads" type="number" min={1} max={512} className="h-8 text-xs" value={hwDraft.cpuThreads}
+                      onChange={(e) => setHwDraft((p) => ({ ...p, cpuThreads: Number(e.target.value) }))} />
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label htmlFor="hw-gpu" className="text-[11px]">{t.gpuModelLabel}</Label>
+                    <Input id="hw-gpu" className="h-8 text-xs" value={hwDraft.gpuName}
+                      onChange={(e) => setHwDraft((p) => ({ ...p, gpuName: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="hw-vram" className="text-[11px]">{t.vramTotalLabel}</Label>
+                    <Input id="hw-vram" type="number" min={1} max={192} step={0.5} className="h-8 text-xs" value={hwDraft.gpuVramTotalGb}
+                      onChange={(e) => setHwDraft((p) => ({ ...p, gpuVramTotalGb: Number(e.target.value) }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="hw-ram" className="text-[11px]">{t.ramTotalLabel}</Label>
+                    <Input id="hw-ram" type="number" min={2} max={1024} step={1} className="h-8 text-xs" value={hwDraft.ramTotalGb}
+                      onChange={(e) => setHwDraft((p) => ({ ...p, ramTotalGb: Number(e.target.value) }))} />
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label htmlFor="hw-lan" className="text-[11px]">{t.lanModelLabel}</Label>
+                    <Input id="hw-lan" className="h-8 text-xs" value={hwDraft.networkInterfaceName}
+                      onChange={(e) => setHwDraft((p) => ({ ...p, networkInterfaceName: e.target.value }))} />
+                  </div>
+                </div>
+                {hwError && <p className="text-[11px] text-destructive">{hwError}</p>}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs text-muted-foreground"
+                    onClick={() => {
+                      const reset = { ...DEFAULT_SIMULATED_HARDWARE };
+                      setHwDraft(reset);
+                      setHwError(null);
+                      onUpdate({ simulatedHardware: reset });
+                      toast.success(t.profileSaved);
+                    }}
+                  >
+                    {t.resetProfile}
+                  </Button>
+                  <Button type="submit" size="sm" className="h-7 text-xs">
+                    {t.saveProfile}
+                  </Button>
+                </div>
+              </div>
+            </form>
+          )}
 
           <div className="flex items-center justify-between border-t border-border pt-3">
             <Button

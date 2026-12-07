@@ -59,6 +59,7 @@ const DEFAULT_SETTINGS = {
   streamDeckButtons: [
     { id: "sd-1", label: "Terminal", kind: "app", target: process.platform === "win32" ? "wt.exe" : process.platform === "darwin" ? "/System/Applications/Utilities/Terminal.app" : "x-terminal-emulator" },
     { id: "sd-2", label: "Apprentice", kind: "url", target: "https://apprentice.technology" },
+    ...(process.platform === "win32" ? [{ id: "sd-run", label: "Esegui", kind: "app", target: "win+r" }] : []),
   ],
   wizardCompleted: false,
 };
@@ -502,6 +503,10 @@ ipcMain.handle("xc:launch-target", async (_e, { kind, target }) => {
     return { ok: true };
   }
   try {
+    if (process.platform === "win32" && String(target || "").trim().toLowerCase() === "win+r") {
+      spawn("explorer.exe", ["shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}"], { detached: true, stdio: "ignore" }).unref();
+      return { ok: true };
+    }
     if (fs.existsSync(target)) {
       await shell.openPath(target);
     } else {

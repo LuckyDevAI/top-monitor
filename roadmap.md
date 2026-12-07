@@ -29,3 +29,6 @@
 - [x] Spostamento libero dei moduli con cronologia delle ultime 10 posizioni e comando `< layout >` nel footer
 - [x] Orologio Rotondo senza titolo, quadrante massimo dentro un singolo modulo quadrato
 - [x] Verificare trascinamento, cronologia persistente e orologio quadrato su desktop e schermo stretto
+- [x] Aggiungere il pulsante "Esegui" (`Win+R`) nei Controlli Stream Deck (web + launcher nativo Windows)
+- [x] Personalizzare i modelli hardware mostrati nella simulazione web dalle Impostazioni
+- [x] Integrare Guida rapida all'avvio, FAQ IT/EN (con clausola cancellazione senza rimborso), modulo contatti protetto su Lovable Cloud (`support_tickets`) e chatbot AI con conversazioni multiple salvate su database Cloud (`/support/$threadId`)

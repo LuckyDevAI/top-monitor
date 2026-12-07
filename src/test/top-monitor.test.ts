@@ -9,7 +9,8 @@ import {
   parseIcsEvents,
 } from "@/lib/formatters";
 import { MODULE_ORDER } from "@/lib/i18n";
-import { createDefaultSettings } from "@/lib/xc-bridge";
+import { createDefaultSettings, normalizeSimulatedHardware } from "@/lib/xc-bridge";
+import { SUPPORT_FAQS, supportTicketSchema } from "@/lib/support-knowledge";
 import {
   applyWindowResize,
   getAdaptiveColumns,
@@ -173,5 +174,56 @@ describe("TOP MONITOR core rules", () => {
   it("provides a default direct calendar link in widget settings", () => {
     const defaults = createDefaultSettings();
     expect(defaults.calendarLinkUrl).toBe("https://calendar.google.com");
+  });
+
+  it("includes the Esegui (win+r) shortcut by default in Stream Deck controls", () => {
+    const defaults = createDefaultSettings();
+    const runBtn = defaults.streamDeckButtons.find((b) => b.target === "win+r");
+    expect(runBtn?.label).toBe("Esegui");
+    expect(runBtn?.kind).toBe("app");
+  });
+
+  it("sanitizes customized simulated PC hardware profile bounds safely", () => {
+    const hw = normalizeSimulatedHardware({
+      cpuName: "Intel Core i9-14900K",
+      cpuCores: 24,
+      cpuThreads: 16,
+      gpuName: "NVIDIA RTX 4090",
+      gpuVramTotalGb: 24,
+      ramTotalGb: 64,
+      networkInterfaceName: "Ethernet · Realtek PCIe 5GbE Family Controller",
+    });
+    expect(hw.cpuName).toBe("Intel Core i9-14900K");
+    expect(hw.cpuThreads).toBe(24);
+    expect(hw.gpuVramTotalGb).toBe(24);
+    expect(hw.ramTotalGb).toBe(64);
+
+    const fallback = normalizeSimulatedHardware({ cpuName: "  ", cpuCores: -4, ramTotalGb: 0 });
+    expect(fallback.cpuName.length).toBeGreaterThan(0);
+    expect(fallback.cpuCores).toBeGreaterThanOrEqual(1);
+    expect(fallback.ramTotalGb).toBeGreaterThanOrEqual(2);
+  });
+
+  it("validates protected support tickets and states the no-refund account deletion rule in IT and EN FAQs", () => {
+    expect(
+      supportTicketSchema.safeParse({
+        senderName: "Luca",
+        category: "desktop",
+        subject: "Richiesta sensori",
+        message: "Vorrei verificare le letture della GPU su Windows.",
+        platform: "windows",
+      }).success,
+    ).toBe(true);
+    expect(
+      supportTicketSchema.safeParse({
+        senderName: "",
+        category: "general",
+        subject: "ab",
+        message: "corto",
+        platform: "web",
+      }).success,
+    ).toBe(false);
+    expect(SUPPORT_FAQS.it.some((f) => f.answer.includes("NON dà diritto ad alcun rimborso"))).toBe(true);
+    expect(SUPPORT_FAQS.en.some((f) => f.answer.includes("does NOT entitle you to any full or partial refund"))).toBe(true);
   });
 });
