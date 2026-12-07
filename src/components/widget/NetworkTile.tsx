@@ -59,7 +59,7 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
           <polyline points={ulPoints} fill="none" stroke="var(--network-upload)" strokeWidth="1.2" strokeDasharray="3 2" vectorEffect="non-scaling-stroke" />
           <polyline points={dlPoints} fill="none" stroke="var(--network-trace)" strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span className="network-scale-label absolute right-0.5 top-0.5 rounded-sm px-0.5 text-[7px] leading-[9px]">0–{lang === "en" ? scale.label.replace(",", ".") : scale.label}</span>
+        <span className="network-scale-label absolute left-0.5 top-0.5 rounded-sm px-0.5 text-[7px] leading-[9px]">0–{lang === "en" ? scale.label.replace(",", ".") : scale.label}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-0.5 text-[7px] leading-[9px] tabular-nums-mono">
