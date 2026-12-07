@@ -38,8 +38,8 @@ import {
   type WindowRect,
 } from "@/lib/window-geometry";
 import { parseIcsEvents } from "@/lib/formatters";
-import { isNewerVersion, VERSION_CHECK_URL, WINDOWS_DOWNLOAD_URL } from "@/lib/desktop-release";
-import { WINDOWS_RELEASE } from "@/lib/windows-release";
+import { checkDesktopUpdate, WINDOWS_DOWNLOAD_URL } from "@/lib/desktop-release";
+import { DESKTOP_APP_VERSION } from "@/lib/desktop-app-version";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
 import { VirtualDesktopsTile } from "@/components/widget/VirtualDesktopsTile";
 import { AnalogClockTile } from "@/components/widget/AnalogClockTile";
@@ -547,16 +547,14 @@ function TopMonitorPage() {
                     setMenuOpen(false);
                     const id = toast.loading(t.updateChecking);
                     try {
-                      const res = await fetch(VERSION_CHECK_URL, { cache: "no-store" });
-                      const data = (await res.json()) as { windows?: string };
-                      const latest = data.windows ?? WINDOWS_RELEASE.version;
-                      if (isNewerVersion(latest, WINDOWS_RELEASE.version)) {
+                      const { latest, available } = await checkDesktopUpdate(DESKTOP_APP_VERSION);
+                      if (available) {
                         toast.success(`${t.updateAvailable} ${latest}`, {
                           id,
                           action: { label: t.updateDownload, onClick: () => void getXcBridge().openExternal(WINDOWS_DOWNLOAD_URL) },
                         });
                       } else {
-                        toast.success(`${t.updateLatest} (${WINDOWS_RELEASE.version})`, { id });
+                        toast.success(`${t.updateLatest} (${DESKTOP_APP_VERSION})`, { id });
                       }
                     } catch {
                       toast.error(t.updateFailed, { id });

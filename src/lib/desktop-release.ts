@@ -23,6 +23,17 @@ export function windowsDownloadResponse(release: DesktopRelease | null): Respons
 }
 export const VERSION_CHECK_URL = `${MONITOR_WEB_URL}/api/public/version`;
 
+/** An unavailable or malformed release must not be reported as up to date. */
+export async function checkDesktopUpdate(current: string, fetcher: typeof fetch = fetch) {
+  const response = await fetcher(VERSION_CHECK_URL, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error("Release check unavailable");
+  const data: unknown = await response.json();
+  if (!data || typeof data !== "object" || !("windows" in data) || typeof data.windows !== "string" || !/^\d+\.\d+\.\d+$/.test(data.windows)) {
+    throw new Error("Invalid release metadata");
+  }
+  return { latest: data.windows, available: isNewerVersion(data.windows, current) };
+}
+
 /** True when `latest` is a strictly higher dotted version than `current`. */
 export function isNewerVersion(latest: string, current: string): boolean {
   const a = latest.split(".").map((n) => Number.parseInt(n, 10) || 0);

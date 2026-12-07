@@ -1,7 +1,7 @@
 {
   "name": "top-monitor",
   "productName": "TOP MONITOR",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Mega-Widget Windows 10/11 per monitoraggio hardware, dischi, meteo, calendario e controlli Stream Deck.",
   "author": "Apprentice.Technology <https://apprentice.technology>",
   "main": "main.js",

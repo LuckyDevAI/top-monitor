@@ -1,7 +1,7 @@
 {
   "name": "top-monitor",
   "productName": "TOP MONITOR",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "TOP MONITOR - Cross-platform desktop telemetry mega-widget",
   "main": "main.cjs"
 }

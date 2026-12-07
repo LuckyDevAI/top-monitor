@@ -1,7 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { windowsDownloadResponse, type DesktopRelease } from "@/lib/desktop-release";
+import { checkDesktopUpdate, isNewerVersion, windowsDownloadResponse, type DesktopRelease } from "@/lib/desktop-release";
 
 const release: DesktopRelease = { version: "1.0.3", assetUrl: "/__l5e/assets-v1/test/TOP-MONITOR.zip", filename: "TOP-MONITOR.zip", sizeBytes: 100, sha256: "test" };
+
+describe("desktop update check", () => {
+  it("offers only versions newer than the installed app", () => {
+    expect(isNewerVersion("1.0.6", "1.0.5")).toBe(true);
+    expect(isNewerVersion("1.0.5", "1.0.5")).toBe(false);
+    expect(isNewerVersion("1.0.4", "1.0.5")).toBe(false);
+    expect(isNewerVersion("1.0.10", "1.0.9")).toBe(true);
+  });
+  it("checks the public version without caching", async () => {
+    const fetcher: typeof fetch = async (url, options) => {
+      expect(String(url)).toBe("https://monitor.apprentice.technology/api/public/version");
+      expect(options?.cache).toBe("no-store");
+      return Response.json({ windows: "1.0.6" });
+    };
+    expect(await checkDesktopUpdate("1.0.5", fetcher)).toEqual({ latest: "1.0.6", available: true });
+  });
+  it("never claims up-to-date when metadata is absent or the request fails", async () => {
+    for (const response of [Response.json({}), Response.json({ windows: "broken" }), new Response(null, { status: 503 })]) {
+      await expect(checkDesktopUpdate("1.0.5", async () => response)).rejects.toThrow();
+    }
+  });
+});
 
 describe("permanent Windows download", () => {
   it("redirects to the current release without caching an old destination", () => {
