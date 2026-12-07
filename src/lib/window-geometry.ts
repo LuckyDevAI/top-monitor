@@ -22,8 +22,21 @@ export interface ResizeLimits {
 export const WIDGET_MIN_WIDTH = 230;
 export const WIDGET_MAX_WIDTH = 1400;
 export const WIDGET_MIN_HEIGHT = 160;
-export const WIDGET_DEFAULT_WIDTH = 440;
 export const SQUARE_BASE_SIZE = 100;
+
+/** Inter-module gap in CSS px: never part of a module's own measure. */
+export const TILE_GAP = 6;
+export const MIN_TILE_SIZE = 60;
+export const MAX_TILE_SIZE = 600;
+/** Vertical mode always keeps three columns; modules grow instead. */
+export const VERTICAL_COLUMNS = 3;
+
+/** Body padding (p-1.5 = 6px per side) plus the 1.5px window border on both sides. */
+export const WIDGET_CHROME_WIDTH = 12 + 3;
+
+/** Default window width: three 100 px squares, their gaps and the window chrome. */
+export const WIDGET_DEFAULT_WIDTH =
+  VERTICAL_COLUMNS * SQUARE_BASE_SIZE + (VERTICAL_COLUMNS - 1) * TILE_GAP + WIDGET_CHROME_WIDTH;
 
 export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   clock: 1,
@@ -98,12 +111,38 @@ export function applyWindowResize(
   };
 }
 
-export function getAdaptiveColumns(containerWidth: number): number {
-  if (containerWidth >= 900) return 6;
-  if (containerWidth >= 620) return 4;
-  if (containerWidth >= 312) return 3;
-  if (containerWidth >= 206) return 2;
-  return 1;
+/**
+ * Vertical mode keeps the three columns chosen for the base window and only
+ * drops to two or one when the window is too narrow for the minimum square.
+ */
+export function getVerticalColumns(
+  containerWidth: number,
+  gap = TILE_GAP,
+  minTile = MIN_TILE_SIZE,
+): number {
+  const maxCols = Math.floor((containerWidth + gap) / (minTile + gap));
+  return Math.max(1, Math.min(VERTICAL_COLUMNS, maxCols));
+}
+
+/**
+ * Square side that fills the available width exactly: dragging the window
+ * border grows or shrinks every module and its text in proportion, leaving no
+ * empty space inside the frame.
+ */
+export function getTileSize(
+  containerWidth: number,
+  columns: number,
+  gap = TILE_GAP,
+  maxTile = MAX_TILE_SIZE,
+): number {
+  const cols = Math.max(1, columns);
+  const raw = Math.floor((containerWidth - gap * (cols - 1)) / cols);
+  return Math.round(clamp(raw, MIN_TILE_SIZE, Math.max(MIN_TILE_SIZE, maxTile)));
+}
+
+/** Proportional factor applied to a module's contents (text, gauges, spacing). */
+export function getModuleScale(tileSize: number): number {
+  return tileSize / SQUARE_BASE_SIZE;
 }
 
 export function getModuleRowSpan(moduleId: ModuleId): number {
@@ -117,9 +156,52 @@ export function getModuleDimensions(moduleId: ModuleId, tileSize = SQUARE_BASE_S
   };
 }
 
-export function getSquareRowHeight(_containerWidth: number, _columns: number, _gap = 6): number {
-  // Window size must not stretch the requested base modules.
-  return SQUARE_BASE_SIZE;
+/**
+ * First free cell in reading order where a module's whole footprint fits.
+ * Used so a 2x2 module never leaves a hole in the middle of the group.
+ */
+function findFreeCell(
+  occupied: Set<string>,
+  columns: number,
+  span: number,
+  rowSpan: number,
+  maxRow: number,
+): { row: number; col: number } {
+  for (let row = 1; row <= maxRow + rowSpan; row += 1) {
+    for (let col = 1; col + span - 1 <= columns; col += 1) {
+      let fits = true;
+      for (let r = 0; r < rowSpan && fits; r += 1) {
+        for (let c = 0; c < span && fits; c += 1) {
+          if (occupied.has(`${row + r}:${col + c}`)) fits = false;
+        }
+      }
+      if (fits) return { row, col };
+    }
+  }
+  return { row: maxRow + 1, col: 1 };
+}
+
+/**
+ * Vertical packing: modules keep the saved order and each one takes the first
+ * free cell, so a 2x2 module does not leave an empty square in the middle of
+ * the group. Only the last row can end short.
+ */
+export function getVerticalLayout(ids: ModuleId[], columns: number): HorizontalLayout {
+  const cols = Math.max(1, columns);
+  const placements = new Map<ModuleId, HorizontalPlacement>();
+  const occupied = new Set<string>();
+  let maxRow = 1;
+  ids.forEach((id) => {
+    const span = getModuleColSpan(id, cols);
+    const rowSpan = getModuleRowSpan(id);
+    const { row, col } = findFreeCell(occupied, cols, span, rowSpan, maxRow);
+    placements.set(id, { row, col, span, rowSpan });
+    for (let r = 0; r < rowSpan; r += 1) {
+      for (let c = 0; c < span; c += 1) occupied.add(`${row + r}:${col + c}`);
+    }
+    maxRow = Math.max(maxRow, row + rowSpan - 1);
+  });
+  return { placements, rows: maxRow, columns: cols };
 }
 
 export const HORIZONTAL_ROWS = 2;

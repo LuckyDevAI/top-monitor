@@ -22,11 +22,12 @@ import { createDefaultSettings, getXcBridge } from "@/lib/xc-bridge";
 import { getStrings, MODULE_ORDER } from "@/lib/i18n";
 import {
   applyWindowResize,
-  getAdaptiveColumns,
   getHorizontalLayout,
   getModuleColSpan,
-  getSquareRowHeight,
-  SQUARE_BASE_SIZE,
+  getTileSize,
+  getVerticalColumns,
+  getVerticalLayout,
+  WIDGET_CHROME_WIDTH,
   WIDGET_DEFAULT_WIDTH,
   WIDGET_MAX_WIDTH,
   WIDGET_MIN_HEIGHT,
@@ -106,8 +107,7 @@ function TopMonitorPage() {
   const [windowPos, setWindowPos] = useState<{ x: number; y: number } | null>(null);
   const [windowWidth, setWindowWidth] = useState(WIDGET_DEFAULT_WIDTH);
   const [windowHeight, setWindowHeight] = useState<number | null>(null);
-  const [gridColumns, setGridColumns] = useState(3);
-  const [squareRowHeight, setSquareRowHeight] = useState(SQUARE_BASE_SIZE);
+  const [containerWidth, setContainerWidth] = useState(WIDGET_DEFAULT_WIDTH - WIDGET_CHROME_WIDTH);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -197,11 +197,7 @@ function TopMonitorPage() {
     if (!el || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width;
-      if (width && width > 0) {
-        const cols = getAdaptiveColumns(width);
-        setGridColumns(cols);
-        setSquareRowHeight(getSquareRowHeight(width, cols));
-      }
+      if (width && width > 0) setContainerWidth(width);
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -270,7 +266,9 @@ function TopMonitorPage() {
         });
         setWindowPos({ x: next.x, y: next.y });
         setWindowWidth(next.width);
-        if (edge.includes("n") || edge.includes("s")) {
+        // Only the top/bottom edges pin an explicit height: corner and side drags
+        // leave the window height to the modules so nothing gets clipped.
+        if (edge === "n" || edge === "s") {
           setWindowHeight(next.height);
         }
       }
@@ -308,8 +306,11 @@ function TopMonitorPage() {
   const moduleOrder = layoutHistory.entries[layoutHistory.index]?.order ?? MODULE_ORDER;
   const activeModules = moduleOrder.filter((id) => settings.enabledModules[id]);
   const closedModules = moduleOrder.filter((id) => !settings.enabledModules[id]);
-  const horizontalTileSize = SQUARE_BASE_SIZE;
+  const verticalColumns = getVerticalColumns(containerWidth);
+  const verticalTileSize = getTileSize(containerWidth, verticalColumns);
+  const verticalLayout = getVerticalLayout(activeModules, verticalColumns);
   const horizontalLayout = getHorizontalLayout(activeModules);
+  const horizontalTileSize = getTileSize(containerWidth, horizontalLayout.columns);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
     const updated = await getXcBridge().saveSettings(patch);
@@ -662,15 +663,17 @@ function TopMonitorPage() {
                           alignContent: "start",
                         }
                       : {
-                          gridTemplateColumns: `repeat(${gridColumns}, ${squareRowHeight}px)`,
-                          gridAutoRows: `${squareRowHeight}px`,
+                          gridTemplateColumns: `repeat(${verticalColumns}, ${verticalTileSize}px)`,
+                          gridAutoRows: `${verticalTileSize}px`,
                           alignContent: "start",
                         }
                   }
                 >
                   {activeModules.map((id) => {
-                    const span = isHorizontal ? getModuleColSpan(id, 4) : getModuleColSpan(id, gridColumns);
-                    const placement = horizontalLayout.placements.get(id);
+                    const span = isHorizontal ? getModuleColSpan(id, 4) : getModuleColSpan(id, verticalColumns);
+                    const placement = isHorizontal
+                      ? horizontalLayout.placements.get(id)
+                      : verticalLayout.placements.get(id);
                     let content: React.ReactNode = null;
                     if (id === "clock") {
                       content = (
@@ -801,7 +804,7 @@ function TopMonitorPage() {
                         id={id}
                         span={span}
                         orientation={layoutOrientation}
-                        tileSize={isHorizontal ? horizontalTileSize : squareRowHeight}
+                        tileSize={isHorizontal ? horizontalTileSize : verticalTileSize}
                         gridRow={placement?.row}
                         gridCol={placement?.col}
                         label={`${settings.language === "it" ? "Sposta" : "Move"} ${t.modules[id]}`}

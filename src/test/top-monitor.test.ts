@@ -14,13 +14,17 @@ import { cleanWebGlRenderer } from "@/lib/hardware-detect";
 import { SUPPORT_FAQS, supportTicketSchema } from "@/lib/support-knowledge";
 import {
   applyWindowResize,
-  getAdaptiveColumns,
   getHorizontalLayout,
   getModuleColSpan,
   getModuleDimensions,
-  getSquareRowHeight,
+  getModuleScale,
+  getTileSize,
+  getVerticalColumns,
+  getVerticalLayout,
   MODULE_TILE_SIZE,
   SQUARE_BASE_SIZE,
+  WIDGET_CHROME_WIDTH,
+  WIDGET_DEFAULT_WIDTH,
 } from "@/lib/window-geometry";
 import { getAnalogClockAngles } from "@/components/widget/AnalogClockTile";
 
@@ -126,18 +130,16 @@ describe("TOP MONITOR core rules", () => {
     expect(getModuleColSpan("analogClock", 4)).toBe(1);
     expect(getModuleColSpan("analogClock", 6)).toBe(1);
     expect(getModuleColSpan("analogClock", 1)).toBe(1);
-    expect(getAdaptiveColumns(240)).toBe(2);
-    expect(getAdaptiveColumns(340)).toBe(3);
-    expect(getAdaptiveColumns(425)).toBe(3);
-    expect(getAdaptiveColumns(440)).toBe(3);
-    expect(getAdaptiveColumns(620)).toBe(4);
-    expect(getAdaptiveColumns(920)).toBe(6);
+    // Verticale: 3 colonne sempre, anche con la finestra molto larga.
+    expect(getVerticalColumns(120)).toBe(1);
+    expect(getVerticalColumns(180)).toBe(2);
+    expect(getVerticalColumns(312)).toBe(3);
+    expect(getVerticalColumns(1385)).toBe(3);
 
-    // Quadrati 100x100 px esatti, senza allungamento automatico.
+    // Quadrati 100x100 px esatti alla misura iniziale della finestra.
     expect(SQUARE_BASE_SIZE).toBe(100);
-    expect(getSquareRowHeight(418, 4)).toBe(100);
-    expect(getSquareRowHeight(625, 4)).toBe(100);
-    expect(getSquareRowHeight(825, 4)).toBe(100);
+    expect(WIDGET_DEFAULT_WIDTH - WIDGET_CHROME_WIDTH).toBe(312);
+    expect(getTileSize(312, 3)).toBe(100);
   });
 
   it("uses exact requested module dimensions without including inter-module gaps", () => {
@@ -146,6 +148,29 @@ describe("TOP MONITOR core rules", () => {
     }
     expect(getModuleDimensions("streamDeck")).toEqual({ width: 200, height: 100 });
     expect(getModuleDimensions("disks")).toEqual({ width: 200, height: 200 });
+  });
+
+  it("grows every module and its text in proportion when the window is dragged wider", () => {
+    // Misura iniziale: 3 colonne da 100 px che riempiono la finestra senza spazio vuoto.
+    expect(getTileSize(WIDGET_DEFAULT_WIDTH - WIDGET_CHROME_WIDTH, 3)).toBe(100);
+    expect(getModuleScale(getTileSize(312, 3))).toBe(1);
+
+    // Finestra più larga: moduli e testi crescono insieme, restando 3 colonne.
+    expect(getVerticalColumns(490)).toBe(3);
+    expect(getTileSize(490, 3)).toBe(159);
+    expect(getModuleScale(159)).toBeCloseTo(1.59, 2);
+    expect(getModuleDimensions("cpu", 159)).toEqual({ width: 159, height: 159 });
+    expect(getModuleDimensions("streamDeck", 159)).toEqual({ width: 318, height: 159 });
+    expect(getModuleDimensions("disks", 159)).toEqual({ width: 318, height: 318 });
+
+    // Orizzontale: sempre 2 righe, stesse proporzioni sulle 9 colonne dei 13 moduli.
+    const columns = getHorizontalLayout(MODULE_ORDER).columns;
+    expect(columns).toBe(9);
+    expect(getTileSize(1085, columns)).toBe(115);
+
+    // Finestra più stretta: si riduce tutto, senza scendere sotto il minimo.
+    expect(getTileSize(200, 3)).toBe(62);
+    expect(getTileSize(60, 3)).toBe(60);
   });
 
   it("calculates exact analog clock hand angles for the square round-clock tile", () => {
@@ -256,6 +281,30 @@ describe("TOP MONITOR core rules", () => {
     expect(Object.keys(defaults.enabledModules)).toHaveLength(13);
     expect(Object.values(defaults.enabledModules).every((on) => on === true)).toBe(true);
     expect(defaults.layoutOrientation).toBe("vertical");
+  });
+
+  it("packs the vertical grid in the saved order without leaving holes in the middle", () => {
+    const layout = getVerticalLayout(MODULE_ORDER, 3);
+    expect(layout.columns).toBe(3);
+    const occupied = new Set<string>();
+    for (const p of layout.placements.values()) {
+      for (let r = 0; r < p.rowSpan; r += 1) {
+        for (let c = 0; c < p.span; c += 1) {
+          const key = `${p.row + r}:${p.col + c}`;
+          expect(occupied.has(key)).toBe(false);
+          occupied.add(key);
+        }
+      }
+    }
+    // 11 moduli singoli + Stream Deck (2 celle) + Dischi & Temp (4 celle)
+    expect(occupied.size).toBe(17);
+    expect(layout.placements.get("disks")).toMatchObject({ span: 2, rowSpan: 2 });
+    // Nessuna cella vuota prima dell'ultima riga: eventuali spazi restano in fondo.
+    for (let row = 1; row < layout.rows; row += 1) {
+      for (let col = 1; col <= 3; col += 1) {
+        expect(occupied.has(`${row}:${col}`)).toBe(true);
+      }
+    }
   });
 
   it("splits the horizontal layout into the two default rows keeping the saved order", () => {

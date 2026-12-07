@@ -19,3 +19,4 @@
 - [ ] Confermare i nove comandi nativi su Windows: richiede un nuovo pacchetto con queste modifiche e prova su PC reale; lo ZIP 1.0.3 resta invariato.
 
 - [x] Correggere e verificare misure esatte: singoli 100×100, Stream Deck 200×100, Dischi & Temp 200×200 in entrambi gli orientamenti.
+- [x] Bordo azzurro aderente ai moduli: trascinando la finestra crescono insieme moduli e testi in proporzione (3 colonne in Verticale, 2 righe in Orizzontale), Default riporta a 100×100; 67 test superati e verifica a schermo.
