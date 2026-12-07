@@ -21,3 +21,15 @@ export function windowsDownloadResponse(release: DesktopRelease | null): Respons
   }
   return new Response(null, { status: 302, headers: { ...headers, Location: release.assetUrl } });
 }
+export const VERSION_CHECK_URL = `${MONITOR_WEB_URL}/api/public/version`;
+
+/** True when `latest` is a strictly higher dotted version than `current`. */
+export function isNewerVersion(latest: string, current: string): boolean {
+  const a = latest.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const b = current.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0);
+    if (d !== 0) return d > 0;
+  }
+  return false;
+}

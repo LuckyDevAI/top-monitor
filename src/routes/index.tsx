@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Download, Layers, LifeBuoy, Mail, MessageCircle, Minus, Monitor, MoreHorizontal, RotateCcw, Settings, X } from "lucide-react";
+import { Download, Layers, RefreshCw, LifeBuoy, Mail, MessageCircle, Minus, Monitor, MoreHorizontal, RotateCcw, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -38,6 +38,8 @@ import {
   type WindowRect,
 } from "@/lib/window-geometry";
 import { parseIcsEvents } from "@/lib/formatters";
+import { isNewerVersion, VERSION_CHECK_URL, WINDOWS_DOWNLOAD_URL } from "@/lib/desktop-release";
+import { WINDOWS_RELEASE } from "@/lib/windows-release";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
 import { VirtualDesktopsTile } from "@/components/widget/VirtualDesktopsTile";
 import { AnalogClockTile } from "@/components/widget/AnalogClockTile";
@@ -537,6 +539,33 @@ function TopMonitorPage() {
                 >
                   <Settings className="size-3.5 shrink-0" />
                   <span>{t.settings}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setMenuOpen(false);
+                    const id = toast.loading(t.updateChecking);
+                    try {
+                      const res = await fetch(VERSION_CHECK_URL, { cache: "no-store" });
+                      const data = (await res.json()) as { windows?: string };
+                      const latest = data.windows ?? WINDOWS_RELEASE.version;
+                      if (isNewerVersion(latest, WINDOWS_RELEASE.version)) {
+                        toast.success(`${t.updateAvailable} ${latest}`, {
+                          id,
+                          action: { label: t.updateDownload, onClick: () => void getXcBridge().openExternal(WINDOWS_DOWNLOAD_URL) },
+                        });
+                      } else {
+                        toast.success(`${t.updateLatest} (${WINDOWS_RELEASE.version})`, { id });
+                      }
+                    } catch {
+                      toast.error(t.updateFailed, { id });
+                    }
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                >
+                  <RefreshCw className="size-3.5 shrink-0" />
+                  <span>{t.updateCheck}</span>
                 </button>
 
                 <button
