@@ -17,6 +17,7 @@ import {
   getAdaptiveColumns,
   getHorizontalLayout,
   getModuleColSpan,
+  getModuleDimensions,
   getSquareRowHeight,
   MODULE_TILE_SIZE,
   SQUARE_BASE_SIZE,
@@ -111,13 +112,13 @@ describe("TOP MONITOR core rules", () => {
     expect(clamped).toEqual({ x: 560, y: 350, width: 260, height: 170 });
   });
 
-  it("assigns 1-square and 2-square module sizes and adapts columns to widget width", () => {
+  it("assigns 1-square, 2-square and 4-square module sizes and adapts columns to widget width", () => {
     expect(MODULE_TILE_SIZE.cpu).toBe(1);
     expect(MODULE_TILE_SIZE.ram).toBe(1);
     expect(MODULE_TILE_SIZE.network).toBe(1);
     expect(MODULE_TILE_SIZE.analogClock).toBe(1);
     expect(MODULE_TILE_SIZE.gpu).toBe(1);
-    expect(MODULE_TILE_SIZE.disks).toBe(2);
+    expect(MODULE_TILE_SIZE.disks).toBe(4);
     expect(MODULE_TILE_SIZE.streamDeck).toBe(2);
     expect(getModuleColSpan("disks", 4)).toBe(2);
     expect(getModuleColSpan("disks", 1)).toBe(1);
@@ -132,11 +133,19 @@ describe("TOP MONITOR core rules", () => {
     expect(getAdaptiveColumns(620)).toBe(4);
     expect(getAdaptiveColumns(920)).toBe(6);
 
-    // Quadrati base 100x100 px che crescono proporzionalmente allargando la finestra
+    // Quadrati 100x100 px esatti, senza allungamento automatico.
     expect(SQUARE_BASE_SIZE).toBe(100);
     expect(getSquareRowHeight(418, 4)).toBe(100);
-    expect(getSquareRowHeight(625, 4)).toBe(152);
-    expect(getSquareRowHeight(825, 4)).toBe(202);
+    expect(getSquareRowHeight(625, 4)).toBe(100);
+    expect(getSquareRowHeight(825, 4)).toBe(100);
+  });
+
+  it("uses exact requested module dimensions without including inter-module gaps", () => {
+    for (const id of MODULE_ORDER.filter((id) => id !== "disks" && id !== "streamDeck")) {
+      expect(getModuleDimensions(id)).toEqual({ width: 100, height: 100 });
+    }
+    expect(getModuleDimensions("streamDeck")).toEqual({ width: 200, height: 100 });
+    expect(getModuleDimensions("disks")).toEqual({ width: 200, height: 200 });
   });
 
   it("calculates exact analog clock hand angles for the square round-clock tile", () => {
@@ -261,11 +270,23 @@ describe("TOP MONITOR core rules", () => {
 
     const all = getHorizontalLayout(MODULE_ORDER);
     expect(all.rows).toBe(2);
-    expect(all.columns).toBe(8);
+    expect(all.columns).toBe(9);
     expect(all.placements.get("clock")?.row).toBe(1);
     expect(all.placements.get("disks")?.span).toBe(2);
-    expect(all.placements.get("disks")?.row).toBe(2);
+    expect(all.placements.get("disks")?.row).toBe(1)
+    expect(all.placements.get("disks")?.rowSpan).toBe(2);
     expect(all.placements.get("streamDeck")?.row).toBe(2);
     expect(new Set(all.placements.keys()).size).toBe(13);
+    const occupied = new Set<string>();
+    for (const placement of all.placements.values()) {
+      for (let r = 0; r < placement.rowSpan; r += 1) {
+        expect(placement.row + r).toBeLessThanOrEqual(2);
+        for (let c = 0; c < placement.span; c += 1) {
+          const key = `${placement.row + r}:${placement.col + c}`;
+          expect(occupied.has(key)).toBe(false);
+          occupied.add(key);
+        }
+      }
+    }
   });
 });

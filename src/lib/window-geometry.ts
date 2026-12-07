@@ -1,7 +1,7 @@
 import type { ModuleId } from "./top-monitor-types";
 
 export type ResizeEdge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
-export type ModuleSize = 1 | 2;
+export type ModuleSize = 1 | 2 | 4;
 
 export interface WindowRect {
   x: number;
@@ -36,14 +36,14 @@ export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   thermals: 1,
   diskIo: 1,
   calendar: 1,
-  disks: 2,
+  disks: 4,
   streamDeck: 2,
   virtualDesktops: 1,
 };
 
 export function getModuleColSpan(moduleId: ModuleId, gridColumns: number): number {
   const columns = Math.max(1, gridColumns);
-  return Math.min(MODULE_TILE_SIZE[moduleId], columns);
+  return Math.min(MODULE_TILE_SIZE[moduleId] === 1 ? 1 : 2, columns);
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -106,10 +106,20 @@ export function getAdaptiveColumns(containerWidth: number): number {
   return 1;
 }
 
-export function getSquareRowHeight(containerWidth: number, columns: number, gap = 6): number {
-  const safeCols = Math.max(1, columns);
-  const cellWidth = (containerWidth - gap * (safeCols - 1)) / safeCols;
-  return Math.round(Math.max(SQUARE_BASE_SIZE, cellWidth));
+export function getModuleRowSpan(moduleId: ModuleId): number {
+  return MODULE_TILE_SIZE[moduleId] === 4 ? 2 : 1;
+}
+
+export function getModuleDimensions(moduleId: ModuleId, tileSize = SQUARE_BASE_SIZE) {
+  return {
+    width: (MODULE_TILE_SIZE[moduleId] === 1 ? 1 : 2) * tileSize,
+    height: getModuleRowSpan(moduleId) * tileSize,
+  };
+}
+
+export function getSquareRowHeight(_containerWidth: number, _columns: number, _gap = 6): number {
+  // Window size must not stretch the requested base modules.
+  return SQUARE_BASE_SIZE;
 }
 
 export const HORIZONTAL_ROWS = 2;
@@ -118,6 +128,7 @@ export interface HorizontalPlacement {
   row: number;
   col: number;
   span: number;
+  rowSpan: number;
 }
 
 export interface HorizontalLayout {
@@ -128,9 +139,9 @@ export interface HorizontalLayout {
 
 /**
  * In orizzontale i moduli si dispongono sulle due righe di default: la prima
- * riga prende i moduli iniziali fino a metà degli slot totali, la seconda il
- * resto. L'ordine salvato resta leggibile da sinistra a destra e gli slot
- * doppi di Dischi e Stream Deck occupano due colonne.
+ * riga prende metà degli slot singoli, la seconda il resto. Stream Deck
+ * occupa due colonne; Dischi occupa due colonne e le due righe insieme,
+ * evitando sovrapposizioni anche dopo il riordino.
  */
 export function getHorizontalLayout(
   ids: ModuleId[],
@@ -138,24 +149,37 @@ export function getHorizontalLayout(
 ): HorizontalLayout {
   const safeRows = Math.max(1, rows);
   const spans = ids.map((id) => getModuleColSpan(id, safeRows));
-  const total = spans.reduce((sum, span) => sum + span, 0);
+  const total = spans.reduce((sum, span, index) => sum + (getModuleRowSpan(ids[index]!) === 1 ? span : 0), 0);
   const perRow = Math.max(1, Math.ceil(total / safeRows));
   const placements = new Map<ModuleId, HorizontalPlacement>();
   let row = 1;
   let used = 0;
   let col = 1;
   let columns = 1;
+  const occupied = new Set<string>();
   ids.forEach((id, index) => {
     const span = spans[index] ?? 1;
-    if (row < safeRows && used > 0 && used + span > perRow) {
+    if (getModuleRowSpan(id) === 1 && row < safeRows && used > 0 && used + span > perRow) {
       row += 1;
       used = 0;
       col = 1;
     }
-    placements.set(id, { row, col, span });
-    used += span;
-    col += span;
-    columns = Math.max(columns, col - 1);
+    const rowSpan = getModuleRowSpan(id);
+    const targetRow = rowSpan > 1 ? 1 : row;
+    let targetCol = rowSpan > 1 ? columns + 1 : col;
+    const fits = (candidate: number) => Array.from({ length: rowSpan }, (_, r) =>
+      Array.from({ length: span }, (_, c) => !occupied.has(`${targetRow + r}:${candidate + c}`)).every(Boolean)
+    ).every(Boolean);
+    while (!fits(targetCol)) targetCol += 1;
+    placements.set(id, { row: targetRow, col: targetCol, span, rowSpan });
+    for (let r = 0; r < rowSpan; r += 1) {
+      for (let c = 0; c < span; c += 1) occupied.add(`${targetRow + r}:${targetCol + c}`);
+    }
+    if (rowSpan === 1) {
+      used += span;
+      col = targetCol + span;
+    }
+    columns = Math.max(columns, targetCol + span - 1);
   });
   return { placements, rows: safeRows, columns };
 }

@@ -106,7 +106,7 @@ function TopMonitorPage() {
   const [windowPos, setWindowPos] = useState<{ x: number; y: number } | null>(null);
   const [windowWidth, setWindowWidth] = useState(WIDGET_DEFAULT_WIDTH);
   const [windowHeight, setWindowHeight] = useState<number | null>(null);
-  const [gridColumns, setGridColumns] = useState(4);
+  const [gridColumns, setGridColumns] = useState(3);
   const [squareRowHeight, setSquareRowHeight] = useState(SQUARE_BASE_SIZE);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -308,7 +308,7 @@ function TopMonitorPage() {
   const moduleOrder = layoutHistory.entries[layoutHistory.index]?.order ?? MODULE_ORDER;
   const activeModules = moduleOrder.filter((id) => settings.enabledModules[id]);
   const closedModules = moduleOrder.filter((id) => !settings.enabledModules[id]);
-  const horizontalTileSize = Math.max(SQUARE_BASE_SIZE, Math.min(148, squareRowHeight));
+  const horizontalTileSize = SQUARE_BASE_SIZE;
   const horizontalLayout = getHorizontalLayout(activeModules);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
@@ -651,22 +651,20 @@ function TopMonitorPage() {
                   className={
                     isHorizontal
                       ? "grid"
-                      : `grid gap-1.5 ${windowHeight !== null || isElectron ? "min-h-full auto-rows-fr" : ""}`
+                      : "grid gap-1.5"
                   }
                   style={
                     isHorizontal
                       ? {
-                          gridTemplateRows: `repeat(${horizontalLayout.rows}, minmax(0, auto))`,
+                          gridTemplateRows: `repeat(${horizontalLayout.rows}, ${horizontalTileSize}px)`,
                           gridTemplateColumns: `repeat(${horizontalLayout.columns}, ${horizontalTileSize}px)`,
                           gap: "6px",
                           alignContent: "start",
                         }
                       : {
-                          gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
-                          gridAutoRows:
-                            windowHeight !== null || isElectron
-                              ? undefined
-                              : `minmax(${squareRowHeight}px, auto)`,
+                          gridTemplateColumns: `repeat(${gridColumns}, ${squareRowHeight}px)`,
+                          gridAutoRows: `${squareRowHeight}px`,
+                          alignContent: "start",
                         }
                   }
                 >
