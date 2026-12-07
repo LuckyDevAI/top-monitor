@@ -110,3 +110,51 @@ export function getSquareRowHeight(containerWidth: number, columns: number, gap 
   const cellWidth = (containerWidth - gap * (safeCols - 1)) / safeCols;
   return Math.round(Math.max(SQUARE_BASE_SIZE, cellWidth));
 }
+
+export const HORIZONTAL_ROWS = 2;
+
+export interface HorizontalPlacement {
+  row: number;
+  col: number;
+  span: number;
+}
+
+export interface HorizontalLayout {
+  placements: Map<ModuleId, HorizontalPlacement>;
+  rows: number;
+  columns: number;
+}
+
+/**
+ * In orizzontale i moduli si dispongono sulle due righe di default: la prima
+ * riga prende i moduli iniziali fino a metà degli slot totali, la seconda il
+ * resto. L'ordine salvato resta leggibile da sinistra a destra e gli slot
+ * doppi di Dischi e Stream Deck occupano due colonne.
+ */
+export function getHorizontalLayout(
+  ids: ModuleId[],
+  rows = HORIZONTAL_ROWS,
+): HorizontalLayout {
+  const safeRows = Math.max(1, rows);
+  const spans = ids.map((id) => getModuleColSpan(id, safeRows));
+  const total = spans.reduce((sum, span) => sum + span, 0);
+  const perRow = Math.max(1, Math.ceil(total / safeRows));
+  const placements = new Map<ModuleId, HorizontalPlacement>();
+  let row = 1;
+  let used = 0;
+  let col = 1;
+  let columns = 1;
+  ids.forEach((id, index) => {
+    const span = spans[index] ?? 1;
+    if (row < safeRows && used > 0 && used + span > perRow) {
+      row += 1;
+      used = 0;
+      col = 1;
+    }
+    placements.set(id, { row, col, span });
+    used += span;
+    col += span;
+    columns = Math.max(columns, col - 1);
+  });
+  return { placements, rows: safeRows, columns };
+}

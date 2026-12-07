@@ -4,7 +4,7 @@ import { Download, LifeBuoy, Minus, Monitor, MoreHorizontal, RotateCcw, Settings
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, horizontalListSortingStrategy, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { SortableModule } from "@/components/widget/SortableModule";
 import { LayoutControls } from "@/components/widget/LayoutControls";
 import { moveModule, normalizeLayoutHistory, recordLayout, resetLayout } from "@/lib/module-layout";
@@ -23,6 +23,7 @@ import { getStrings, MODULE_ORDER } from "@/lib/i18n";
 import {
   applyWindowResize,
   getAdaptiveColumns,
+  getHorizontalLayout,
   getModuleColSpan,
   getSquareRowHeight,
   SQUARE_BASE_SIZE,
@@ -306,6 +307,8 @@ function TopMonitorPage() {
   const moduleOrder = layoutHistory.entries[layoutHistory.index]?.order ?? MODULE_ORDER;
   const activeModules = moduleOrder.filter((id) => settings.enabledModules[id]);
   const closedModules = moduleOrder.filter((id) => !settings.enabledModules[id]);
+  const horizontalTileSize = Math.max(SQUARE_BASE_SIZE, Math.min(148, squareRowHeight));
+  const horizontalLayout = getHorizontalLayout(activeModules);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
     const updated = await getXcBridge().saveSettings(patch);
@@ -635,23 +638,28 @@ function TopMonitorPage() {
                 ref={bodyRef}
                 data-layout-orientation={layoutOrientation}
                 className={`min-h-0 flex-1 p-1.5 ${
-                  isHorizontal ? "overflow-x-auto overflow-y-hidden" : "overflow-y-auto"
+                  isHorizontal ? "overflow-auto" : "overflow-y-auto"
                 }`}
               >
                 <DndContext id="top-monitor-dnd" sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleModuleMove}>
                 <SortableContext
                   items={activeModules}
-                  strategy={isHorizontal ? horizontalListSortingStrategy : rectSortingStrategy}
+                  strategy={rectSortingStrategy}
                 >
                 <div
                   className={
                     isHorizontal
-                      ? "flex flex-nowrap items-stretch gap-1.5"
+                      ? "grid"
                       : `grid gap-1.5 ${windowHeight !== null || isElectron ? "min-h-full auto-rows-fr" : ""}`
                   }
                   style={
                     isHorizontal
-                      ? undefined
+                      ? {
+                          gridTemplateRows: `repeat(${horizontalLayout.rows}, minmax(0, auto))`,
+                          gridTemplateColumns: `repeat(${horizontalLayout.columns}, ${horizontalTileSize}px)`,
+                          gap: "6px",
+                          alignContent: "start",
+                        }
                       : {
                           gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
                           gridAutoRows:
@@ -663,7 +671,7 @@ function TopMonitorPage() {
                 >
                   {activeModules.map((id) => {
                     const span = isHorizontal ? getModuleColSpan(id, 4) : getModuleColSpan(id, gridColumns);
-                    const horizontalTileSize = Math.max(SQUARE_BASE_SIZE, Math.min(148, squareRowHeight));
+                    const placement = horizontalLayout.placements.get(id);
                     let content: React.ReactNode = null;
                     if (id === "clock") {
                       content = (
@@ -793,6 +801,8 @@ function TopMonitorPage() {
                         span={span}
                         orientation={layoutOrientation}
                         tileSize={isHorizontal ? horizontalTileSize : squareRowHeight}
+                        gridRow={placement?.row}
+                        gridCol={placement?.col}
                         label={`${settings.language === "it" ? "Sposta" : "Move"} ${t.modules[id]}`}
                       >
                         {content}

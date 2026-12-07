@@ -6,6 +6,7 @@
 - [x] Fondoscala automatico 10 / 50 / 100 Mb/s, 1 / 2,5 / 10 Gb/s, valori DL/UL coerenti in bit/s e Speed Test.
 - [x] Verificare sei scale, riduzione dopo uscita dei picchi, Speed Test e schermi 1280, 521 e 320 px; 49 test automatici superati.
 - [x] Preparare Windows 1.0.3, verificare ZIP e download reale in anteprima; aggiungere download permanente e integrazione pronta per Apprentice Technology.
+- [x] In Orizzontale i moduli si dispongono di default su 2 righe (prima metà dell'ordine in alto); 58 test superati e verifica a schermo a 1280 e 521 px.
 - [x] Pulsante "Default" in mezzo a Verticale e Orizzontale, 3 pulsanti su 1 riga: ripristina moduli, ordine e dimensioni come al primo avvio; 57 test superati e verifica a schermo.
 - [ ] Applicare l'integrazione nella pagina Apprentice Technology: richiede il suo progetto, accessibile qui solo in lettura.
 - [x] Collegare monitor.apprentice.technology e verificare il monitor pubblico incorporato e interattivo.

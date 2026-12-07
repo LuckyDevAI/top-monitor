@@ -32,7 +32,7 @@ export const QUICK_START_GUIDE: Record<Language, GuideStep[]> = {
     {
       title: "2. Cambia orientamento e apri le Impostazioni",
       summary:
-        "Dal menu centrale ··· scegli l'orientamento tra Verticale e Orizzontale e usi Default in mezzo per ripristinare tutto: moduli attivi, ordine e dimensioni tornano come al primo avvio. Da lì apri anche le Impostazioni e scegli i moduli attivi o il colore del bordo.",
+        "Dal menu centrale ··· scegli l'orientamento tra Verticale e Orizzontale (in Orizzontale i moduli si dispongono di default su 2 righe) e usi Default in mezzo per ripristinare tutto: moduli attivi, ordine e dimensioni tornano come al primo avvio. Da lì apri anche le Impostazioni e scegli i moduli attivi o il colore del bordo.",
     },
     {
       title: "3. Allinea il profilo web o usa la versione Windows",
@@ -54,7 +54,7 @@ export const QUICK_START_GUIDE: Record<Language, GuideStep[]> = {
     {
       title: "2. Switch orientation and open Settings",
       summary:
-        "Open the center ··· menu to switch between Vertical and Horizontal layouts, open Settings, and customize active modules or border color.",
+        "Open the center ··· menu to switch between Vertical and Horizontal layouts (Horizontal puts the modules on 2 rows by default), open Settings, and customize active modules or border color.",
     },
     {
       title: "3. Match your PC profile on web or run Desktop",

@@ -15,6 +15,7 @@ import { SUPPORT_FAQS, supportTicketSchema } from "@/lib/support-knowledge";
 import {
   applyWindowResize,
   getAdaptiveColumns,
+  getHorizontalLayout,
   getModuleColSpan,
   getSquareRowHeight,
   MODULE_TILE_SIZE,
@@ -245,5 +246,25 @@ describe("TOP MONITOR core rules", () => {
     expect(Object.keys(defaults.enabledModules)).toHaveLength(12);
     expect(Object.values(defaults.enabledModules).every((on) => on === true)).toBe(true);
     expect(defaults.layoutOrientation).toBe("vertical");
+  });
+
+  it("splits the horizontal layout into the two default rows keeping the saved order", () => {
+    const seven = MODULE_ORDER.slice(0, 7);
+    const single = getHorizontalLayout(seven);
+    expect(single.rows).toBe(2);
+    expect(single.columns).toBe(4);
+    expect(single.placements.get("clock")?.row).toBe(1);
+    expect(single.placements.get("cpu")?.row).toBe(1);
+    expect(single.placements.get("gpu")?.row).toBe(2);
+    expect(single.placements.get("gpu")?.col).toBe(1);
+
+    const all = getHorizontalLayout(MODULE_ORDER);
+    expect(all.rows).toBe(2);
+    expect(all.columns).toBe(7);
+    expect(all.placements.get("clock")?.row).toBe(1);
+    expect(all.placements.get("disks")?.span).toBe(2);
+    expect(all.placements.get("disks")?.row).toBe(2);
+    expect(all.placements.get("streamDeck")?.row).toBe(2);
+    expect(new Set(all.placements.keys()).size).toBe(12);
   });
 });
