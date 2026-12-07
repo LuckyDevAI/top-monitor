@@ -84,6 +84,11 @@
 :root {
   --radius: 0.5rem;
   --widget-accent: #38bdf8;
+  --network-surface: oklch(0.29 0.12 23);
+  --network-grid: oklch(0.43 0.13 23);
+  --network-frame: oklch(0.48 0.18 23);
+  --network-trace: oklch(0.98 0.004 80);
+  --network-upload: oklch(0.82 0.15 70);
   --background: oklch(0.12 0.01 255);
   --foreground: oklch(0.95 0.008 245);
   --card: oklch(0.165 0.011 255);
@@ -185,6 +190,18 @@
 
 .network-download {
   color: var(--widget-accent);
+}
+
+.network-history-frame {
+  background: var(--network-surface);
+  border: 1px solid var(--network-frame);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--background) 65%, transparent);
+}
+
+.network-scale-label {
+  color: var(--network-trace);
+  background: color-mix(in oklab, var(--network-surface) 90%, transparent);
+  font-variant-numeric: tabular-nums;
 }
 
 @layer base {

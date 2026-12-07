@@ -31,7 +31,7 @@ use the editor.
 
 ## Architecture Decisions
 
-- **Network graph scale**: Compute shared upload/download chart limits from current history in `network-scale.ts`; byte-rate tiers match the binary MB/s readout, while Ethernet Gb/s tiers use decimal bits, keeping units consistent without clipping.
+- **Network graph scale**: Compute shared upload/download chart limits from current history in `network-scale.ts`; convert KiB/s counters to decimal Mb/s or Gb/s for both readouts and tiers, and expand beyond the largest tier without clipping. Render a fixed-window grid history in the network tile, not an arc gauge; its sortable wrapper keeps the adaptive square height to avoid stretching with taller neighboring modules.
 - **Active network telemetry**: On Windows, select an up adapter using the preferred default route and read its description and byte counters together on each sample in both Electron wrappers; this prevents displaying one adapter while graphing another and handles adapter changes.
 - **Network presentation**: Keep the network tile isolated from compute tiles, pass the bridge environment from the page, and open external speed tests through `window.xc` so simulated browser data is not mistaken for native telemetry.
 - **Digital sensor primitives (`src/components/widget/DigitalSensors.tsx`)**: Share SVG arc gauges, liquid wave fills, storage pie charts, battery capsules, and circular rings across tiles using semantic CSS tokens so square modules stay legible from the base square size upward as the main window scales.

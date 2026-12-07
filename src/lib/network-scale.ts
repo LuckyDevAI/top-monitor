@@ -1,14 +1,21 @@
-// Telemetry and displayed MB/s use binary bytes; Ethernet tiers use decimal bits.
+// Telemetry uses KiB/s; the LAN graph displays decimal bits per second.
 const BITS_PER_KB = 1024 * 8;
 const SCALES = [
-  { maxKbPerSec: 5 * 1024, label: "5 MB/s" },
-  { maxKbPerSec: 50 * 1024, label: "50 MB/s" },
+  { maxKbPerSec: 10e6 / BITS_PER_KB, label: "10 Mb/s" },
+  { maxKbPerSec: 50e6 / BITS_PER_KB, label: "50 Mb/s" },
+  { maxKbPerSec: 100e6 / BITS_PER_KB, label: "100 Mb/s" },
   { maxKbPerSec: 1e9 / BITS_PER_KB, label: "1 Gb/s" },
   { maxKbPerSec: 2.5e9 / BITS_PER_KB, label: "2,5 Gb/s" },
-  { maxKbPerSec: 500 * 1024, label: "500 MB/s" },
-  { maxKbPerSec: 5e9 / BITS_PER_KB, label: "5 Gb/s" },
   { maxKbPerSec: 10e9 / BITS_PER_KB, label: "10 Gb/s" },
 ];
+
+export function formatNetworkBitRate(kbPerSec: number, lang: "it" | "en" = "it"): string {
+  const bits = Number.isFinite(kbPerSec) ? Math.max(0, kbPerSec) * BITS_PER_KB : 0;
+  const gigabit = bits >= 1e9;
+  const value = bits / (gigabit ? 1e9 : 1e6);
+  const number = value.toLocaleString(lang, { maximumFractionDigits: 1 });
+  return `${number} ${gigabit ? "Gb/s" : "Mb/s"}`;
+}
 
 export function getNetworkScale(download: number[], upload: number[]): { maxKbPerSec: number; label: string } {
   const peak = Math.max(0, ...[...download, ...upload].filter(Number.isFinite));
