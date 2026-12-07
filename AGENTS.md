@@ -31,6 +31,8 @@ use the editor.
 
 ## Architecture Decisions
 
+- **Native startup**: Await shared `hardware-startup.cjs` scans before initial settings/telemetry in both wrappers to prevent first-launch discovery races.
+
 - **Single-source distribution**: Apprentice embeds the published monitor rather than copied UI; `/api/public/download/windows` redirects without caching to a checked project-owned asset from `windows-release.ts`. Update this manifest only after packaging and integrity verification; installed desktop ZIPs require a fresh download, not automatic updates.
 - **Desktop build**: Use `electron/build.config.ts` with Nitro disabled to build the in-process fetch server; do not ship project secrets or change the web deployment configuration for packaging.
 

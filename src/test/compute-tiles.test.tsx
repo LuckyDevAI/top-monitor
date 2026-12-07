@@ -30,3 +30,9 @@ it("does not expose fake real clocks in the browser modules", () => {
   expect(screen.getByText("CPU / — GHz")).toBeInTheDocument();
   expect(screen.getByText("GPU / — GHz")).toBeInTheDocument();
 });
+
+it("marks inaccessible native VRAM as unknown rather than a measured zero capacity", () => {
+  render(<GpuTile lang="it" isElectron onCollapse={() => {}} gpu={{ ...gpu, vramTotalGb: 0, vramUsedGb: 0 }} />);
+  expect(screen.getByText("VRAM — GB")).toBeInTheDocument();
+  expect(screen.queryByText("VRAM 0.0/0.0 GB")).not.toBeInTheDocument();
+});

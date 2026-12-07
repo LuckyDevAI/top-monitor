@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Rilevare CPU, GPU, RAM, rete e dischi prima delle prime impostazioni e letture in entrambi i desktop; test di scansione unica, aggiornamento profilo reale e VRAM non disponibile.
+- [x] Preparare Windows 1.0.4, verificare integrità e nuovo download nel browser, aggiornare il collegamento permanente; resta la prova hardware su Windows.
+
 - [x] Separare CPU, GPU e RAM in tre moduli quadrati indipendenti; migrare i layout precedenti senza perdere data e ora.
 - [x] Verificare quadrati da 100 px adattivi, chiusura/riapertura indipendente, persistenza, spostamento GPU, orientamenti e schermo stretto; 52 test automatici superati.
 - [x] Sostituire il tachimetro LAN con grafico a picchi bianco su fondo rosso scuro e griglia, mantenendo il modulo quadrato adattivo.
@@ -17,7 +20,7 @@
 - [x] Aggiungere Desktop Virtuali 1x1 con nove pulsanti, scorciatoie Windows e simulazione web.
 - [x] Scritta finale gialla RGB 255,255,0 e blu al passaggio del puntatore; verificare a schermo.
 - [x] Sfondo del grafico LAN nero come gli altri moduli, con griglia rossa e tracce leggibili; verificare a schermo.
-- [ ] Confermare i nove comandi nativi su Windows: richiede un nuovo pacchetto con queste modifiche e prova su PC reale; lo ZIP 1.0.3 resta invariato.
+- [ ] Confermare i nove comandi nativi su Windows: inclusi nello ZIP 1.0.4, attende prova su PC reale.
 
 - [x] Correggere e verificare misure esatte: singoli 100×100, Stream Deck 200×100, Dischi & Temp 200×200 in entrambi gli orientamenti.
 - [x] Bordo azzurro aderente ai moduli: trascinando la finestra crescono insieme moduli e testi in proporzione (3 colonne in Verticale, 2 righe in Orizzontale), Default riporta a 100×100; 67 test superati e verifica a schermo.

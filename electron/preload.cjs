@@ -1,5 +1,17 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
+// Keep cloud-backed assistance and Google sign-in in the system browser.
+document.addEventListener("click", (event) => {
+  const anchor = event.target?.closest?.("a[href]");
+  if (!anchor) return;
+  const url = new URL(anchor.href);
+  if (url.origin === window.location.origin && (url.pathname === "/support" || url.pathname.startsWith("/support/"))) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    void ipcRenderer.invoke("xc:open-external", `https://monitor.apprentice.technology${url.pathname}${url.search}`);
+  }
+}, true);
+
 contextBridge.exposeInMainWorld("xc", {
   isElectron: true,
   getSettings: () => ipcRenderer.invoke("xc:get-settings"),

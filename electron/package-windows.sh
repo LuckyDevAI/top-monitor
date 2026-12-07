@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 STAGE="$(mktemp -d /tmp/topmonitor-windows.XXXXXX)"
 bunx vite build --config electron/build.config.ts
 mkdir -p "$STAGE/app"
-cp electron/main.cjs electron/preload.cjs electron/windows-telemetry.cjs electron/windows-shortcuts.cjs electron/package.json "$STAGE/app/"
+cp electron/main.cjs electron/preload.cjs electron/windows-telemetry.cjs electron/windows-shortcuts.cjs electron/hardware-startup.cjs electron/package.json "$STAGE/app/"
 cp -r dist "$STAGE/app/dist"
 printf '{"type":"module"}\n' > "$STAGE/app/dist/package.json"
 printf 'export { default } from "./server.js";\n' > "$STAGE/app/dist/server/index.mjs"

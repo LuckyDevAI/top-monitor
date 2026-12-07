@@ -47,7 +47,7 @@ export function GpuTile({ gpu, ...props }: CommonProps & { gpu: TelemetrySnapsho
         <span className="text-[9px] font-semibold leading-3 tabular-nums-mono">GPU / {formatSensorClock(props.isElectron ? gpu.clockGhz : null)}</span>
         <div className="flex items-end justify-between tabular-nums-mono"><span className="text-base font-bold leading-none">{gpu.loadPercent}%</span><span className={`text-[8px] ${tempClass}`}>{gpu.tempC === null ? "—°C" : `${gpu.tempC}°C`}</span></div>
         <BatteryCapsuleGauge percent={gpu.loadPercent} tone={tone} ariaLabel={`GPU ${gpu.loadPercent}%`} />
-        <span className="truncate text-[7px] leading-[9px] text-muted-foreground tabular-nums-mono">VRAM {gpu.vramUsedGb.toFixed(1)}/{gpu.vramTotalGb.toFixed(1)} GB</span>
+        <span className="truncate text-[7px] leading-[9px] text-muted-foreground tabular-nums-mono">VRAM {gpu.vramTotalGb > 0 ? `${gpu.vramUsedGb.toFixed(1)}/${gpu.vramTotalGb.toFixed(1)} GB` : "— GB"}</span>
         <span className="truncate text-[7px] leading-[9px]" title={gpu.name}>{gpu.name}</span>
       </div>
     </ComputeFrame>

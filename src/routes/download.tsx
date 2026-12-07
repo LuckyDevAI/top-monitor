@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Download, ExternalLink, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MONITOR_WEB_URL, WINDOWS_DOWNLOAD_URL } from "@/lib/desktop-release";
+import { MONITOR_WEB_URL, WINDOWS_DOWNLOAD_PATH } from "@/lib/desktop-release";
 import { WINDOWS_RELEASE } from "@/lib/windows-release";
 
 export const Route = createFileRoute("/download")({
@@ -30,7 +30,7 @@ function DownloadsPage() {
           <h2 className="flex items-center gap-2 text-xl font-semibold"><Monitor className="size-5 text-primary" />Windows 10 / 11 · 64 bit</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">Letture native dell'hardware, aggiornate ogni 5 secondi. CPU, GPU e RAM separate, grafico LAN e disposizioni personalizzabili.</p>
           {WINDOWS_RELEASE ? <>
-            <Button asChild className="w-full sm:w-auto"><a href={WINDOWS_DOWNLOAD_URL}><Download />Scarica per Windows 10/11</a></Button>
+            <Button asChild className="w-full sm:w-auto"><a href={WINDOWS_DOWNLOAD_PATH}><Download />Scarica per Windows 10/11</a></Button>
             <p className="text-xs text-muted-foreground">Versione {WINDOWS_RELEASE.version} · ZIP · {Math.round(WINDOWS_RELEASE.sizeBytes / 1048576)} MB</p>
             <ol className="list-inside list-decimal space-y-2 text-sm text-muted-foreground"><li>Estrai tutto lo ZIP in una cartella nuova.</li><li>Avvia TOP-MONITOR.exe.</li><li>Completa la guida al primo avvio.</li></ol>
             <p className="text-xs leading-relaxed text-muted-foreground">Il programma non è firmato: Windows può mostrare un avviso sull'autore. Le letture dipendono dai sensori accessibili sul PC. La verifica su un PC Windows reale resta necessaria.</p>

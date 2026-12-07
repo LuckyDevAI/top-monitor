@@ -15,6 +15,7 @@ const si = require("systeminformation");
 const ical = require("node-ical");
 const sensors = require("./sensors");
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
+const { createHardwareStartup } = require("./hardware-startup.cjs");
 
 const store = new Store({
   name: "top-monitor-settings",
@@ -79,6 +80,8 @@ let latestDiskIo = { active: false, totalReadMbPerSec: 0, totalWriteMbPerSec: 0,
 let latestSmart = [];
 let smartCounter = 0;
 let cachedStaticInfo = null;
+let latestTelemetry = null;
+let pollInFlight = false;
 
 function startDiskIoWorker() {
   if (diskIoWorker || !store.get("diskIoEnabled")) return;
@@ -260,7 +263,7 @@ function queryWindowsNetwork() {
   });
 }
 
-async function collectTelemetry() {
+async function queryStaticHardware() {
   if (!cachedStaticInfo) {
     const [cpuInfo, gpuInfo] = await Promise.all([
       si.cpu(),
@@ -269,12 +272,16 @@ async function collectTelemetry() {
     const primaryGpu = gpuInfo.controllers?.[0];
     cachedStaticInfo = {
       cpuName: `${cpuInfo.manufacturer} ${cpuInfo.brand}`.trim(),
-      cores: cpuInfo.physicalCores || cpuInfo.cores || 4,
-      threads: cpuInfo.cores || 8,
+      cores: cpuInfo.physicalCores || cpuInfo.cores || 1,
+      threads: cpuInfo.cores || 1,
       gpuName: primaryGpu?.model || "Windows GPU",
-      vramTotalGb: primaryGpu?.vram ? Number((primaryGpu.vram / 1024).toFixed(1)) : 8,
+      vramTotalGb: primaryGpu?.vram ? Number((primaryGpu.vram / 1024).toFixed(1)) : 0,
     };
   }
+}
+
+async function collectTelemetry() {
+  await queryStaticHardware();
 
   const activeIface = process.platform === "win32" ? null : await si.networkInterfaceDefault();
   const [load, speed, mem, network, graphics, netIfaces] = await Promise.all([
@@ -314,6 +321,16 @@ async function collectTelemetry() {
 
   const usedGb = Number(((mem.total - mem.available) / 1073741824).toFixed(1));
   const totalGb = Number((mem.total / 1073741824).toFixed(1));
+  store.set("hardwareAutoDetected", true);
+  store.set("simulatedHardware", {
+    cpuName: cachedStaticInfo.cpuName,
+    cpuCores: cachedStaticInfo.cores,
+    cpuThreads: cachedStaticInfo.threads,
+    gpuName: cachedStaticInfo.gpuName,
+    gpuVramTotalGb: cachedStaticInfo.vramTotalGb,
+    ramTotalGb: totalGb,
+    networkInterfaceName: Array.isArray(network) ? activeIface || "LAN —" : network.interfaceName,
+  });
 
   return {
     timestamp: Date.now(),
@@ -362,12 +379,15 @@ function schedulePolling() {
   if (pollTimer) clearInterval(pollTimer);
   const intervalMs = isWindowVisible ? 5000 : 10000;
   pollTimer = setInterval(async () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (pollInFlight || !mainWindow || mainWindow.isDestroyed()) return;
+    pollInFlight = true;
     try {
-      const snap = await collectTelemetry();
+      const snap = latestTelemetry = await collectTelemetry();
       mainWindow.webContents.send("xc:telemetry", snap);
     } catch {
       // ignore transient telemetry errors
+    } finally {
+      pollInFlight = false;
     }
   }, intervalMs);
 }
@@ -463,8 +483,18 @@ function createTray() {
   });
 }
 
+const ensureHardwareReady = createHardwareStartup({
+  scanHardware: queryStaticHardware,
+  scanDisks: queryWindowsDisks,
+  primeNetwork: () => process.platform === "win32" ? queryWindowsNetwork() : Promise.resolve(),
+  collectTelemetry: async () => latestTelemetry = await collectTelemetry(),
+});
+
 function registerIpc() {
-  ipcMain.handle("xc:get-settings", () => store.store);
+  ipcMain.handle("xc:get-settings", async () => {
+    await ensureHardwareReady();
+    return store.store;
+  });
   ipcMain.handle("xc:save-settings", async (_ev, patch) => {
     const next = { ...store.store, ...patch };
     if (patch.enabledModules) {
@@ -491,7 +521,10 @@ function registerIpc() {
     return store.store;
   });
 
-  ipcMain.handle("xc:get-telemetry", () => collectTelemetry());
+  ipcMain.handle("xc:get-telemetry", async () => {
+    await ensureHardwareReady();
+    return latestTelemetry;
+  });
   ipcMain.handle("xc:refresh-disks", () => queryWindowsDisks());
   ipcMain.handle("xc:open-drive", async (_ev, letter) => {
     if (!/^[A-Za-z]:$/.test(letter)) return { ok: false };
@@ -569,16 +602,16 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     registerIpc();
-    createWindow();
-    createTray();
-    await queryWindowsDisks();
-    setInterval(() => void queryWindowsDisks(), 30000);
-    if (store.get("diskIoEnabled")) startDiskIoWorker();
     if (store.get("advancedSensors")) {
       void sensors.startSidecar({
         preferScheduledTask: Boolean(store.get("sensorsWithoutUac")),
       });
     }
+    await ensureHardwareReady();
+    createWindow();
+    createTray();
+    setInterval(() => void queryWindowsDisks(), 30000);
+    if (store.get("diskIoEnabled")) startDiskIoWorker();
     schedulePolling();
   });
 

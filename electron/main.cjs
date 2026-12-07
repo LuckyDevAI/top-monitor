@@ -17,6 +17,7 @@ const {
 } = require("./windows-telemetry.cjs");
 
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
+const { createHardwareStartup } = require("./hardware-startup.cjs");
 
 const PORT = 20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
 const HOST = `127.0.0.1:${PORT}`;
@@ -80,6 +81,7 @@ let pollTickCount = 0;
 let latestDisks = [];
 let latestSmart = [];
 let staticWindowsHw = null;
+let latestTelemetry = null;
 const windowsDiskIoTracker = createDiskIoTracker();
 let prevCpuTimes = null;
 let prevNetSample = null;
@@ -356,7 +358,7 @@ async function buildTelemetry() {
     };
   }
 
-  if (!settings.hardwareAutoDetected && cpu.name && totalMemGb > 0) {
+  if (cpu.name && totalMemGb > 0) {
     saveSettings({
       hardwareAutoDetected: true,
       simulatedHardware: {
@@ -406,6 +408,10 @@ async function fileResponse(file, range) {
 let appServer;
 async function respond(req) {
   const url = new URL(req.url, `http://${HOST}`);
+  // Support and managed sign-in require the published server, never local secrets.
+  if (url.pathname === "/support" || url.pathname.startsWith("/support/")) {
+    return Response.redirect(`https://monitor.apprentice.technology${url.pathname}${url.search}`, 302);
+  }
   const file = path.join(CLIENT, decodeURIComponent(url.pathname));
   if (file.startsWith(CLIENT + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
     return fileResponse(file, req.headers.range);
@@ -480,6 +486,12 @@ function createWindow() {
     },
   });
   mainWindow.loadURL(`http://${HOST}/`);
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    if (url.startsWith("https://monitor.apprentice.technology/support")) {
+      event.preventDefault();
+      void shell.openExternal(url);
+    }
+  });
   mainWindow.on("close", (event) => {
     if (!isQuitting && settings.minimizeToTray && tray) {
       event.preventDefault();
@@ -494,7 +506,7 @@ function createWindow() {
       if (pollTickCount % DISK_REFRESH_TICKS === 0) {
         void queryDisks();
       }
-      const snapshot = await buildTelemetry();
+      const snapshot = latestTelemetry = await buildTelemetry();
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send("xc:telemetry", snapshot);
       }
@@ -513,9 +525,25 @@ function createWindow() {
   }, TELEMETRY_POLL_MS);
 }
 
-ipcMain.handle("xc:get-settings", () => settings);
+const ensureHardwareReady = createHardwareStartup({
+  scanHardware: async () => {
+    sampleCpuPercent();
+    if (process.platform === "win32") staticWindowsHw = await queryWindowsStaticHardware();
+  },
+  scanDisks: queryDisks,
+  primeNetwork: () => process.platform === "win32" ? queryWindowsNetwork() : Promise.resolve(),
+  collectTelemetry: async () => latestTelemetry = await buildTelemetry(),
+});
+
+ipcMain.handle("xc:get-settings", async () => {
+  await ensureHardwareReady();
+  return settings;
+});
 ipcMain.handle("xc:save-settings", (_e, patch) => saveSettings(patch || {}));
-ipcMain.handle("xc:get-telemetry", () => buildTelemetry());
+ipcMain.handle("xc:get-telemetry", async () => {
+  await ensureHardwareReady();
+  return latestTelemetry;
+});
 ipcMain.handle("xc:refresh-disks", () => queryDisks());
 ipcMain.handle("xc:open-drive", async (_e, letter) => {
   const target = process.platform === "win32" && /^[A-Za-z]:$/.test(letter) ? `${letter}\\` : letter;
@@ -616,13 +644,9 @@ app.on("before-quit", () => {
 app.on("window-all-closed", () => {
   if (isQuitting || !tray) app.quit();
 });
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   loadSettings();
-  if (process.platform === "win32") {
-    void queryWindowsStaticHardware().then((hw) => { staticWindowsHw = hw; });
-    void queryWindowsNetwork();
-  }
-  void queryDisks();
+  await ensureHardwareReady();
   setupTray();
   server.once("error", (error) => {
     dialog.showErrorBox(app.getName(), `Could not start: port ${PORT} is in use (${error.code}).`);
