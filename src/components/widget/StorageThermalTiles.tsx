@@ -145,8 +145,8 @@ export function DisksTile({
   const pairedDisks = pairDisksWithSmart(disks, smartEnabled ? smartDrives : []);
 
   return (
-    <section className="widget-tile flex h-full min-w-0 flex-col justify-start gap-1.5 p-1.5">
-      <div className="flex items-center justify-between gap-1">
+    <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col justify-start gap-1.5 overflow-hidden p-1.5">
+      <div className="flex shrink-0 items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           <HardDrive className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="truncate">{t.modules.disks}</span>
@@ -187,7 +187,10 @@ export function DisksTile({
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col justify-center gap-1">
+      <div
+        data-disk-list="true"
+        className="flex min-h-0 flex-1 flex-col justify-start gap-1 overflow-y-auto overflow-x-hidden pr-0.5 overscroll-contain"
+      >
         {pairedDisks.map(({ disk, smart }) => {
           const severity = getDiskUsageSeverity(disk.usedPercent);
           const diskTone: SensorTone =
@@ -214,7 +217,7 @@ export function DisksTile({
               key={disk.letter}
               type="button"
               onClick={() => onOpenDrive(disk.letter)}
-              className="group flex w-full items-center gap-1.5 rounded-lg bg-secondary/40 px-1.5 py-1 text-left transition-colors hover:bg-secondary/80"
+              className="group flex w-full shrink-0 items-center gap-1.5 rounded-lg bg-secondary/40 px-1.5 py-1 text-left transition-colors hover:bg-secondary/80"
             >
               <PieStorageChart percent={disk.usedPercent} tone={diskTone} size={22} />
               <div className="min-w-0 flex-1">

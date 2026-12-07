@@ -23,3 +23,4 @@
 - [x] Nome scheda di rete visibile in massimo 20 caratteri su una riga («Ethernet · PCIe 5GbE»), nome completo nel tooltip; test e verifica a schermo.
 - [x] Calendario 1 colonna × 2 righe: avviso Aggiungi calendario senza ICS, agenda di 1, 3 o 7 giorni e soli primi 5 eventi anche su più giorni; 72 test superati e flusso verificato a schermo.
 - [x] Scritta finale «FREE FOR YOU • APPRENTICE.TECHNOLOGY» con punto separatore giallo e linee gialle a sinistra e a destra, nel monitor e nella pagina download; verifica a schermo.
+- [x] Zero sovrapposizioni e sforamenti: ogni modulo resta confinato nella propria area, Dischi e Stream Deck scorrono internamente; verifica a schermo con cinque/dieci righe disco, da 327 a 800 px, Verticale, Orizzontale e anteprima 521 px; 73 test superati.

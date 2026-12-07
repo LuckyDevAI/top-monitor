@@ -22,7 +22,7 @@ export function SortableModule({ id, span, label, orientation = "vertical", tile
   const rowSpan = getModuleRowSpan(id);
   return (
     <div ref={setNodeRef} data-module-id={id} data-module-size={span}
-      className={`app-no-drag relative min-w-0 ${isHorizontal ? "shrink-0" : ""} ${id === "analogClock" ? "self-start" : "self-start [&>div>section>div:first-child]:pl-3"} ${isDragging ? "z-30 opacity-70 ring-2 ring-primary" : ""}`}
+      className={`app-no-drag relative min-h-0 min-w-0 overflow-hidden ${isHorizontal ? "shrink-0" : ""} ${id === "analogClock" ? "self-start" : "self-start [&>div>section>div:first-child]:pl-3"} ${isDragging ? "z-30 opacity-70 ring-2 ring-primary" : ""}`}
       style={{
         width, height,
         gridColumn: gridCol ? `${gridCol} / span ${span}` : `span ${span}`,
@@ -31,7 +31,7 @@ export function SortableModule({ id, span, label, orientation = "vertical", tile
       }}>
       <div
         data-module-scale={scale}
-        className="origin-top-left"
+        className="origin-top-left overflow-hidden"
         style={{ width: base.width, height: base.height, transform: `scale(${scale})` }}
       >
         {children}

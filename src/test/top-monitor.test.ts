@@ -374,6 +374,38 @@ describe("TOP MONITOR core rules", () => {
     }
   });
 
+  it("keeps the reported Calendar, five-disk, Virtual Desktops and Stream Deck layout apart at every scale", () => {
+    const ids = ["calendar", "disks", "virtualDesktops", "streamDeck"] as const;
+    const layout = getVerticalLayout([...ids], 3);
+    expect(layout.placements.get("calendar")).toMatchObject({ row: 1, col: 1, span: 1, rowSpan: 2 });
+    expect(layout.placements.get("disks")).toMatchObject({ row: 1, col: 2, span: 2, rowSpan: 2 });
+    expect(layout.placements.get("virtualDesktops")).toMatchObject({ row: 3, col: 1, span: 1, rowSpan: 1 });
+    expect(layout.placements.get("streamDeck")).toMatchObject({ row: 3, col: 2, span: 2, rowSpan: 1 });
+
+    for (const tileSize of [100, 159, 165, 300]) {
+      const rects = ids.map((id) => {
+        const placement = layout.placements.get(id)!;
+        const dimensions = getModuleDimensions(id, tileSize);
+        return {
+          id,
+          left: (placement.col - 1) * (tileSize + 6),
+          top: (placement.row - 1) * (tileSize + 6),
+          right: (placement.col - 1) * (tileSize + 6) + dimensions.width,
+          bottom: (placement.row - 1) * (tileSize + 6) + dimensions.height,
+        };
+      });
+      for (let first = 0; first < rects.length; first += 1) {
+        for (let second = first + 1; second < rects.length; second += 1) {
+          const a = rects[first]!;
+          const b = rects[second]!;
+          const overlapWidth = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const overlapHeight = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          expect(overlapWidth > 0 && overlapHeight > 0, `${a.id} overlaps ${b.id} at ${tileSize}px`).toBe(false);
+        }
+      }
+    }
+  });
+
   it("splits the horizontal layout into the two default rows keeping the saved order", () => {
     const seven = MODULE_ORDER.slice(0, 7);
     const single = getHorizontalLayout(seven);

@@ -241,8 +241,8 @@ export function StreamDeckTile({
   };
 
   return (
-    <section className="widget-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5">
-      <div className="flex items-center justify-between gap-1">
+    <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col justify-between gap-1 overflow-hidden p-1.5">
+      <div className="flex shrink-0 items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           <Volume2 className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
           <span className="truncate">{t.modules.streamDeck}</span>
@@ -257,7 +257,7 @@ export function StreamDeckTile({
         </div>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
         <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
@@ -316,7 +316,7 @@ export function StreamDeckTile({
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-1">
+      <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-3 content-start gap-1 overflow-y-auto overflow-x-hidden pr-0.5 overscroll-contain">
         {buttons.map((btn) => (
           <div key={btn.id} className="group relative min-w-0">
             <button
