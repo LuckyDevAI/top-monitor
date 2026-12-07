@@ -100,13 +100,14 @@ export interface TelemetrySnapshot {
   cpu: {
     name: string;
     loadPercent: number;
-    clockGhz: number;
+    clockGhz: number | null;
     cores: number;
     threads: number;
   };
   gpu: {
     name: string;
     loadPercent: number;
+    clockGhz?: number | null;
     vramUsedGb: number;
     vramTotalGb: number;
     tempC: number | null;

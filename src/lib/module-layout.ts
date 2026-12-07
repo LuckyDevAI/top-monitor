@@ -14,7 +14,7 @@ export interface ModuleLayoutHistory {
 export function normalizeOrder(value: unknown): ModuleId[] {
   const known = new Set<string>(MODULE_ORDER);
   const ids = Array.isArray(value)
-    ? value.filter((id): id is ModuleId => typeof id === "string" && known.has(id))
+    ? value.map((id) => id === "gpu" ? "cpu" : id).filter((id): id is ModuleId => typeof id === "string" && known.has(id))
     : [];
   return [...new Set([...ids, ...MODULE_ORDER])];
 }

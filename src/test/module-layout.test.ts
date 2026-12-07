@@ -13,7 +13,7 @@ describe("module layout history", () => {
     const next = moveModule(MODULE_ORDER, "cpu", "clock");
     expect(next[0]).toBe("cpu");
     expect(next[1]).toBe("clock");
-    expect(new Set(next).size).toBe(11);
+    expect(new Set(next).size).toBe(10);
   });
 
   it("remembers precisely the last 10 positions including the current one with date and time", () => {
@@ -52,15 +52,22 @@ describe("module layout history", () => {
   it("discards the forward branch on a new move but does not duplicate unchanged positions", () => {
     let history = normalizeLayoutHistory(null);
     history = recordLayout(history, moveModule(MODULE_ORDER, "cpu", "clock"), 1000);
-    history = recordLayout({ ...history, index: 0 }, moveModule(MODULE_ORDER, "gpu", "clock"), 2000);
+    history = recordLayout({ ...history, index: 0 }, moveModule(MODULE_ORDER, "network", "clock"), 2000);
     expect(history.entries).toHaveLength(2);
-    expect(history.entries[1]?.order[0]).toBe("gpu");
+    expect(history.entries[1]?.order[0]).toBe("network");
     expect(history.entries[1]?.savedAt).toBe(2000);
     expect(recordLayout(history, history.entries[1]?.order ?? [], 3000)).toBe(history);
   });
 
+  it("merges legacy CPU and GPU positions without losing other modules", () => {
+    const order = normalizeOrder(["gpu", "clock", "cpu", "network"]);
+    expect(order.slice(0, 3)).toEqual(["cpu", "clock", "network"]);
+    expect(order.filter((id) => id === "cpu")).toHaveLength(1);
+    expect(order).not.toContain("gpu");
+  });
+
   it("migrates legacy array-only history and invalid stored module orders safely", () => {
-    expect(normalizeOrder(["cpu", "cpu", "removed"])).toHaveLength(11);
+    expect(normalizeOrder(["cpu", "cpu", "removed"])).toHaveLength(10);
     expect(normalizeOrder(["cpu", "cpu", "removed"])[0]).toBe("cpu");
     expect(normalizeLayoutHistory({ entries: [], index: 99 }).index).toBe(0);
     const legacy = normalizeLayoutHistory({ entries: [MODULE_ORDER, moveModule(MODULE_ORDER, "cpu", "clock")], index: 1 });

@@ -29,7 +29,7 @@ export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   clock: 1,
   analogClock: 1,
   weather: 1,
-  cpu: 1,
+  cpu: 2,
   gpu: 1,
   network: 1,
   thermals: 1,

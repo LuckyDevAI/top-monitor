@@ -316,12 +316,13 @@ async function collectTelemetry() {
     cpu: {
       name: cachedStaticInfo.cpuName,
       loadPercent: Math.round(load.currentLoad || 0),
-      clockGhz: Number((speed.avg || 0).toFixed(2)),
+      clockGhz: speed.avg > 0 ? speed.avg : null,
       cores: cachedStaticInfo.cores,
       threads: cachedStaticInfo.threads,
     },
     gpu: {
       name: cachedStaticInfo.gpuName,
+      clockGhz: primaryGpu?.clockCore > 0 ? primaryGpu.clockCore / 1000 : null,
       loadPercent: Math.round(primaryGpu?.utilizationGpu || sidecarSensors?.gpuLoad || 0),
       vramUsedGb: primaryGpu?.memoryUsed
         ? Number((primaryGpu.memoryUsed / 1024).toFixed(1))

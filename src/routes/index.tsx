@@ -36,7 +36,7 @@ import {
 import { parseIcsEvents } from "@/lib/formatters";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
 import { AnalogClockTile } from "@/components/widget/AnalogClockTile";
-import { CpuTile, GpuTile } from "@/components/widget/ComputeTiles";
+import { ComputeTile } from "@/components/widget/ComputeTiles";
 import { NetworkTile } from "@/components/widget/NetworkTile";
 import {
   DiskIoTile,
@@ -90,7 +90,6 @@ function TopMonitorPage() {
   const [settings, setSettings] = useState<WidgetSettings>(() => createDefaultSettings());
   const [telemetry, setTelemetry] = useState<TelemetrySnapshot | null>(null);
   const [isElectron, setIsElectron] = useState(false);
-  const [cpuHist, setCpuHist] = useState<number[]>([]);
   const [dlHist, setDlHist] = useState<number[]>([]);
   const [ulHist, setUlHist] = useState<number[]>([]);
   const [events, setEvents] = useState<CalendarEventItem[]>([]);
@@ -131,7 +130,6 @@ function TopMonitorPage() {
     });
     unsub = xc.onTelemetry((snap) => {
       setTelemetry(snap);
-      setCpuHist((prev) => [...prev.slice(-(HISTORY_LIMIT - 1)), snap.cpu.loadPercent]);
       setDlHist((prev) => [...prev.slice(-(HISTORY_LIMIT - 1)), snap.network.downloadKbPerSec]);
       setUlHist((prev) => [...prev.slice(-(HISTORY_LIMIT - 1)), snap.network.uploadKbPerSec]);
     });
@@ -306,8 +304,8 @@ function TopMonitorPage() {
   const isHorizontal = layoutOrientation === "horizontal";
   const layoutHistory = normalizeLayoutHistory(settings.layoutHistory);
   const moduleOrder = layoutHistory.entries[layoutHistory.index]?.order ?? MODULE_ORDER;
-  const activeModules = moduleOrder.filter((id) => settings.enabledModules[id]);
-  const closedModules = moduleOrder.filter((id) => !settings.enabledModules[id]);
+  const activeModules = moduleOrder.filter((id) => id === "cpu" ? settings.enabledModules.cpu || settings.enabledModules.gpu : settings.enabledModules[id]);
+  const closedModules = moduleOrder.filter((id) => id === "cpu" ? !settings.enabledModules.cpu && !settings.enabledModules.gpu : !settings.enabledModules[id]);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
     const updated = await getXcBridge().saveSettings(patch);
@@ -316,7 +314,7 @@ function TopMonitorPage() {
 
   const toggleModule = (id: ModuleId, enabled: boolean) => {
     void updateSettings({
-      enabledModules: { ...settings.enabledModules, [id]: enabled },
+      enabledModules: { ...settings.enabledModules, [id]: enabled, ...(id === "cpu" ? { gpu: enabled } : {}) },
     });
   };
 
@@ -663,20 +661,14 @@ function TopMonitorPage() {
                       );
                     } else if (id === "cpu" && telemetry) {
                       content = (
-                        <CpuTile
+                        <ComputeTile
                           lang={settings.language}
                           cpu={telemetry.cpu}
-                          history={cpuHist}
-                          onCollapse={() => toggleModule("cpu", false)}
-                        />
-                      );
-                    } else if (id === "gpu" && telemetry) {
-                      content = (
-                        <GpuTile
-                          lang={settings.language}
                           gpu={telemetry.gpu}
                           ram={telemetry.ram}
-                          onCollapse={() => toggleModule("gpu", false)}
+                          isElectron={isElectron}
+                          stacked={span === 1}
+                          onCollapse={() => toggleModule("cpu", false)}
                         />
                       );
                     } else if (id === "network" && telemetry) {
@@ -768,7 +760,7 @@ function TopMonitorPage() {
                         id={id}
                         span={span}
                         orientation={layoutOrientation}
-                        tileSize={horizontalTileSize}
+                        tileSize={isHorizontal ? horizontalTileSize : squareRowHeight}
                         label={`${settings.language === "it" ? "Sposta" : "Move"} ${t.modules[id]}`}
                       >
                         {content}

@@ -111,7 +111,7 @@ describe("TOP MONITOR core rules", () => {
   });
 
   it("assigns 1-square and 2-square module sizes and adapts columns to widget width", () => {
-    expect(MODULE_TILE_SIZE.cpu).toBe(1);
+    expect(MODULE_TILE_SIZE.cpu).toBe(2);
     expect(MODULE_TILE_SIZE.network).toBe(1);
     expect(MODULE_TILE_SIZE.analogClock).toBe(1);
     expect(MODULE_TILE_SIZE.gpu).toBe(1);
@@ -147,10 +147,11 @@ describe("TOP MONITOR core rules", () => {
   it("unifies Disks+SMART and GPU+RAM into single compact modules", () => {
     expect(MODULE_ORDER).toContain("disks");
     expect(MODULE_ORDER as string[]).not.toContain("smart");
-    expect(MODULE_ORDER).toContain("gpu");
+    expect(MODULE_ORDER).toContain("cpu");
+    expect(MODULE_ORDER).not.toContain("gpu");
     expect(MODULE_ORDER as string[]).not.toContain("ram");
     expect(MODULE_ORDER).toContain("analogClock");
-    expect(MODULE_ORDER).toHaveLength(11);
+    expect(MODULE_ORDER).toHaveLength(10);
   });
 
   it("pairs SMART drive type and temperature inline with each fixed disk and skips removable USB drives", () => {

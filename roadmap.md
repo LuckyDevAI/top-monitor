@@ -33,3 +33,6 @@
 - [x] Personalizzare i modelli hardware mostrati nella simulazione web dalle Impostazioni
 - [x] Integrare Guida rapida all'avvio, FAQ IT/EN (con clausola cancellazione senza rimborso), modulo contatti protetto su Lovable Cloud (`support_tickets`) e chatbot AI con conversazioni multiple salvate su database Cloud (`/support/$threadId`)
 - [x] Rilevare automaticamente l'hardware del dispositivo al primo avvio (desktop Windows nativo + browser WebGL/hardwareConcurrency/deviceMemory con pulsante di rilevamento in Impostazioni)
+
+- [x] Unificare CPU/GPU/RAM in modulo doppio e mostrare GHz riportati dai sensori, senza valori web inventati.
+- [x] Verificare migrazione layout, frequenze, modulo adattivo e test: 48 test; browser grande/stretto, riduzione/riapertura e frequenze desktop con letture di prova. Rilevamento sul PC Windows non verificato; pacchetti desktop non rigenerati in questa richiesta.

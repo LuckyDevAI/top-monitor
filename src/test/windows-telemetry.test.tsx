@@ -6,8 +6,10 @@ import { DisksTile } from "@/components/widget/StorageThermalTiles";
 const require = createRequire(import.meta.url);
 const winTelemetry = require("../../electron/windows-telemetry.cjs") as {
   TELEMETRY_POLL_MS: number;
+  mhzToGhz: (value: unknown) => number | null;
   normalizeBusType: (bus: string, media: string) => "NVMe" | "SATA" | "SSD" | "HDD";
   parseNvidiaSmiCsv: (stdout: string) => {
+    clockGhz: number | null;
     name: string;
     loadPercent: number;
     vramUsedGb: number;
@@ -39,6 +41,12 @@ const winTelemetry = require("../../electron/windows-telemetry.cjs") as {
 };
 
 describe("Windows native telemetry (electron/windows-telemetry.cjs)", () => {
+  it("converts measured MHz to GHz without guessing missing clocks", () => {
+    expect(winTelemetry.mhzToGhz(3500)).toBe(3.5);
+    expect(winTelemetry.mhzToGhz(2475)).toBe(2.475);
+    for (const value of [null, undefined, 0, -1, "[N/A]"]) expect(winTelemetry.mhzToGhz(value)).toBeNull();
+  });
+
   it("polls telemetry every 5 seconds (5000 ms)", () => {
     expect(winTelemetry.TELEMETRY_POLL_MS).toBe(5000);
   });
@@ -46,7 +54,7 @@ describe("Windows native telemetry (electron/windows-telemetry.cjs)", () => {
   it("parses nvidia-smi CSV and selects the discrete GPU with largest VRAM", () => {
     const csv = [
       "NVIDIA Quadro T400, 5, 512, 2048, 39",
-      "NVIDIA GeForce RTX 4070 SUPER, 34, 3072, 12288, 52",
+      "NVIDIA GeForce RTX 4070 SUPER, 34, 3072, 12288, 52, 2475",
     ].join("\n");
     expect(winTelemetry.parseNvidiaSmiCsv(csv)).toEqual({
       name: "NVIDIA GeForce RTX 4070 SUPER",
@@ -54,6 +62,7 @@ describe("Windows native telemetry (electron/windows-telemetry.cjs)", () => {
       vramUsedGb: 3,
       vramTotalGb: 12,
       tempC: 52,
+      clockGhz: 2.475,
     });
 
     expect(winTelemetry.parseNvidiaSmiCsv("NVIDIA GeForce RTX 4060, [N/A], 1024, 8192, [N/A]")).toEqual({
@@ -62,6 +71,7 @@ describe("Windows native telemetry (electron/windows-telemetry.cjs)", () => {
       vramUsedGb: 1,
       vramTotalGb: 8,
       tempC: null,
+      clockGhz: null,
     });
   });
 

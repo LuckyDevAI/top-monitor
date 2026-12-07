@@ -221,12 +221,13 @@ function createBrowserSimulator(): XcApi {
       cpu: {
         name: hw.cpuName,
         loadPercent: Math.round(cpuLoad),
-        clockGhz: Number((3.8 + (cpuLoad / 100) * 1.6).toFixed(2)),
+        clockGhz: null,
         cores: hw.cpuCores,
         threads: hw.cpuThreads,
       },
       gpu: {
         name: hw.gpuName,
+        clockGhz: null,
         loadPercent: Math.round(gpuLoad),
         vramUsedGb: vramUsed,
         vramTotalGb: hw.gpuVramTotalGb,

@@ -144,7 +144,7 @@ function sampleCpuPercent() {
   return {
     name: staticWindowsHw?.cpu?.name || (first ? first.model.trim() : "CPU"),
     loadPercent: load,
-    clockGhz: first && first.speed ? Number((first.speed / 1000).toFixed(2)) : (staticWindowsHw?.cpu?.maxClockGhz || 0),
+    clockGhz: process.platform === "win32" ? null : (first && first.speed > 0 ? first.speed / 1000 : null),
     cores: staticWindowsHw?.cpu?.cores || cpus.length || 1,
     threads: staticWindowsHw?.cpu?.threads || cpus.length || 1,
   };
@@ -300,6 +300,7 @@ async function buildTelemetry() {
     vramUsedGb: 0,
     vramTotalGb: 0,
     tempC: null,
+    clockGhz: null,
   };
   let thermals = { cpuTempC: null, gpuTempC: null, fans: [] };
   let diskIo = { active: settings.diskIoEnabled, totalReadMbPerSec: 0, totalWriteMbPerSec: 0, drives: [] };
@@ -319,6 +320,10 @@ async function buildTelemetry() {
         diskIoTracker: windowsDiskIoTracker,
       }),
     ]);
+    cpu.name = staticWindowsHw?.cpu?.name || cpu.name;
+    cpu.cores = staticWindowsHw?.cpu?.cores || cpu.cores;
+    cpu.threads = staticWindowsHw?.cpu?.threads || cpu.threads;
+    cpu.clockGhz = liveMetrics.cpuClockGhz;
     network = winNet;
     diskIo = liveMetrics.diskIo;
     if (nvidiaGpu) {
@@ -326,6 +331,7 @@ async function buildTelemetry() {
     } else {
       gpu = {
         name: staticWindowsHw?.gpu?.name || "Windows GPU",
+        clockGhz: null,
         loadPercent: liveMetrics.gpuLoad ?? 0,
         vramUsedGb: liveMetrics.gpuVramUsedGb ?? 0,
         vramTotalGb: staticWindowsHw?.gpu?.vramTotalGb ?? 0,

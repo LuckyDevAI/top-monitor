@@ -28,6 +28,11 @@ function normalizeBusType(busType, mediaType) {
   return "SATA";
 }
 
+function mhzToGhz(value) {
+  const mhz = Number(value);
+  return Number.isFinite(mhz) && mhz > 0 ? mhz / 1000 : null;
+}
+
 function parseNvidiaSmiCsv(stdout) {
   const lines = String(stdout || "")
     .split(/\r?\n/)
@@ -49,6 +54,7 @@ function parseNvidiaSmiCsv(stdout) {
       vramUsedGb: Number.isFinite(usedMiB) && usedMiB >= 0 ? Number((usedMiB / 1024).toFixed(1)) : 0,
       vramTotalGb: Number((totalMiB / 1024).toFixed(1)),
       tempC: Number.isFinite(tempRaw) && tempRaw > 0 && tempRaw < 130 ? Math.round(tempRaw) : null,
+      clockGhz: mhzToGhz(parts[5]),
       _totalMiB: totalMiB,
     };
     if (!best || candidate._totalMiB > best._totalMiB) best = candidate;
@@ -220,7 +226,7 @@ function queryNvidiaSmi() {
   return new Promise((resolve) => {
     execFile(
       bin,
-      ["--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu", "--format=csv,noheader,nounits"],
+      ["--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,clocks.current.graphics", "--format=csv,noheader,nounits"],
       { windowsHide: true, timeout: 3000 },
       (error, stdout) => {
         if (error) {
@@ -367,15 +373,17 @@ async function queryWindowsLiveMetrics({ includeDiskIo, includeGpuFallback, disk
         }
       } catch {}
     }
+    $cpuClockMhz = $null
+    try { $cpuClockMhz = (Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1).CurrentClockSpeed } catch {}
     $temps = @()
     try {
       $temps = @(Get-CimInstance Win32_PerfFormattedData_Counters_ThermalZoneInformation -ErrorAction SilentlyContinue | ForEach-Object { [double]$_.Temperature })
     } catch {}
-    [PSCustomObject]@{ diskIo = $diskIo; gpuLoad = $gpuLoad; gpuVramBytes = $gpuVramBytes; temps = $temps } | ConvertTo-Json -Depth 4 -Compress
+    [PSCustomObject]@{ cpuClockMhz = $cpuClockMhz; diskIo = $diskIo; gpuLoad = $gpuLoad; gpuVramBytes = $gpuVramBytes; temps = $temps } | ConvertTo-Json -Depth 4 -Compress
   `;
   const out = await runPowerShell(script, 5000);
   const emptyDiskIo = { active: includeDiskIo, totalReadMbPerSec: 0, totalWriteMbPerSec: 0, drives: [] };
-  if (!out) return { diskIo: emptyDiskIo, gpuLoad: null, gpuVramUsedGb: null, cpuTempC: null };
+  if (!out) return { diskIo: emptyDiskIo, gpuLoad: null, gpuVramUsedGb: null, cpuTempC: null, cpuClockGhz: null };
   try {
     const parsed = JSON.parse(out);
     const diskIo = includeDiskIo
@@ -384,6 +392,7 @@ async function queryWindowsLiveMetrics({ includeDiskIo, includeGpuFallback, disk
     const vramBytes = Number(parsed.gpuVramBytes);
     return {
       diskIo,
+      cpuClockGhz: mhzToGhz(parsed.cpuClockMhz),
       gpuLoad: parsed.gpuLoad !== null && parsed.gpuLoad !== undefined && Number.isFinite(Number(parsed.gpuLoad))
         ? Math.max(0, Math.min(100, Math.round(Number(parsed.gpuLoad))))
         : null,
@@ -393,11 +402,12 @@ async function queryWindowsLiveMetrics({ includeDiskIo, includeGpuFallback, disk
       cpuTempC: parseThermalKelvin(parsed.temps),
     };
   } catch {
-    return { diskIo: emptyDiskIo, gpuLoad: null, gpuVramUsedGb: null, cpuTempC: null };
+    return { diskIo: emptyDiskIo, gpuLoad: null, gpuVramUsedGb: null, cpuTempC: null, cpuClockGhz: null };
   }
 }
 
 module.exports = {
+  mhzToGhz,
   TELEMETRY_POLL_MS,
   DISK_REFRESH_TICKS,
   normalizeBusType,
