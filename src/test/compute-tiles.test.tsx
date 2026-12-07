@@ -1,0 +1,32 @@
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, expect, it } from "vitest";
+import { CpuTile, GpuTile, RamTile } from "@/components/widget/ComputeTiles";
+
+afterEach(cleanup);
+
+const cpu = { name: "CPU test", loadPercent: 36, clockGhz: 3.5, cores: 8, threads: 16 };
+const gpu = { name: "GPU test", loadPercent: 79, clockGhz: 2.475, vramUsedGb: 8, vramTotalGb: 12, tempC: 68 };
+const ram = { usedGb: 13.4, totalGb: 32, usedPercent: 42 };
+
+it("keeps CPU, GPU and RAM sensor readings in their own modules", () => {
+  const props = { lang: "it" as const, isElectron: true, onCollapse: () => {} };
+  render(<><CpuTile {...props} cpu={cpu} /><GpuTile {...props} gpu={gpu} /><RamTile {...props} ram={ram} /></>);
+  const cpuTile = within(screen.getByRole("region", { name: "CPU" }));
+  const gpuTile = within(screen.getByRole("region", { name: "GPU" }));
+  const ramTile = within(screen.getByRole("region", { name: "RAM" }));
+  expect(cpuTile.getByText("36%")).toBeInTheDocument();
+  expect(cpuTile.getByText("CPU / 3.5 GHz")).toBeInTheDocument();
+  expect(cpuTile.queryByText("79%")).not.toBeInTheDocument();
+  expect(gpuTile.getByText("79%")).toBeInTheDocument();
+  expect(gpuTile.getByText("GPU / 2.475 GHz")).toBeInTheDocument();
+  expect(gpuTile.queryByText("42%")).not.toBeInTheDocument();
+  expect(ramTile.getByText("42%")).toBeInTheDocument();
+  expect(ramTile.getByText("13.4 / 32 GB")).toBeInTheDocument();
+});
+
+it("does not expose fake real clocks in the browser modules", () => {
+  const props = { lang: "it" as const, isElectron: false, onCollapse: () => {} };
+  render(<><CpuTile {...props} cpu={cpu} /><GpuTile {...props} gpu={gpu} /></>);
+  expect(screen.getByText("CPU / — GHz")).toBeInTheDocument();
+  expect(screen.getByText("GPU / — GHz")).toBeInTheDocument();
+});

@@ -26,6 +26,7 @@ const store = new Store({
       weather: true,
       cpu: true,
       gpu: true,
+      ram: true,
       network: true,
       thermals: true,
       disks: true,

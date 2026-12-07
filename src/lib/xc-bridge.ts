@@ -53,6 +53,7 @@ export function createDefaultSettings(): WidgetSettings {
       weather: true,
       cpu: true,
       gpu: true,
+      ram: true,
       network: true,
       thermals: true,
       disks: true,

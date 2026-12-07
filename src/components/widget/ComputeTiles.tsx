@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Cpu, Gpu, MemoryStick } from "lucide-react";
 import type { Language, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getStrings } from "@/lib/i18n";
@@ -6,59 +7,63 @@ import { formatSensorClock } from "@/lib/compute-sensors";
 import { BatteryCapsuleGauge, type SensorTone, WaveFillBackdrop } from "./DigitalSensors";
 import { ModuleCollapseButton } from "./ModuleControls";
 
-export function ComputeTile({ lang, cpu, gpu, ram, isElectron, stacked = false, onCollapse }: {
-  lang: Language;
-  cpu: TelemetrySnapshot["cpu"];
-  gpu: TelemetrySnapshot["gpu"];
-  ram: TelemetrySnapshot["ram"];
-  isElectron: boolean;
-  stacked?: boolean;
-  onCollapse: () => void;
-}) {
+type CommonProps = { lang: Language; isElectron: boolean; onCollapse: () => void };
+
+function ComputeFrame({ lang, isElectron, onCollapse, name, icon, children }: CommonProps & { name: string; icon: ReactNode; children: ReactNode }) {
   const t = getStrings(lang);
-  const cpuTone: SensorTone = cpu.loadPercent >= 90 ? "crit" : cpu.loadPercent >= 75 ? "warn" : "ok";
-  const gpuTone: SensorTone = gpu.loadPercent >= 90 ? "crit" : gpu.loadPercent >= 80 ? "warn" : "accent";
-  const ramTone: SensorTone = ram.usedPercent >= 90 ? "crit" : ram.usedPercent >= 80 ? "warn" : "ok";
-  const tempSeverity = getTempSeverity(gpu.tempC, "gpu");
-  const tempClass = gpu.tempC === null ? "text-muted-foreground" : tempSeverity === "critical" ? "text-status-crit" : tempSeverity === "warning" ? "text-status-warn" : "text-metric-ok";
-  const unavailable = lang === "it" ? "Frequenza non disponibile dal dispositivo" : "Clock unavailable from device";
   return (
-    <section aria-label={t.modules.cpu} className="widget-tile flex h-full min-w-0 flex-col overflow-hidden p-1.5">
-      <div className="flex items-center justify-between gap-1">
-        <span className="truncate text-[9px] font-medium uppercase tracking-wide text-muted-foreground">{t.modules.cpu}</span>
-        <div className="flex shrink-0 items-center gap-1">
-          <span className="text-[7px] text-muted-foreground">{isElectron ? "Desktop" : lang === "it" ? "Simulata" : "Simulated"}</span>
-          <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.cpu} onClick={onCollapse} />
-        </div>
+    <section aria-label={name} className="widget-tile flex h-full min-w-0 flex-col gap-0.5 overflow-hidden p-1.5">
+      <div className="flex min-w-0 items-center justify-between gap-0.5">
+        <span className="flex items-center gap-0.5 text-[9px] font-medium text-muted-foreground">{icon}{name}</span>
+        <ModuleCollapseButton label={t.collapseModule} moduleName={name} onClick={onCollapse} />
       </div>
-      <div className={`grid min-h-0 flex-1 gap-2 ${stacked ? "grid-cols-1 grid-rows-2" : "grid-cols-2"}`}>
-        <div className="relative flex min-w-0 flex-col justify-between overflow-hidden rounded" title={`${cpu.name} · ${cpu.cores}C/${cpu.threads}T`}>
-          <WaveFillBackdrop percent={cpu.loadPercent} tone={cpuTone} />
-          <div className="relative z-10 flex items-center gap-0.5 text-[9px] font-semibold text-foreground" title={cpu.clockGhz ? undefined : unavailable}>
-            <Cpu className="size-2.5 shrink-0 text-widget-accent" />
-            <span className="tabular-nums-mono">CPU / {formatSensorClock(isElectron ? cpu.clockGhz : null)}</span>
-          </div>
-          <span className="tabular-nums-mono relative z-10 text-xl font-bold leading-none text-foreground">{cpu.loadPercent}%</span>
-          <span className="relative z-10 truncate text-[8px] text-foreground/80">{cpu.name}</span>
-        </div>
-        <div className="flex min-w-0 flex-col justify-between gap-0.5 leading-none [&_[role=meter]>div]:h-2">
-          <div className="flex items-center gap-0.5 text-[9px] font-semibold text-foreground" title={gpu.clockGhz ? gpu.name : `${gpu.name} · ${unavailable}`}>
-            <Gpu className="size-2.5 shrink-0 text-widget-accent" />
-            <span className="tabular-nums-mono">GPU / {formatSensorClock(isElectron ? gpu.clockGhz : null)}</span>
-          </div>
-          <div className="flex items-center justify-between tabular-nums-mono text-[9px]">
-            <span className="font-bold">{gpu.loadPercent}%</span>
-            <span className={tempClass}>{gpu.tempC === null ? "—°C" : `${gpu.tempC}°C`}</span>
-          </div>
-          <BatteryCapsuleGauge percent={gpu.loadPercent} tone={gpuTone} ariaLabel={`GPU ${gpu.loadPercent}%`} />
-          <div className="truncate tabular-nums-mono text-[8px] text-muted-foreground" title={gpu.name}>VRAM {gpu.vramUsedGb.toFixed(1)}/{gpu.vramTotalGb.toFixed(1)} GB</div>
-          <div className="flex items-center justify-between gap-0.5 tabular-nums-mono text-[9px]">
-            <span className="flex items-center gap-0.5 font-semibold"><MemoryStick className="size-2.5" />RAM {ram.usedPercent}%</span>
-            <span className="text-[8px] text-muted-foreground">/{ram.totalGb.toFixed(0)} GB</span>
-          </div>
-          <BatteryCapsuleGauge percent={ram.usedPercent} tone={ramTone} ariaLabel={`RAM ${ram.usedPercent}%`} />
-        </div>
-      </div>
+      {children}
+      <span className="text-[7px] leading-[8px] text-muted-foreground">{isElectron ? "Desktop" : t.networkSimulated}</span>
     </section>
+  );
+}
+
+export function CpuTile({ cpu, ...props }: CommonProps & { cpu: TelemetrySnapshot["cpu"] }) {
+  const tone: SensorTone = cpu.loadPercent >= 90 ? "crit" : cpu.loadPercent >= 75 ? "warn" : "ok";
+  return (
+    <ComputeFrame {...props} name="CPU" icon={<Cpu className="size-2.5 shrink-0" />}>
+      <div className="relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden rounded-sm" title={`${cpu.name} · ${cpu.cores}C/${cpu.threads}T`}>
+        <WaveFillBackdrop percent={cpu.loadPercent} tone={tone} />
+        <span className="relative z-10 text-[9px] font-semibold leading-3 tabular-nums-mono">CPU / {formatSensorClock(props.isElectron ? cpu.clockGhz : null)}</span>
+        <span className="relative z-10 text-xl font-bold leading-none tabular-nums-mono">{cpu.loadPercent}%</span>
+        <span className="relative z-10 truncate text-[7px] leading-[9px]">{cpu.name}</span>
+      </div>
+    </ComputeFrame>
+  );
+}
+
+export function GpuTile({ gpu, ...props }: CommonProps & { gpu: TelemetrySnapshot["gpu"] }) {
+  const tone: SensorTone = gpu.loadPercent >= 90 ? "crit" : gpu.loadPercent >= 80 ? "warn" : "accent";
+  const severity = getTempSeverity(gpu.tempC, "gpu");
+  const tempClass = gpu.tempC === null ? "text-muted-foreground" : severity === "critical" ? "text-status-crit" : severity === "warning" ? "text-status-warn" : "text-metric-ok";
+  return (
+    <ComputeFrame {...props} name="GPU" icon={<Gpu className="size-2.5 shrink-0" />}>
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-0.5 [&_[role=meter]>div]:h-2">
+        <span className="text-[9px] font-semibold leading-3 tabular-nums-mono">GPU / {formatSensorClock(props.isElectron ? gpu.clockGhz : null)}</span>
+        <div className="flex items-end justify-between tabular-nums-mono"><span className="text-lg font-bold leading-none">{gpu.loadPercent}%</span><span className={`text-[8px] ${tempClass}`}>{gpu.tempC === null ? "—°C" : `${gpu.tempC}°C`}</span></div>
+        <BatteryCapsuleGauge percent={gpu.loadPercent} tone={tone} ariaLabel={`GPU ${gpu.loadPercent}%`} />
+        <span className="truncate text-[7px] leading-[9px] text-muted-foreground tabular-nums-mono">VRAM {gpu.vramUsedGb.toFixed(1)}/{gpu.vramTotalGb.toFixed(1)} GB</span>
+        <span className="truncate text-[7px] leading-[9px]" title={gpu.name}>{gpu.name}</span>
+      </div>
+    </ComputeFrame>
+  );
+}
+
+export function RamTile({ ram, ...props }: CommonProps & { ram: TelemetrySnapshot["ram"] }) {
+  const tone: SensorTone = ram.usedPercent >= 90 ? "crit" : ram.usedPercent >= 80 ? "warn" : "ok";
+  return (
+    <ComputeFrame {...props} name="RAM" icon={<MemoryStick className="size-2.5 shrink-0" />}>
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-0.5 [&_[role=meter]>div]:h-2.5">
+        <span className="text-[8px] leading-[9px] text-muted-foreground">{props.lang === "it" ? "Memoria in uso" : "Memory in use"}</span>
+        <span className="text-xl font-bold leading-none tabular-nums-mono">{ram.usedPercent}%</span>
+        <BatteryCapsuleGauge percent={ram.usedPercent} tone={tone} ariaLabel={`RAM ${ram.usedPercent}%`} />
+        <span className="text-[9px] leading-[10px] tabular-nums-mono">{ram.usedGb.toFixed(1)} / {ram.totalGb.toFixed(0)} GB</span>
+      </div>
+    </ComputeFrame>
   );
 }

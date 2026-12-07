@@ -31,6 +31,7 @@ const DEFAULT_SETTINGS = {
     weather: true,
     cpu: true,
     gpu: true,
+    ram: true,
     network: true,
     thermals: true,
     disks: true,

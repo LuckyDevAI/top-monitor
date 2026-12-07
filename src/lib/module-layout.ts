@@ -14,9 +14,16 @@ export interface ModuleLayoutHistory {
 export function normalizeOrder(value: unknown): ModuleId[] {
   const known = new Set<string>(MODULE_ORDER);
   const ids = Array.isArray(value)
-    ? value.map((id) => id === "gpu" ? "cpu" : id).filter((id): id is ModuleId => typeof id === "string" && known.has(id))
+    ? value.filter((id): id is ModuleId => typeof id === "string" && known.has(id))
     : [];
-  return [...new Set([...ids, ...MODULE_ORDER])];
+  const order = [...new Set(ids)];
+  // Expand old combined compute entries in place without disturbing other modules.
+  const cpuIndex = order.indexOf("cpu");
+  if (cpuIndex >= 0) {
+    if (!order.includes("gpu")) order.splice(cpuIndex + 1, 0, "gpu");
+    if (!order.includes("ram")) order.splice(order.indexOf("gpu") + 1, 0, "ram");
+  }
+  return [...new Set([...order, ...MODULE_ORDER])];
 }
 
 function normalizeEntry(value: unknown): ModuleLayoutEntry | null {

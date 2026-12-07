@@ -13,7 +13,7 @@ describe("module layout history", () => {
     const next = moveModule(MODULE_ORDER, "cpu", "clock");
     expect(next[0]).toBe("cpu");
     expect(next[1]).toBe("clock");
-    expect(new Set(next).size).toBe(10);
+    expect(new Set(next).size).toBe(12);
   });
 
   it("remembers precisely the last 10 positions including the current one with date and time", () => {
@@ -59,15 +59,23 @@ describe("module layout history", () => {
     expect(recordLayout(history, history.entries[1]?.order ?? [], 3000)).toBe(history);
   });
 
-  it("merges legacy CPU and GPU positions without losing other modules", () => {
+  it("preserves separate CPU and GPU positions and inserts missing RAM", () => {
     const order = normalizeOrder(["gpu", "clock", "cpu", "network"]);
-    expect(order.slice(0, 3)).toEqual(["cpu", "clock", "network"]);
+    expect(order.slice(0, 5)).toEqual(["gpu", "ram", "clock", "cpu", "network"]);
     expect(order.filter((id) => id === "cpu")).toHaveLength(1);
-    expect(order).not.toContain("gpu");
+    expect(order.filter((id) => id === "gpu")).toHaveLength(1);
+    expect(order.filter((id) => id === "ram")).toHaveLength(1);
+  });
+
+  it("expands an old combined tile into three adjacent independent modules", () => {
+    expect(normalizeOrder(["clock", "cpu", "network"]).slice(0, 5)).toEqual(["clock", "cpu", "gpu", "ram", "network"]);
+    const history = normalizeLayoutHistory({ entries: [{ order: ["cpu", "network"], savedAt: 1000 }], index: 0 });
+    expect(history.entries[0]?.order.slice(0, 4)).toEqual(["cpu", "gpu", "ram", "network"]);
+    expect(history.entries[0]?.savedAt).toBe(1000);
   });
 
   it("migrates legacy array-only history and invalid stored module orders safely", () => {
-    expect(normalizeOrder(["cpu", "cpu", "removed"])).toHaveLength(10);
+    expect(normalizeOrder(["cpu", "cpu", "removed"])).toHaveLength(12);
     expect(normalizeOrder(["cpu", "cpu", "removed"])[0]).toBe("cpu");
     expect(normalizeLayoutHistory({ entries: [], index: 99 }).index).toBe(0);
     const legacy = normalizeLayoutHistory({ entries: [MODULE_ORDER, moveModule(MODULE_ORDER, "cpu", "clock")], index: 1 });

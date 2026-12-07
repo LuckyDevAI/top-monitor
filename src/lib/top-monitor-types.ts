@@ -4,6 +4,7 @@ export type ModuleId =
   | "weather"
   | "cpu"
   | "gpu"
+  | "ram"
   | "network"
   | "thermals"
   | "disks"

@@ -36,7 +36,7 @@ import {
 import { parseIcsEvents } from "@/lib/formatters";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
 import { AnalogClockTile } from "@/components/widget/AnalogClockTile";
-import { ComputeTile } from "@/components/widget/ComputeTiles";
+import { CpuTile, GpuTile, RamTile } from "@/components/widget/ComputeTiles";
 import { NetworkTile } from "@/components/widget/NetworkTile";
 import {
   DiskIoTile,
@@ -125,7 +125,7 @@ function TopMonitorPage() {
     setIsElectron(xc.isElectron);
     let unsub: (() => void) | undefined;
     void xc.getSettings().then((loaded) => {
-      setSettings(loaded);
+      setSettings({ ...loaded, enabledModules: { ...createDefaultSettings().enabledModules, ...loaded.enabledModules } });
       if (!loaded.wizardCompleted) setWizardOpen(true);
     });
     unsub = xc.onTelemetry((snap) => {
@@ -304,8 +304,8 @@ function TopMonitorPage() {
   const isHorizontal = layoutOrientation === "horizontal";
   const layoutHistory = normalizeLayoutHistory(settings.layoutHistory);
   const moduleOrder = layoutHistory.entries[layoutHistory.index]?.order ?? MODULE_ORDER;
-  const activeModules = moduleOrder.filter((id) => id === "cpu" ? settings.enabledModules.cpu || settings.enabledModules.gpu : settings.enabledModules[id]);
-  const closedModules = moduleOrder.filter((id) => id === "cpu" ? !settings.enabledModules.cpu && !settings.enabledModules.gpu : !settings.enabledModules[id]);
+  const activeModules = moduleOrder.filter((id) => settings.enabledModules[id]);
+  const closedModules = moduleOrder.filter((id) => !settings.enabledModules[id]);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
     const updated = await getXcBridge().saveSettings(patch);
@@ -314,7 +314,7 @@ function TopMonitorPage() {
 
   const toggleModule = (id: ModuleId, enabled: boolean) => {
     void updateSettings({
-      enabledModules: { ...settings.enabledModules, [id]: enabled, ...(id === "cpu" ? { gpu: enabled } : {}) },
+      enabledModules: { ...settings.enabledModules, [id]: enabled },
     });
   };
 
@@ -661,15 +661,15 @@ function TopMonitorPage() {
                       );
                     } else if (id === "cpu" && telemetry) {
                       content = (
-                        <ComputeTile
-                          lang={settings.language}
-                          cpu={telemetry.cpu}
-                          gpu={telemetry.gpu}
-                          ram={telemetry.ram}
-                          isElectron={isElectron}
-                          stacked={span === 1}
-                          onCollapse={() => toggleModule("cpu", false)}
-                        />
+                        <CpuTile lang={settings.language} cpu={telemetry.cpu} isElectron={isElectron} onCollapse={() => toggleModule("cpu", false)} />
+                      );
+                    } else if (id === "gpu" && telemetry) {
+                      content = (
+                        <GpuTile lang={settings.language} gpu={telemetry.gpu} isElectron={isElectron} onCollapse={() => toggleModule("gpu", false)} />
+                      );
+                    } else if (id === "ram" && telemetry) {
+                      content = (
+                        <RamTile lang={settings.language} ram={telemetry.ram} isElectron={isElectron} onCollapse={() => toggleModule("ram", false)} />
                       );
                     } else if (id === "network" && telemetry) {
                       content = (
