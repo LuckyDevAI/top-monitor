@@ -557,7 +557,8 @@ function TopMonitorPage() {
                 >
                   <Layers className="mt-0.5 size-3.5 shrink-0 text-primary" />
                   <span className="min-w-0 space-y-0.5">
-                    <span className="block">{t.allDesktops}{settings.showOnAllDesktops === true ? " ✓" : ""}</span>
+                    <span className="block text-[11px] leading-snug">{t.allDesktopsLine1}</span>
+                    <span className="block text-[11px] leading-snug">{t.allDesktopsLine2}{settings.showOnAllDesktops === true ? " ✓" : ""}</span>
                     <span className="block text-[10px] font-normal leading-snug text-muted-foreground">{t.allDesktopsShortcut}</span>
                   </span>
                 </button>

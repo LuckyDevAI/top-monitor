@@ -27,3 +27,4 @@
 - [x] Zero sovrapposizioni e sforamenti: ogni modulo resta confinato nella propria area, Dischi e Stream Deck scorrono internamente; verifica a schermo con cinque/dieci righe disco, da 327 a 800 px, Verticale, Orizzontale e anteprima 521 px; 73 test superati.
 - [x] Modulo Dischi ridotto e senza barra laterale: cinque unità intere in 200×200, nomi completi su una riga, scorrimento invisibile; intestazioni di Meteo, I/O e Agenda senza titoli coperti; verifica a schermo 327 e 521 px, 73 test superati.
 - [x] Dicitura della scala del grafico LAN (es. «0–50 Mb/s») in alto a sinistra del riquadro, leggibile sul fondo nero; verifica a schermo 327 e 521 px, 73 test superati.
+- [x] Voce del menu «Mostra su tutti i desktop virtuali» su due righe con carattere ridotto a 11 px, leggibile per intero in italiano e inglese; verifica a schermo 327 e 521 px.
