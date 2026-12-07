@@ -830,15 +830,23 @@ function TopMonitorPage() {
           </>
         )}
 
-        <footer className="flex shrink-0 flex-wrap items-center justify-center border-t border-border/70 bg-card/80 px-2 py-1">
+        <footer className="apprentice-footer flex shrink-0 items-center gap-2 border-t border-border/70 bg-card/80 px-2 py-1">
+          <span aria-hidden="true" className="apprentice-footer-rule" />
           <Button
             variant="ghost"
             type="button"
             onClick={() => void getXcBridge().openExternal("https://apprentice.technology")}
             className="h-auto min-w-0 max-w-full whitespace-normal px-0 py-0.5 font-mono text-[9px] font-medium apprentice-footer-link transition-colors"
           >
-            {t.footerText}
+            <span className="flex flex-wrap items-center justify-center gap-x-1.5">
+              <span>{t.footerLeft}</span>
+              <span aria-hidden="true" className="apprentice-footer-dot">
+                •
+              </span>
+              <span>{t.footerRight}</span>
+            </span>
           </Button>
+          <span aria-hidden="true" className="apprentice-footer-rule" />
         </footer>
 
         {isFloatingDesktop &&

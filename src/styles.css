@@ -232,12 +232,28 @@
 }
 
 /* Exact brand link colors requested for the Apprentice footer. */
-.apprentice-footer-link {
+.apprentice-footer {
   --footer-default: #ffff00;
   --footer-active: #0000ff;
+}
+
+.apprentice-footer-link {
   color: var(--footer-default);
 }
 .apprentice-footer-link:hover,
 .apprentice-footer-link:focus-visible {
   color: var(--footer-active);
+}
+
+/* The separator keeps the brand yellow even while the label turns blue. */
+.apprentice-footer-dot {
+  color: var(--footer-default);
+}
+
+/* Thin brand rules flanking the footer label, left and right. */
+.apprentice-footer-rule {
+  flex: 1 1 auto;
+  min-width: 10px;
+  height: 1px;
+  background: var(--footer-default);
 }

@@ -19,7 +19,8 @@ export const MODULE_ORDER: ModuleId[] = [
 export const TRANSLATIONS = {
   it: {
     appTitle: "TOP MONITOR",
-    footerText: "FREE FOR YOU APPRENTICE.TECHNOLOGY",
+    footerLeft: "FREE FOR YOU",
+    footerRight: "APPRENTICE.TECHNOLOGY",
     modeSimulated: "Modalità Browser (Simulazione Hardware)",
     modeElectron: "Modalità Desktop Windows (Electron)",
     networkNative: "Desktop",
@@ -147,7 +148,8 @@ export const TRANSLATIONS = {
   },
   en: {
     appTitle: "TOP MONITOR",
-    footerText: "FREE FOR YOU APPRENTICE.TECHNOLOGY",
+    footerLeft: "FREE FOR YOU",
+    footerRight: "APPRENTICE.TECHNOLOGY",
     modeSimulated: "Browser Mode (Hardware Simulation)",
     modeElectron: "Windows Desktop Mode (Electron)",
     networkNative: "Desktop",
