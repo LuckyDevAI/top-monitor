@@ -23,10 +23,12 @@ import {
   getTileSize,
   getVerticalColumns,
   getVerticalLayout,
+  clampWindowWidthToViewport,
   MODULE_TILE_SIZE,
   SQUARE_BASE_SIZE,
   WIDGET_CHROME_WIDTH,
   WIDGET_DEFAULT_WIDTH,
+  WIDGET_MIN_WIDTH,
 } from "@/lib/window-geometry";
 import { getAnalogClockAngles } from "@/components/widget/AnalogClockTile";
 
@@ -202,6 +204,19 @@ describe("TOP MONITOR core rules", () => {
     expect(SQUARE_BASE_SIZE).toBe(100);
     expect(WIDGET_DEFAULT_WIDTH - WIDGET_CHROME_WIDTH).toBe(312);
     expect(getTileSize(312, 3)).toBe(100);
+  });
+
+  it("keeps 100 px squares in a narrow viewport instead of stretching the window", () => {
+    // Anteprima stretta (521 px): la finestra tiene la sua misura, non si allarga.
+    expect(clampWindowWidthToViewport(WIDGET_DEFAULT_WIDTH, 521)).toBe(327);
+    expect(
+      getTileSize(clampWindowWidthToViewport(WIDGET_DEFAULT_WIDTH, 521) - WIDGET_CHROME_WIDTH, 3),
+    ).toBe(100);
+    // Una finestra più larga dello schermo entra comunque, senza uscire dai bordi.
+    expect(clampWindowWidthToViewport(1200, 521)).toBe(505);
+    expect(clampWindowWidthToViewport(1200, 320)).toBe(304);
+    // Su schermi minuscoli resta almeno la misura minima della finestra.
+    expect(clampWindowWidthToViewport(1200, 200)).toBe(WIDGET_MIN_WIDTH);
   });
 
   it("uses exact requested module dimensions without including inter-module gaps", () => {

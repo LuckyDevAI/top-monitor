@@ -64,6 +64,15 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+/**
+ * Width the widget may take in a viewport: it keeps its own measure instead of
+ * stretching to the window, so the default squares stay exactly 100 px.
+ */
+export function clampWindowWidthToViewport(width: number, viewportWidth: number): number {
+  const maxWidth = Math.max(WIDGET_MIN_WIDTH, viewportWidth - 16);
+  return Math.max(WIDGET_MIN_WIDTH, Math.min(width, maxWidth));
+}
+
 export function applyWindowResize(
   orig: WindowRect,
   edge: ResizeEdge,

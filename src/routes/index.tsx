@@ -23,6 +23,7 @@ import { createDefaultSettings, getXcBridge } from "@/lib/xc-bridge";
 import { getStrings, MODULE_ORDER } from "@/lib/i18n";
 import {
   applyWindowResize,
+  clampWindowWidthToViewport,
   getHorizontalLayout,
   getModuleColSpan,
   getTileSize,
@@ -104,7 +105,6 @@ function TopMonitorPage() {
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
   const [collapsed, setCollapsed] = useState(false);
   const [inTray, setInTray] = useState(false);
-  const [isCompactViewport, setIsCompactViewport] = useState(false);
   const [windowPos, setWindowPos] = useState<{ x: number; y: number } | null>(null);
   const [windowWidth, setWindowWidth] = useState(WIDGET_DEFAULT_WIDTH);
   const [windowHeight, setWindowHeight] = useState<number | null>(null);
@@ -154,10 +154,7 @@ function TopMonitorPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const updateViewport = () => {
-      const compact = window.innerWidth < 640;
-      setIsCompactViewport(compact);
       setWindowPos((prev) => {
-        if (compact) return prev;
         if (prev) {
           return {
             x: Math.max(8, Math.min(prev.x, Math.max(8, window.innerWidth - 160))),
@@ -180,10 +177,11 @@ function TopMonitorPage() {
         } catch {
           // ignore
         }
-        setWindowWidth(savedW);
+        const width = clampWindowWidthToViewport(savedW, window.innerWidth);
+        setWindowWidth(width);
         if (savedH !== null) setWindowHeight(savedH);
         return {
-          x: Math.max(12, Math.round((window.innerWidth - savedW) / 2)),
+          x: Math.max(12, Math.round((window.innerWidth - width) / 2)),
           y: 20,
         };
       });
@@ -338,8 +336,8 @@ function TopMonitorPage() {
   };
 
   const applyWindowSize = (targetWidth: number) => {
-    if (isElectron || isCompactViewport || typeof window === "undefined") return;
-    setWindowWidth(targetWidth);
+    if (isElectron || typeof window === "undefined") return;
+    setWindowWidth(clampWindowWidthToViewport(targetWidth, window.innerWidth));
     setWindowHeight(null);
     setWindowPos((prev) => ({
       x: Math.max(12, Math.min(prev?.x ?? 12, Math.max(12, Math.round((window.innerWidth - targetWidth) / 2)))),
@@ -415,7 +413,7 @@ function TopMonitorPage() {
   };
 
   const startResize = (edge: ResizeEdge, e: React.PointerEvent) => {
-    if (isElectron || isCompactViewport) return;
+    if (isElectron) return;
     e.preventDefault();
     e.stopPropagation();
     const el = widgetRef.current;
@@ -455,16 +453,14 @@ function TopMonitorPage() {
     );
   }
 
-  const isFloatingDesktop = !isElectron && !isCompactViewport && windowPos !== null;
+  const isFloatingDesktop = !isElectron && windowPos !== null;
 
   return (
     <main
       className={
         isElectron
           ? "h-screen w-screen overflow-hidden bg-transparent"
-          : isCompactViewport
-            ? "flex min-h-screen w-full items-start justify-center overflow-x-hidden bg-background p-2"
-            : "relative min-h-screen w-full overflow-x-hidden bg-background"
+          : "relative min-h-screen w-full overflow-x-hidden bg-background"
       }
       style={accentStyle}
     >
@@ -492,7 +488,7 @@ function TopMonitorPage() {
         <header
           className="app-drag grid shrink-0 select-none grid-cols-[1fr_auto_1fr] items-center gap-1 border-b border-border/80 bg-card/90 px-2.5 py-1.5"
           onPointerDown={(e) => {
-            if (isElectron || isCompactViewport || (e.target as HTMLElement).closest("button")) return;
+            if (isElectron || (e.target as HTMLElement).closest("button")) return;
             const r = widgetRef.current?.getBoundingClientRect();
             dragState.current = {
               startX: e.clientX,

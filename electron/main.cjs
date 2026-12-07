@@ -465,7 +465,8 @@ function setupTray() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 680,
+    // Default window: three 100 px squares, their 6 px gaps and the window chrome.
+    width: 327,
     height: 640,
     minWidth: 280,
     minHeight: 170,

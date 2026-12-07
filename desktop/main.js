@@ -64,7 +64,7 @@ const store = new Store({
       { id: "sd-run", label: "Esegui", kind: "app", target: "win+r" },
     ],
     wizardCompleted: false,
-    bounds: { width: 660, height: 480 },
+    bounds: { width: 327, height: 480 },
   },
 });
 
@@ -373,7 +373,7 @@ function schedulePolling() {
 }
 
 function createWindow() {
-  const savedBounds = store.get("bounds") || { width: 660, height: 480 };
+  const savedBounds = store.get("bounds") || { width: 327, height: 480 };
   mainWindow = new BrowserWindow({
     width: savedBounds.width,
     height: savedBounds.height,
