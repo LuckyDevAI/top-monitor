@@ -11,6 +11,7 @@ import {
 import { MODULE_ORDER } from "@/lib/i18n";
 import { createDefaultSettings, normalizeSimulatedHardware } from "@/lib/xc-bridge";
 import { cleanWebGlRenderer } from "@/lib/hardware-detect";
+import { MAX_INTERFACE_LABEL, shortenInterfaceLabel } from "@/lib/network-label";
 import { SUPPORT_FAQS, supportTicketSchema } from "@/lib/support-knowledge";
 import {
   applyWindowResize,
@@ -52,6 +53,18 @@ describe("TOP MONITOR core rules", () => {
     expect(formatNetworkSpeed(512)).toBe("512 KB/s");
     expect(formatNetworkSpeed(1024)).toBe("1.00 MB/s");
     expect(formatNetworkSpeed(2560)).toBe("2.50 MB/s");
+  });
+
+  it("keeps the visible LAN adapter name within 20 characters", () => {
+    const real = "Ethernet · Realtek PCIe 5GbE Family Controller";
+    expect(shortenInterfaceLabel(real)).toBe("Ethernet · PCIe 5GbE");
+    expect(shortenInterfaceLabel(real).length).toBeLessThanOrEqual(MAX_INTERFACE_LABEL);
+    expect(shortenInterfaceLabel("Ethernet")).toBe("Ethernet");
+    expect(shortenInterfaceLabel("Realtek PCIe 5GbE Family Controller")).toBe("Realtek PCIe 5GbE");
+    expect(shortenInterfaceLabel("Intel(R) Ethernet Controller I225-V")).toBe("Ethernet I225-V");
+    expect(shortenInterfaceLabel("ASUSTechNF3M410G18J10028010309").length).toBeLessThanOrEqual(
+      MAX_INTERFACE_LABEL,
+    );
   });
 
   it("formats disk free space cleanly in GB and TB (like Questo PC)", () => {

@@ -2,6 +2,7 @@ import { ArrowUpRight, Gauge, Network } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getStrings } from "@/lib/i18n";
+import { shortenInterfaceLabel } from "@/lib/network-label";
 import { formatNetworkBitRate, getNetworkScale } from "@/lib/network-scale";
 import type { Language, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getXcBridge } from "@/lib/xc-bridge";
@@ -21,7 +22,7 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
   const scale = getNetworkScale([...dlHistory, network.downloadKbPerSec], [...ulHistory, network.uploadKbPerSec]);
   const download = formatNetworkBitRate(network.downloadKbPerSec, lang);
   const upload = formatNetworkBitRate(network.uploadKbPerSec, lang);
-  const interfaceLabel = network.interfaceName.replace(/(\b5GbE\b).*$/i, "$1");
+  const interfaceLabel = shortenInterfaceLabel(network.interfaceName);
   // Fixed 60-sample window keeps time spacing stable as history fills up.
   const points = (history: number[], current: number) => {
     const recent = [...history.slice(-59), current];
