@@ -5,7 +5,6 @@ import {
   Play,
   Plus,
   Repeat,
-  Settings2,
   SkipBack,
   SkipForward,
   Terminal,
@@ -96,15 +95,6 @@ export function CalendarTile({
               <WifiOff className="size-2" />
             </span>
           )}
-          <button
-            type="button"
-            onClick={onOpenCalendarWizard}
-            className="inline-flex items-center gap-0.5 rounded px-0.5 py-0 text-[9px] text-muted-foreground hover:bg-secondary hover:text-foreground"
-            title={t.configure}
-            aria-label={t.configure}
-          >
-            <Settings2 className="size-2.5" />
-          </button>
           <ModuleCollapseButton
             label={t.collapseModule}
             moduleName={t.modules.calendar}
@@ -153,14 +143,6 @@ export function CalendarTile({
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border/80 bg-secondary/20 px-1.5 py-1 text-center">
           <span className="text-[9px] font-semibold leading-tight text-foreground">{t.calendarNotConnected}</span>
           <p className="text-[8px] leading-tight text-muted-foreground">{t.calendarConnectHint}</p>
-          <button
-            type="button"
-            onClick={onOpenCalendarWizard}
-            className="mt-0.5 inline-flex h-5 items-center justify-center gap-0.5 rounded bg-primary px-1.5 text-[8px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            <Plus className="size-2.5 shrink-0" />
-            <span>{t.addCalendar}</span>
-          </button>
         </div>
       ) : agendaEvents.length === 0 ? (
         <div className="flex min-h-0 flex-1 items-center justify-center px-1 text-center text-[9px] leading-tight text-muted-foreground">
@@ -181,6 +163,16 @@ export function CalendarTile({
           ))}
         </div>
       )}
+      <button
+        type="button"
+        onClick={onOpenCalendarWizard}
+        className="inline-flex h-5 w-full shrink-0 items-center justify-center gap-0.5 rounded bg-primary px-1 text-[9px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+        title={t.addOrChangeCalendar}
+        aria-label={`+${t.calendarAction}`}
+      >
+        <Plus className="size-3 shrink-0" aria-hidden="true" />
+        <span>{t.calendarAction}</span>
+      </button>
     </section>
   );
 }
