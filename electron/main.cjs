@@ -344,6 +344,21 @@ async function buildTelemetry() {
     };
   }
 
+  if (!settings.hardwareAutoDetected && cpu.name && totalMemGb > 0) {
+    saveSettings({
+      hardwareAutoDetected: true,
+      simulatedHardware: {
+        cpuName: cpu.name,
+        cpuCores: cpu.cores,
+        cpuThreads: cpu.threads,
+        gpuName: gpu.name,
+        gpuVramTotalGb: gpu.vramTotalGb || 0,
+        ramTotalGb: totalMemGb,
+        networkInterfaceName: network.interfaceName,
+      },
+    });
+  }
+
   return {
     timestamp: Date.now(),
     sensorStatus: settings.advancedSensors ? "basic" : "offline",

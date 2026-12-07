@@ -3,6 +3,7 @@ import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import type { Language, ModuleId, SimulatedHardwareProfile, WidgetSettings } from "@/lib/top-monitor-types";
 import { DEFAULT_SIMULATED_HARDWARE, normalizeSimulatedHardware } from "@/lib/xc-bridge";
+import { detectBrowserHardwareProfile } from "@/lib/hardware-detect";
 import { getStrings, MODULE_ORDER } from "@/lib/i18n";
 import {
   Dialog,
@@ -299,21 +300,40 @@ export function SettingsModal({
                 </div>
                 {hwError && <p className="text-[11px] text-destructive">{hwError}</p>}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 px-2 text-xs text-muted-foreground"
-                    onClick={() => {
-                      const reset = { ...DEFAULT_SIMULATED_HARDWARE };
-                      setHwDraft(reset);
-                      setHwError(null);
-                      onUpdate({ simulatedHardware: reset });
-                      toast.success(t.profileSaved);
-                    }}
-                  >
-                    {t.resetProfile}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      className="h-7 px-2 text-xs"
+                      onClick={() => {
+                        const detected = normalizeSimulatedHardware(
+                          detectBrowserHardwareProfile(DEFAULT_SIMULATED_HARDWARE),
+                        );
+                        setHwDraft(detected);
+                        setHwError(null);
+                        onUpdate({ simulatedHardware: detected, hardwareAutoDetected: true });
+                        toast.success(t.profileDetected);
+                      }}
+                    >
+                      {t.detectProfile}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 text-xs text-muted-foreground"
+                      onClick={() => {
+                        const reset = { ...DEFAULT_SIMULATED_HARDWARE };
+                        setHwDraft(reset);
+                        setHwError(null);
+                        onUpdate({ simulatedHardware: reset, hardwareAutoDetected: true });
+                        toast.success(t.profileSaved);
+                      }}
+                    >
+                      {t.resetProfile}
+                    </Button>
+                  </div>
                   <Button type="submit" size="sm" className="h-7 text-xs">
                     {t.saveProfile}
                   </Button>

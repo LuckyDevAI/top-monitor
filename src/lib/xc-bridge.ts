@@ -6,6 +6,7 @@ import type {
   WidgetSettings,
   XcApi,
 } from "./top-monitor-types";
+import { detectBrowserHardwareProfile } from "./hardware-detect";
 
 const SETTINGS_STORAGE_KEY = "top-monitor-settings-v1";
 
@@ -123,7 +124,18 @@ function createBrowserSimulator(): XcApi {
     if (typeof window === "undefined") return defaults;
     try {
       const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
-      if (!raw) return defaults;
+      if (!raw) {
+        const detected = normalizeSimulatedHardware(
+          detectBrowserHardwareProfile(DEFAULT_SIMULATED_HARDWARE),
+        );
+        const firstRun: WidgetSettings = {
+          ...defaults,
+          simulatedHardware: detected,
+          hardwareAutoDetected: true,
+        };
+        persistSettings(firstRun);
+        return firstRun;
+      }
       const parsed = JSON.parse(raw) as Partial<WidgetSettings>;
       const baseButtons = Array.isArray(parsed.streamDeckButtons)
         ? parsed.streamDeckButtons
@@ -135,10 +147,15 @@ function createBrowserSimulator(): XcApi {
         !parsed.runShortcutMigrated && !hasRun
           ? [...baseButtons, { id: "sd-run", label: "Esegui", kind: "app" as const, target: "win+r" }]
           : baseButtons;
+      const needsAutoDetect = !parsed.hardwareAutoDetected && !parsed.simulatedHardware;
+      const resolvedHardware = needsAutoDetect
+        ? normalizeSimulatedHardware(detectBrowserHardwareProfile(DEFAULT_SIMULATED_HARDWARE))
+        : normalizeSimulatedHardware(parsed.simulatedHardware);
       return {
         ...defaults,
         ...parsed,
-        simulatedHardware: normalizeSimulatedHardware(parsed.simulatedHardware),
+        simulatedHardware: resolvedHardware,
+        hardwareAutoDetected: true,
         streamDeckButtons,
         runShortcutMigrated: true,
         enabledModules: {

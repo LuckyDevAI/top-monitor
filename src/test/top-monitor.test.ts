@@ -10,6 +10,7 @@ import {
 } from "@/lib/formatters";
 import { MODULE_ORDER } from "@/lib/i18n";
 import { createDefaultSettings, normalizeSimulatedHardware } from "@/lib/xc-bridge";
+import { cleanWebGlRenderer } from "@/lib/hardware-detect";
 import { SUPPORT_FAQS, supportTicketSchema } from "@/lib/support-knowledge";
 import {
   applyWindowResize,
@@ -225,5 +226,15 @@ describe("TOP MONITOR core rules", () => {
     ).toBe(false);
     expect(SUPPORT_FAQS.it.some((f) => f.answer.includes("NON dà diritto ad alcun rimborso"))).toBe(true);
     expect(SUPPORT_FAQS.en.some((f) => f.answer.includes("does NOT entitle you to any full or partial refund"))).toBe(true);
+  });
+
+  it("cleans WebGL ANGLE GPU strings and ignores software renderers during first-run detection", () => {
+    expect(
+      cleanWebGlRenderer(
+        "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      ),
+    ).toBe("NVIDIA GeForce RTX 4070 SUPER");
+    expect(cleanWebGlRenderer("Google SwiftShader")).toBeNull();
+    expect(cleanWebGlRenderer("")).toBeNull();
   });
 });

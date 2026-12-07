@@ -44,6 +44,7 @@ export interface WidgetSettings {
   layoutHistory?: import("./module-layout").ModuleLayoutHistory;
   layoutOrientation?: LayoutOrientation;
   simulatedHardware?: SimulatedHardwareProfile;
+  hardwareAutoDetected?: boolean;
   runShortcutMigrated?: boolean;
   language: Language;
   accentColor: string;

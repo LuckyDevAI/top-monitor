@@ -32,3 +32,4 @@
 - [x] Aggiungere il pulsante "Esegui" (`Win+R`) nei Controlli Stream Deck (web + launcher nativo Windows)
 - [x] Personalizzare i modelli hardware mostrati nella simulazione web dalle Impostazioni
 - [x] Integrare Guida rapida all'avvio, FAQ IT/EN (con clausola cancellazione senza rimborso), modulo contatti protetto su Lovable Cloud (`support_tickets`) e chatbot AI con conversazioni multiple salvate su database Cloud (`/support/$threadId`)
+- [x] Rilevare automaticamente l'hardware del dispositivo al primo avvio (desktop Windows nativo + browser WebGL/hardwareConcurrency/deviceMemory con pulsante di rilevamento in Impostazioni)
