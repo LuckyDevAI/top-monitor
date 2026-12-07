@@ -166,11 +166,11 @@ export function CalendarTile({
       <button
         type="button"
         onClick={onOpenCalendarWizard}
-        className="inline-flex h-5 w-full shrink-0 items-center justify-center gap-0.5 rounded bg-primary px-1 text-[9px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+        className="inline-flex h-[14px] w-[70%] shrink-0 self-center items-center justify-center gap-0.5 rounded bg-calendar-action px-0.5 text-[8px] leading-none font-semibold text-calendar-action-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
         title={t.addOrChangeCalendar}
         aria-label={`+${t.calendarAction}`}
       >
-        <Plus className="size-3 shrink-0" aria-hidden="true" />
+        <Plus className="size-2.5 shrink-0" aria-hidden="true" />
         <span>{t.calendarAction}</span>
       </button>
     </section>
