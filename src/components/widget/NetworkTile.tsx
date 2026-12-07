@@ -21,6 +21,7 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
   const scale = getNetworkScale([...dlHistory, network.downloadKbPerSec], [...ulHistory, network.uploadKbPerSec]);
   const download = formatNetworkBitRate(network.downloadKbPerSec, lang);
   const upload = formatNetworkBitRate(network.uploadKbPerSec, lang);
+  const interfaceLabel = network.interfaceName.replace(/(\b5GbE\b).*$/i, "$1");
   // Fixed 60-sample window keeps time spacing stable as history fills up.
   const points = (history: number[], current: number) => {
     const recent = [...history.slice(-59), current];
@@ -65,7 +66,7 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
         <span className="whitespace-nowrap text-status-warn" title={`Upload ${upload}`}>↑ {upload}</span>
       </div>
       <div className="min-w-0 space-y-0.5">
-        <div className="break-words text-[8px] leading-[9px] text-foreground" title={network.interfaceName}>{network.interfaceName}</div>
+        <div className="break-words text-[8px] leading-[9px] text-foreground" title={network.interfaceName}>{interfaceLabel}</div>
         <div className="flex min-w-0 items-center justify-between gap-1">
           <span className={`text-[8px] leading-none ${isElectron ? "text-muted-foreground" : "text-status-warn"}`}>{isElectron ? t.networkNative : t.networkSimulated}</span>
           <Button
