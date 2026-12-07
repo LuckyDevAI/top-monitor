@@ -14,6 +14,7 @@ export type ModuleId =
 export type Language = "it" | "en";
 export type SensorStatus = "elevated" | "basic" | "offline";
 export type CalendarMode = "none" | "file" | "url";
+export type LayoutOrientation = "vertical" | "horizontal";
 
 export interface TimeZoneEntry {
   id: string;
@@ -31,6 +32,7 @@ export interface StreamDeckButton {
 
 export interface WidgetSettings {
   layoutHistory?: import("./module-layout").ModuleLayoutHistory;
+  layoutOrientation?: LayoutOrientation;
   language: Language;
   accentColor: string;
   enabledModules: Record<ModuleId, boolean>;

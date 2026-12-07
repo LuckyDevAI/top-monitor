@@ -10,6 +10,7 @@ const SETTINGS_STORAGE_KEY = "top-monitor-settings-v1";
 
 export function createDefaultSettings(): WidgetSettings {
   return {
+    layoutOrientation: "vertical",
     language: "it",
     accentColor: "#38bdf8",
     enabledModules: {

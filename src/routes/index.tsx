@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Minus, Monitor, MoreHorizontal, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { SortableContext, horizontalListSortingStrategy, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { SortableModule } from "@/components/widget/SortableModule";
 import { LayoutControls } from "@/components/widget/LayoutControls";
 import { moveModule, normalizeLayoutHistory, recordLayout } from "@/lib/module-layout";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type {
   CalendarEventItem,
+  LayoutOrientation,
   ModuleId,
   StreamDeckButton,
   TelemetrySnapshot,
@@ -92,6 +93,7 @@ function TopMonitorPage() {
   const [ulHist, setUlHist] = useState<number[]>([]);
   const [events, setEvents] = useState<CalendarEventItem[]>([]);
   const [calOffline, setCalOffline] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
@@ -286,8 +288,10 @@ function TopMonitorPage() {
   }, [windowHeight]);
 
   const t = getStrings(settings.language);
+  const layoutOrientation: LayoutOrientation = settings.layoutOrientation ?? "vertical";
+  const isHorizontal = layoutOrientation === "horizontal";
   const layoutHistory = normalizeLayoutHistory(settings.layoutHistory);
-  const moduleOrder = layoutHistory.entries[layoutHistory.index] ?? MODULE_ORDER;
+  const moduleOrder = layoutHistory.entries[layoutHistory.index]?.order ?? MODULE_ORDER;
   const activeModules = moduleOrder.filter((id) => settings.enabledModules[id]);
   const closedModules = moduleOrder.filter((id) => !settings.enabledModules[id]);
 
@@ -313,6 +317,27 @@ function TopMonitorPage() {
   const selectLayout = (index: number) => {
     if (!layoutHistory.entries[index]) return;
     void updateSettings({ layoutHistory: { ...layoutHistory, index } });
+  };
+
+  const selectOrientation = (next: LayoutOrientation) => {
+    void updateSettings({ layoutOrientation: next });
+    if (!isElectron && !isCompactViewport && typeof window !== "undefined") {
+      const targetWidth =
+        next === "horizontal"
+          ? Math.min(WIDGET_MAX_WIDTH, Math.max(windowWidth, Math.min(1100, window.innerWidth - 32)))
+          : WIDGET_DEFAULT_WIDTH;
+      setWindowWidth(targetWidth);
+      setWindowHeight(null);
+      setWindowPos((prev) => ({
+        x: Math.max(12, Math.min(prev?.x ?? 12, Math.max(12, Math.round((window.innerWidth - targetWidth) / 2)))),
+        y: prev?.y ?? 20,
+      }));
+      try {
+        window.localStorage.setItem(WINDOW_RECT_KEY, JSON.stringify({ width: targetWidth, height: null }));
+      } catch {
+        // ignore
+      }
+    }
   };
 
   const sensorStatus = telemetry?.sensorStatus ?? "offline";
@@ -463,34 +488,72 @@ function TopMonitorPage() {
           </div>
 
           <div className="app-no-drag flex justify-center">
-            <Popover>
+            <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="flex h-5 items-center justify-center rounded-md px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  className="flex h-7 items-center justify-center rounded-md px-3 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   title={t.quickMenu}
                   aria-label={t.quickMenu}
                 >
-                  <MoreHorizontal className="size-3.5" />
+                  <MoreHorizontal className="size-7" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="center" className="w-52 p-2.5">
-                <div className="text-[11px] font-semibold text-foreground">{t.quickMenu}</div>
-                <p className="mt-1 text-[10px] text-muted-foreground">{t.quickMenuEmpty}</p>
+              <PopoverContent align="center" className="w-64 space-y-3 p-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setSettingsOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                >
+                  <Settings className="size-3.5 shrink-0" />
+                  <span>{t.settings}</span>
+                </button>
+
+                <div className="space-y-1.5 border-t border-border/70 pt-2.5">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t.layoutOrientationTitle}
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      aria-pressed={layoutOrientation === "vertical"}
+                      onClick={() => selectOrientation("vertical")}
+                      className={`flex flex-col items-center justify-center gap-1 rounded-md border px-2 py-2 text-[11px] font-medium transition-colors ${
+                        layoutOrientation === "vertical"
+                          ? "border-primary/80 bg-primary/15 text-foreground"
+                          : "border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      <span aria-hidden="true" className="inline-block h-5 w-3 rounded-[2px] border-[1.5px] border-current" />
+                      <span>{t.layoutVertical}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={layoutOrientation === "horizontal"}
+                      onClick={() => selectOrientation("horizontal")}
+                      className={`flex flex-col items-center justify-center gap-1 rounded-md border px-2 py-2 text-[11px] font-medium transition-colors ${
+                        layoutOrientation === "horizontal"
+                          ? "border-primary/80 bg-primary/15 text-foreground"
+                          : "border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      <span aria-hidden="true" className="inline-block h-3 w-5 rounded-[2px] border-[1.5px] border-current" />
+                      <span>{t.layoutHorizontal}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-border/70 pt-2.5">
+                  <LayoutControls history={layoutHistory} lang={settings.language} onSelect={selectLayout} />
+                </div>
               </PopoverContent>
             </Popover>
           </div>
 
           <div className="app-no-drag flex shrink-0 items-center justify-end gap-0.5">
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="rounded p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              title={t.settings}
-              aria-label={t.settings}
-            >
-              <Settings className="size-3" />
-            </button>
             <button
               type="button"
               onClick={handleMinimize}
@@ -515,23 +578,39 @@ function TopMonitorPage() {
         {!collapsed && (
           <>
             {activeModules.length > 0 && (
-              <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-1.5">
+              <div
+                ref={bodyRef}
+                data-layout-orientation={layoutOrientation}
+                className={`min-h-0 flex-1 p-1.5 ${
+                  isHorizontal ? "overflow-x-auto overflow-y-hidden" : "overflow-y-auto"
+                }`}
+              >
                 <DndContext id="top-monitor-dnd" sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleModuleMove}>
-                <SortableContext items={activeModules} strategy={rectSortingStrategy}>
+                <SortableContext
+                  items={activeModules}
+                  strategy={isHorizontal ? horizontalListSortingStrategy : rectSortingStrategy}
+                >
                 <div
-                  className={`grid gap-1.5 ${
-                    windowHeight !== null || isElectron ? "min-h-full auto-rows-fr" : ""
-                  }`}
-                  style={{
-                    gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
-                    gridAutoRows:
-                      windowHeight !== null || isElectron
-                        ? undefined
-                        : `minmax(${squareRowHeight}px, auto)`,
-                  }}
+                  className={
+                    isHorizontal
+                      ? "flex flex-nowrap items-stretch gap-1.5"
+                      : `grid gap-1.5 ${windowHeight !== null || isElectron ? "min-h-full auto-rows-fr" : ""}`
+                  }
+                  style={
+                    isHorizontal
+                      ? undefined
+                      : {
+                          gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
+                          gridAutoRows:
+                            windowHeight !== null || isElectron
+                              ? undefined
+                              : `minmax(${squareRowHeight}px, auto)`,
+                        }
+                  }
                 >
                   {activeModules.map((id) => {
-                    const span = getModuleColSpan(id, gridColumns);
+                    const span = isHorizontal ? getModuleColSpan(id, 4) : getModuleColSpan(id, gridColumns);
+                    const horizontalTileSize = Math.max(SQUARE_BASE_SIZE, Math.min(148, squareRowHeight));
                     let content: React.ReactNode = null;
                     if (id === "clock") {
                       content = (
@@ -665,6 +744,8 @@ function TopMonitorPage() {
                         key={id}
                         id={id}
                         span={span}
+                        orientation={layoutOrientation}
+                        tileSize={horizontalTileSize}
                         label={`${settings.language === "it" ? "Sposta" : "Move"} ${t.modules[id]}`}
                       >
                         {content}
@@ -684,8 +765,7 @@ function TopMonitorPage() {
           </>
         )}
 
-        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-1 gap-y-0.5 border-t border-border/70 bg-card/80 px-2 py-1">
-          <LayoutControls history={layoutHistory} lang={settings.language} onSelect={selectLayout} />
+        <footer className="flex shrink-0 flex-wrap items-center justify-center border-t border-border/70 bg-card/80 px-2 py-1">
           <Button
             variant="ghost"
             type="button"
