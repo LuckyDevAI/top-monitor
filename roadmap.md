@@ -38,3 +38,4 @@
 - [x] ORA: quattro fusi aggiuntivi in due righe e due colonne, città sopra l'orario, orario principale più in alto e data gialla; aggiunta e persistenza verificate a 521 e 1280 px nel quadrato 100×100, senza sforamenti; 76 test superati.
 
 - [x] Guida iniziale nel menu; guida, FAQ e istruzioni chatbot condividono spiegazioni dei tre sensori, soglie, azioni e limiti reali. Navigazione e contenuti IT/EN verificati nell’anteprima; 89 test superati.
+- [x] 4 layout fissi nel menu (Verticale 2/3 Colonne, Orizzontale 2/3 Righe) sopra i layout salvati: 221 e 327 px in verticale, 2 o 3 righe in orizzontale con finestra più stretta; 92 test superati e verifica a schermo con persistenza.

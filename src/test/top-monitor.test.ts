@@ -17,12 +17,14 @@ import { SUPPORT_FAQS, supportTicketSchema } from "@/lib/support-knowledge";
 import {
   applyWindowResize,
   getHorizontalLayout,
+  getHorizontalPresetWidth,
   getModuleColSpan,
   getModuleDimensions,
   getModuleScale,
   getTileSize,
   getVerticalColumns,
   getVerticalLayout,
+  getWindowWidthForColumns,
   clampWindowWidthToViewport,
   MODULE_TILE_SIZE,
   SQUARE_BASE_SIZE,
@@ -251,6 +253,46 @@ describe("TOP MONITOR core rules", () => {
     // Finestra più stretta: si riduce tutto, senza scendere sotto il minimo.
     expect(getTileSize(200, 3)).toBe(62);
     expect(getTileSize(60, 3)).toBe(60);
+  });
+
+  it("sizes the window exactly for the two fixed vertical column counts", () => {
+    expect(getWindowWidthForColumns(2)).toBe(221);
+    expect(getWindowWidthForColumns(3)).toBe(327);
+    expect(getWindowWidthForColumns(3)).toBe(WIDGET_DEFAULT_WIDTH);
+    expect(getWindowWidthForColumns(2)).toBe(WIDGET_MIN_WIDTH);
+    // Ogni colonna fissa tiene i quadrati da 100 px alla sua larghezza dedicata.
+    expect(getTileSize(getWindowWidthForColumns(2) - WIDGET_CHROME_WIDTH, 2)).toBe(100);
+    expect(getTileSize(getWindowWidthForColumns(3) - WIDGET_CHROME_WIDTH, 3)).toBe(100);
+  });
+
+  it("keeps the two-column fixed layout at two columns even in a very wide window", () => {
+    expect(getVerticalColumns(312, 2)).toBe(2);
+    expect(getVerticalColumns(1385, 2)).toBe(2);
+    expect(getVerticalColumns(120, 2)).toBe(1);
+    expect(getVerticalColumns(312, 3)).toBe(3);
+    expect(getVerticalColumns(312)).toBe(3);
+  });
+
+  it("spreads the horizontal grid over three rows and narrows the window accordingly", () => {
+    const two = getHorizontalLayout(MODULE_ORDER, 2);
+    const three = getHorizontalLayout(MODULE_ORDER, 3);
+    expect(two.rows).toBe(2);
+    expect(three.rows).toBe(3);
+    expect(three.columns).toBeLessThan(two.columns);
+    expect(getHorizontalPresetWidth(MODULE_ORDER, 2)).toBe(getWindowWidthForColumns(two.columns));
+    expect(getHorizontalPresetWidth(MODULE_ORDER, 3)).toBe(getWindowWidthForColumns(three.columns));
+    const occupied = new Set<string>();
+    for (const placement of three.placements.values()) {
+      expect(placement.row + placement.rowSpan - 1).toBeLessThanOrEqual(3);
+      for (let r = 0; r < placement.rowSpan; r += 1) {
+        for (let c = 0; c < placement.span; c += 1) {
+          const key = `${placement.row + r}:${placement.col + c}`;
+          expect(occupied.has(key)).toBe(false);
+          occupied.add(key);
+        }
+      }
+    }
+    expect(occupied.size).toBe(19);
   });
 
   it("calculates exact analog clock hand angles for the square round-clock tile", () => {

@@ -28,6 +28,8 @@ const CLIENT = SERVER ? path.join(DIST, "client") : DIST;
 const DEFAULT_SETTINGS = {
   language: "it",
   accentColor: "#38bdf8",
+  verticalColumns: 3,
+  horizontalRows: 2,
   enabledModules: {
     clock: true,
     analogClock: true,

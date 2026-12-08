@@ -8,12 +8,14 @@ import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, us
 import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { SortableModule } from "@/components/widget/SortableModule";
 import { LayoutControls } from "@/components/widget/LayoutControls";
+import { FixedLayoutControls } from "@/components/widget/FixedLayoutControls";
 import { moveModule, normalizeLayoutHistory, recordLayout, resetLayout } from "@/lib/module-layout";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type {
   CalendarAgendaDays,
   CalendarEventItem,
+  FixedLayoutPreset,
   LayoutOrientation,
   ModuleId,
   StreamDeckButton,
@@ -26,16 +28,20 @@ import {
   applyWindowResize,
   clampWindowWidthToViewport,
   getHorizontalLayout,
+  getHorizontalPresetWidth,
   getModuleColSpan,
   getTileSize,
   getVerticalColumns,
   getVerticalLayout,
+  getWindowWidthForColumns,
   WIDGET_CHROME_WIDTH,
   WIDGET_DEFAULT_WIDTH,
   WIDGET_MAX_WIDTH,
   WIDGET_MIN_HEIGHT,
   WIDGET_MIN_WIDTH,
+  type HorizontalRowCount,
   type ResizeEdge,
+  type VerticalColumnCount,
   type WindowRect,
 } from "@/lib/window-geometry";
 import { parseIcsEvents } from "@/lib/formatters";
@@ -308,10 +314,12 @@ function TopMonitorPage() {
   const moduleOrder = layoutHistory.entries[layoutHistory.index]?.order ?? MODULE_ORDER;
   const activeModules = moduleOrder.filter((id) => settings.enabledModules[id]);
   const closedModules = moduleOrder.filter((id) => !settings.enabledModules[id]);
-  const verticalColumns = getVerticalColumns(containerWidth);
+  const verticalColumnLimit: VerticalColumnCount = settings.verticalColumns === 2 ? 2 : 3;
+  const horizontalRowLimit: HorizontalRowCount = settings.horizontalRows === 3 ? 3 : 2;
+  const verticalColumns = getVerticalColumns(containerWidth, verticalColumnLimit);
   const verticalTileSize = getTileSize(containerWidth, verticalColumns);
   const verticalLayout = getVerticalLayout(activeModules, verticalColumns);
-  const horizontalLayout = getHorizontalLayout(activeModules);
+  const horizontalLayout = getHorizontalLayout(activeModules, horizontalRowLimit);
   const horizontalTileSize = getTileSize(containerWidth, horizontalLayout.columns);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
@@ -362,9 +370,25 @@ function TopMonitorPage() {
     );
   };
 
+  /** The four fixed layouts: orientation plus two or three columns / rows. */
+  const applyFixedLayout = (preset: FixedLayoutPreset) => {
+    setMenuOpen(false);
+    if (preset === "vertical-2" || preset === "vertical-3") {
+      const columns: VerticalColumnCount = preset === "vertical-2" ? 2 : 3;
+      void updateSettings({ layoutOrientation: "vertical", verticalColumns: columns });
+      applyWindowSize(getWindowWidthForColumns(columns));
+      return;
+    }
+    const rows: HorizontalRowCount = preset === "horizontal-2" ? 2 : 3;
+    void updateSettings({ layoutOrientation: "horizontal", horizontalRows: rows });
+    applyWindowSize(getHorizontalPresetWidth(activeModules, rows));
+  };
+
   const resetToDefault = () => {
     void updateSettings({
       layoutOrientation: "vertical",
+      verticalColumns: 3,
+      horizontalRows: 2,
       enabledModules: { ...createDefaultSettings().enabledModules },
       layoutHistory: resetLayout(layoutHistory),
     });
@@ -671,6 +695,16 @@ function TopMonitorPage() {
                       <span className="w-full truncate text-center">{t.layoutHorizontal}</span>
                     </button>
                   </div>
+                </div>
+
+                <div className="border-t border-border/70 pt-2.5">
+                  <FixedLayoutControls
+                    lang={settings.language}
+                    orientation={layoutOrientation}
+                    verticalColumns={verticalColumnLimit}
+                    horizontalRows={horizontalRowLimit}
+                    onSelect={applyFixedLayout}
+                  />
                 </div>
 
                 <div className="border-t border-border/70 pt-2.5">

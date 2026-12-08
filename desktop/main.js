@@ -22,6 +22,8 @@ const store = new Store({
   defaults: {
     language: "it",
     accentColor: "#38bdf8",
+    verticalColumns: 3,
+    horizontalRows: 2,
     enabledModules: {
       clock: true,
       analogClock: true,
