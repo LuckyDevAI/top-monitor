@@ -115,7 +115,7 @@ function TopMonitorPage() {
   const [collapsed, setCollapsed] = useState(false);
   const [inTray, setInTray] = useState(false);
   const [windowPos, setWindowPos] = useState<{ x: number; y: number } | null>(null);
-  const [windowWidth, setWindowWidth] = useState(WIDGET_DEFAULT_WIDTH);
+  const [windowWidth, setWindowWidth] = useState(getWindowWidthForColumns(2));
   const [windowHeight, setWindowHeight] = useState<number | null>(null);
   const [containerWidth, setContainerWidth] = useState(WIDGET_DEFAULT_WIDTH - WIDGET_CHROME_WIDTH);
   const sensors = useSensors(
@@ -170,7 +170,7 @@ function TopMonitorPage() {
             y: Math.max(8, Math.min(prev.y, Math.max(8, window.innerHeight - 100))),
           };
         }
-        let savedW = WIDGET_DEFAULT_WIDTH;
+        let savedW = getWindowWidthForColumns(2);
         let savedH: number | null = null;
         try {
           const raw = window.localStorage.getItem(WINDOW_RECT_KEY);
@@ -492,7 +492,7 @@ function TopMonitorPage() {
         {isElectron && <div className="app-no-drag h-1 w-full shrink-0" />}
 
         <header
-          className="app-drag grid shrink-0 select-none grid-cols-[1fr_auto_1fr] items-center gap-1 border-b border-border/80 bg-card/90 px-2.5 py-1.5"
+          className="app-drag grid shrink-0 select-none grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1 border-b border-border/80 bg-card/90 px-2.5 py-1.5"
           onPointerDown={(e) => {
             if (isElectron || (e.target as HTMLElement).closest("button")) return;
             const r = widgetRef.current?.getBoundingClientRect();
@@ -510,29 +510,29 @@ function TopMonitorPage() {
               title={sensorTooltip}
               aria-label={sensorTooltip}
             />
-            <h1 className="font-display truncate text-[11px] font-bold tracking-[0.14em] text-foreground">
+            <h1 className="font-display whitespace-nowrap text-[10px] font-bold tracking-[0.06em] text-foreground">
               {t.appTitle}
             </h1>
             {!isElectron && (
-              <span className="hidden rounded bg-secondary px-1 py-0 text-[9px] text-muted-foreground sm:inline">
+              <span className="sr-only">
                 SIM
               </span>
             )}
           </div>
 
-          <div className="app-no-drag flex justify-center">
+          <div className="app-no-drag flex justify-end">
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="flex h-7 items-center justify-center rounded-md px-3 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  className="flex h-7 items-center justify-center rounded-md px-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   title={t.quickMenu}
                   aria-label={t.quickMenu}
                 >
-                  <MoreHorizontal className="size-7" />
+                  <MoreHorizontal className="size-5" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="center" className="w-64 space-y-3 p-3">
+              <PopoverContent align="end" className="w-64 space-y-3 p-3">
                 <button
                   type="button"
                   onClick={() => {

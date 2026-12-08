@@ -28,7 +28,7 @@ const CLIENT = SERVER ? path.join(DIST, "client") : DIST;
 const DEFAULT_SETTINGS = {
   language: "it",
   accentColor: "#38bdf8",
-  verticalColumns: 3,
+  verticalColumns: 2,
   horizontalRows: 2,
   enabledModules: {
     clock: true,
@@ -38,12 +38,12 @@ const DEFAULT_SETTINGS = {
     gpu: true,
     ram: true,
     network: true,
-    thermals: true,
-    disks: true,
-    diskIo: true,
+    thermals: false,
+    disks: false,
+    diskIo: false,
     calendar: true,
-    streamDeck: true,
-    virtualDesktops: true,
+    streamDeck: false,
+    virtualDesktops: false,
     sensorStatus: true,
   },
   advancedSensors: true,
@@ -474,10 +474,10 @@ function setupTray() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    // Default window: three 100 px squares, their 6 px gaps and the window chrome.
-    width: 327,
+    // Default window: two 100 px squares, gap and chrome.
+    width: 221,
     height: 640,
-    minWidth: 280,
+    minWidth: 221,
     minHeight: 170,
     frame: false,
     resizable: true,

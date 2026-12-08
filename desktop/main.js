@@ -22,7 +22,7 @@ const store = new Store({
   defaults: {
     language: "it",
     accentColor: "#38bdf8",
-    verticalColumns: 3,
+    verticalColumns: 2,
     horizontalRows: 2,
     enabledModules: {
       clock: true,
@@ -32,12 +32,12 @@ const store = new Store({
       gpu: true,
       ram: true,
       network: true,
-      thermals: true,
-      disks: true,
-      diskIo: true,
+      thermals: false,
+      disks: false,
+      diskIo: false,
       calendar: true,
-      streamDeck: true,
-      virtualDesktops: true,
+      streamDeck: false,
+      virtualDesktops: false,
       sensorStatus: true,
     },
     advancedSensors: true,
@@ -68,7 +68,7 @@ const store = new Store({
       { id: "sd-run", label: "Esegui", kind: "app", target: "win+r" },
     ],
     wizardCompleted: false,
-    bounds: { width: 327, height: 480 },
+    bounds: { width: 221, height: 740 },
   },
 });
 
@@ -396,13 +396,13 @@ function schedulePolling() {
 }
 
 function createWindow() {
-  const savedBounds = store.get("bounds") || { width: 327, height: 480 };
+  const savedBounds = store.get("bounds") || { width: 221, height: 740 };
   mainWindow = new BrowserWindow({
     width: savedBounds.width,
     height: savedBounds.height,
     ...(typeof savedBounds.x === "number" ? { x: savedBounds.x } : {}),
     ...(typeof savedBounds.y === "number" ? { y: savedBounds.y } : {}),
-    minWidth: 260,
+    minWidth: 221,
     maxWidth: 1600,
     minHeight: 170,
     frame: false,

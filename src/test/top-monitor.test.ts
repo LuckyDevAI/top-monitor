@@ -399,10 +399,16 @@ describe("TOP MONITOR core rules", () => {
     expect(cleanWebGlRenderer("")).toBeNull();
   });
 
-  it("re-opens every module and the vertical orientation when Default restores the start layout", () => {
+  it("starts with the screenshot modules open in two vertical columns", () => {
     const defaults = createDefaultSettings();
     expect(Object.keys(defaults.enabledModules)).toHaveLength(14);
-    expect(Object.values(defaults.enabledModules).every((on) => on === true)).toBe(true);
+    expect(defaults.verticalColumns).toBe(2);
+    expect(Object.entries(defaults.enabledModules).filter(([, on]) => on).map(([id]) => id).sort()).toEqual(
+      ["clock", "analogClock", "weather", "cpu", "gpu", "ram", "network", "calendar", "sensorStatus"].sort(),
+    );
+    for (const id of ["thermals", "disks", "diskIo", "streamDeck", "virtualDesktops"] as const) {
+      expect(defaults.enabledModules[id]).toBe(false);
+    }
     expect(defaults.layoutOrientation).toBe("vertical");
   });
 
