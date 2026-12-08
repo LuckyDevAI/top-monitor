@@ -52,6 +52,7 @@ export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   disks: 4,
   streamDeck: 2,
   virtualDesktops: 1,
+  sensorStatus: 1,
 };
 
 export function getModuleColSpan(moduleId: ModuleId, gridColumns: number): number {

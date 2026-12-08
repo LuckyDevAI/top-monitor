@@ -11,7 +11,8 @@ export type ModuleId =
   | "diskIo"
   | "calendar"
   | "streamDeck"
-  | "virtualDesktops";
+  | "virtualDesktops"
+  | "sensorStatus";
 
 export type Language = "it" | "en";
 export type SensorStatus = "elevated" | "basic" | "offline";

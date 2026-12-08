@@ -36,6 +36,7 @@ const store = new Store({
       calendar: true,
       streamDeck: true,
       virtualDesktops: true,
+      sensorStatus: true,
     },
     advancedSensors: true,
     sensorsWithoutUac: false,

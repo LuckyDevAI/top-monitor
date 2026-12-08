@@ -42,6 +42,7 @@ const DEFAULT_SETTINGS = {
     calendar: true,
     streamDeck: true,
     virtualDesktops: true,
+    sensorStatus: true,
   },
   advancedSensors: true,
   sensorsWithoutUac: false,

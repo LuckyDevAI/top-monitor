@@ -243,10 +243,10 @@ describe("TOP MONITOR core rules", () => {
     expect(getModuleDimensions("streamDeck", 159)).toEqual({ width: 318, height: 159 });
     expect(getModuleDimensions("disks", 159)).toEqual({ width: 318, height: 318 });
 
-    // Orizzontale: sempre 2 righe, stesse proporzioni sulle 9 colonne dei 13 moduli.
+    // Orizzontale: sempre 2 righe, stesse proporzioni sulle 10 colonne dei 14 moduli.
     const columns = getHorizontalLayout(MODULE_ORDER).columns;
-    expect(columns).toBe(9);
-    expect(getTileSize(1085, columns)).toBe(115);
+    expect(columns).toBe(10);
+    expect(getTileSize(1085, columns)).toBe(103);
 
     // Finestra più stretta: si riduce tutto, senza scendere sotto il minimo.
     expect(getTileSize(200, 3)).toBe(62);
@@ -268,7 +268,7 @@ describe("TOP MONITOR core rules", () => {
     expect(MODULE_ORDER).toContain("gpu");
     expect(MODULE_ORDER).toContain("ram");
     expect(MODULE_ORDER).toContain("analogClock");
-    expect(MODULE_ORDER).toHaveLength(13);
+    expect(MODULE_ORDER).toHaveLength(14);
   });
 
   it("pairs SMART drive type and temperature inline with each fixed disk and skips removable USB drives", () => {
@@ -359,7 +359,7 @@ describe("TOP MONITOR core rules", () => {
 
   it("re-opens every module and the vertical orientation when Default restores the start layout", () => {
     const defaults = createDefaultSettings();
-    expect(Object.keys(defaults.enabledModules)).toHaveLength(13);
+    expect(Object.keys(defaults.enabledModules)).toHaveLength(14);
     expect(Object.values(defaults.enabledModules).every((on) => on === true)).toBe(true);
     expect(defaults.layoutOrientation).toBe("vertical");
   });
@@ -378,7 +378,7 @@ describe("TOP MONITOR core rules", () => {
       }
     }
     // 10 singoli + Calendario (2 celle) + Stream Deck (2) + Dischi & Temp (4)
-    expect(occupied.size).toBe(18);
+    expect(occupied.size).toBe(19);
     expect(layout.placements.get("calendar")).toMatchObject({ span: 1, rowSpan: 2 });
     expect(layout.placements.get("disks")).toMatchObject({ span: 2, rowSpan: 2 });
     // Nessuna cella vuota prima dell'ultima riga: eventuali spazi restano in fondo.
@@ -433,13 +433,13 @@ describe("TOP MONITOR core rules", () => {
 
     const all = getHorizontalLayout(MODULE_ORDER);
     expect(all.rows).toBe(2);
-    expect(all.columns).toBe(9);
+    expect(all.columns).toBe(10);
     expect(all.placements.get("clock")?.row).toBe(1);
     expect(all.placements.get("disks")?.span).toBe(2);
     expect(all.placements.get("disks")?.row).toBe(1)
     expect(all.placements.get("disks")?.rowSpan).toBe(2);
     expect(all.placements.get("streamDeck")?.row).toBe(2);
-    expect(new Set(all.placements.keys()).size).toBe(13);
+    expect(new Set(all.placements.keys()).size).toBe(14);
     const occupied = new Set<string>();
     for (const placement of all.placements.values()) {
       for (let r = 0; r < placement.rowSpan; r += 1) {

@@ -15,7 +15,7 @@ describe("Desktop Virtuali", () => {
   it("adds the module to old layouts without losing order or timestamps", () => {
     const history = normalizeLayoutHistory({ entries: [{ order: ["weather", "clock"], savedAt: 1000 }], index: 0 });
     expect(history.entries[0]?.order.slice(0, 2)).toEqual(["weather", "clock"]);
-    expect(history.entries[0]?.order.at(-1)).toBe("virtualDesktops");
+    expect(history.entries[0]?.order.at(-2)).toBe("virtualDesktops");
     expect(history.entries[0]?.savedAt).toBe(1000);
   });
   for (const file of ["../../electron/windows-shortcuts.cjs", "../../desktop/windows-shortcuts.cjs"]) {

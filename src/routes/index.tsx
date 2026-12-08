@@ -1,3 +1,4 @@
+import { SensorStatusTile } from "@/components/widget/SensorStatusTile";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Download, Layers, RefreshCw, LifeBuoy, Mail, MessageCircle, Minus, Monitor, MoreHorizontal, RotateCcw, Settings, X } from "lucide-react";
@@ -840,6 +841,8 @@ function TopMonitorPage() {
                           onCollapse={() => toggleModule("disks", false)}
                         />
                       );
+                    } else if (id === "sensorStatus" && telemetry) {
+                      content = <SensorStatusTile lang={settings.language} telemetry={telemetry} onCollapse={() => toggleModule("sensorStatus", false)} />;
                     } else if (id === "virtualDesktops") {
                       content = <VirtualDesktopsTile lang={settings.language} isElectron={isElectron} onCollapse={() => toggleModule("virtualDesktops", false)} />;
                     } else if (id === "streamDeck" && telemetry) {

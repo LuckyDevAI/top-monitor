@@ -14,6 +14,7 @@ export const MODULE_ORDER: ModuleId[] = [
   "disks",
   "streamDeck",
   "virtualDesktops",
+  "sensorStatus",
 ];
 
 export const TRANSLATIONS = {
@@ -158,8 +159,9 @@ export const TRANSLATIONS = {
       calendar: "Calendario",
       streamDeck: "Controlli Stream Deck",
       virtualDesktops: "Desktop Virtuali",
+      sensorStatus: "Stato Sensori",
     } as Record<ModuleId, string>,
-    tileTitles: { clock: "ORA", analogClock: "OROLOGIO", weather: "METEO", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "RETE", thermals: "TEMP", disks: "DISCHI", diskIo: "I/O", calendar: "AGENDA", streamDeck: "DECK", virtualDesktops: "DESKTOP\nVIRTUALI" } as Record<ModuleId, string>,
+    tileTitles: { clock: "ORA", analogClock: "OROLOGIO", weather: "METEO", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "RETE", thermals: "TEMP", disks: "DISCHI", diskIo: "I/O", calendar: "AGENDA", streamDeck: "DECK", virtualDesktops: "DESKTOP\nVIRTUALI", sensorStatus: "STATO" } as Record<ModuleId, string>,
   },
   en: {
     appTitle: "TOP MONITOR",
@@ -302,8 +304,9 @@ export const TRANSLATIONS = {
       calendar: "Calendar",
       streamDeck: "Stream Deck Controls",
       virtualDesktops: "Virtual Desktops",
+      sensorStatus: "Sensor Status",
     } as Record<ModuleId, string>,
-    tileTitles: { clock: "TIME", analogClock: "CLOCK", weather: "WEATHER", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "NETWORK", thermals: "TEMPS", disks: "DISKS", diskIo: "I/O", calendar: "AGENDA", streamDeck: "DECK", virtualDesktops: "VIRTUAL\nDESKTOPS" } as Record<ModuleId, string>,
+    tileTitles: { clock: "TIME", analogClock: "CLOCK", weather: "WEATHER", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "NETWORK", thermals: "TEMPS", disks: "DISKS", diskIo: "I/O", calendar: "AGENDA", streamDeck: "DECK", virtualDesktops: "VIRTUAL\nDESKTOPS", sensorStatus: "STATUS" } as Record<ModuleId, string>,
   },
 } as const;
 

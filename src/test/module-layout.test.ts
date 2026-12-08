@@ -14,7 +14,7 @@ describe("module layout history", () => {
     const next = moveModule(MODULE_ORDER, "cpu", "clock");
     expect(next[0]).toBe("cpu");
     expect(next[1]).toBe("clock");
-    expect(new Set(next).size).toBe(13);
+    expect(new Set(next).size).toBe(14);
   });
 
   it("remembers precisely the last 10 positions including the current one with date and time", () => {
@@ -87,7 +87,7 @@ describe("module layout history", () => {
   });
 
   it("migrates legacy array-only history and invalid stored module orders safely", () => {
-    expect(normalizeOrder(["cpu", "cpu", "removed"])).toHaveLength(13);
+    expect(normalizeOrder(["cpu", "cpu", "removed"])).toHaveLength(14);
     expect(normalizeOrder(["cpu", "cpu", "removed"])[0]).toBe("cpu");
     expect(normalizeLayoutHistory({ entries: [], index: 99 }).index).toBe(0);
     const legacy = normalizeLayoutHistory({ entries: [MODULE_ORDER, moveModule(MODULE_ORDER, "cpu", "clock")], index: 1 });
