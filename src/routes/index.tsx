@@ -1,7 +1,7 @@
 import { SensorStatusTile } from "@/components/widget/SensorStatusTile";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Download, Layers, RefreshCw, LifeBuoy, Mail, MessageCircle, Minus, Monitor, MoreHorizontal, RotateCcw, Settings, X } from "lucide-react";
+import { BookOpen, Download, Layers, RefreshCw, LifeBuoy, MessageCircle, Minus, Monitor, MoreHorizontal, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -9,7 +9,7 @@ import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } fro
 import { SortableModule } from "@/components/widget/SortableModule";
 import { LayoutControls } from "@/components/widget/LayoutControls";
 import { FixedLayoutControls } from "@/components/widget/FixedLayoutControls";
-import { moveModule, normalizeLayoutHistory, recordLayout, resetLayout } from "@/lib/module-layout";
+import { moveModule, normalizeLayoutHistory, recordLayout } from "@/lib/module-layout";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type {
@@ -361,15 +361,6 @@ function TopMonitorPage() {
     }
   };
 
-  const selectOrientation = (next: LayoutOrientation) => {
-    void updateSettings({ layoutOrientation: next });
-    applyWindowSize(
-      next === "horizontal"
-        ? Math.min(WIDGET_MAX_WIDTH, Math.max(windowWidth, Math.min(1100, window.innerWidth - 32)))
-        : WIDGET_DEFAULT_WIDTH,
-    );
-  };
-
   /** The four fixed layouts: orientation plus two or three columns / rows. */
   const applyFixedLayout = (preset: FixedLayoutPreset) => {
     setMenuOpen(false);
@@ -382,18 +373,6 @@ function TopMonitorPage() {
     const rows: HorizontalRowCount = preset === "horizontal-2" ? 2 : 3;
     void updateSettings({ layoutOrientation: "horizontal", horizontalRows: rows });
     applyWindowSize(getHorizontalPresetWidth(activeModules, rows));
-  };
-
-  const resetToDefault = () => {
-    void updateSettings({
-      layoutOrientation: "vertical",
-      verticalColumns: 3,
-      horizontalRows: 2,
-      enabledModules: { ...createDefaultSettings().enabledModules },
-      layoutHistory: resetLayout(layoutHistory),
-    });
-    applyWindowSize(WIDGET_DEFAULT_WIDTH);
-    toast(t.layoutDefaultDone);
   };
 
   const sensorStatus = telemetry?.sensorStatus ?? "offline";
@@ -635,16 +614,6 @@ function TopMonitorPage() {
                 </Link>
 
                 <Link
-                  to="/support"
-                  hash="contact"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
-                >
-                  <Mail className="size-3.5 shrink-0 text-primary" />
-                  <span>{t.contactForm}</span>
-                </Link>
-
-                <Link
                   to="/download"
                   onClick={() => setMenuOpen(false)}
                   className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
@@ -652,50 +621,6 @@ function TopMonitorPage() {
                   <Download className="size-3.5 shrink-0 text-primary" />
                   <span>{settings.language === "it" ? "Scarica desktop" : "Download desktop"}</span>
                 </Link>
-
-                <div className="space-y-1.5 border-t border-border/70 pt-2.5">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t.layoutOrientationTitle}
-                  </div>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    <button
-                      type="button"
-                      aria-pressed={layoutOrientation === "vertical"}
-                      onClick={() => selectOrientation("vertical")}
-                      className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-1 py-2 text-[10px] font-medium transition-colors ${
-                        layoutOrientation === "vertical"
-                          ? "border-primary/80 bg-primary/15 text-foreground"
-                          : "border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      <span aria-hidden="true" className="inline-block h-5 w-3 shrink-0 rounded-[2px] border-[1.5px] border-current" />
-                      <span className="w-full truncate text-center">{t.layoutVertical}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={resetToDefault}
-                      title={t.layoutDefaultHint}
-                      aria-label={t.layoutDefaultHint}
-                      className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-md border border-border/70 bg-secondary/40 px-1 py-2 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                    >
-                      <RotateCcw aria-hidden="true" className="size-3.5 shrink-0" />
-                      <span className="w-full truncate text-center">{t.layoutDefault}</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={layoutOrientation === "horizontal"}
-                      onClick={() => selectOrientation("horizontal")}
-                      className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-1 py-2 text-[10px] font-medium transition-colors ${
-                        layoutOrientation === "horizontal"
-                          ? "border-primary/80 bg-primary/15 text-foreground"
-                          : "border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      <span aria-hidden="true" className="inline-block h-3 w-5 shrink-0 rounded-[2px] border-[1.5px] border-current" />
-                      <span className="w-full truncate text-center">{t.layoutHorizontal}</span>
-                    </button>
-                  </div>
-                </div>
 
                 <div className="border-t border-border/70 pt-2.5">
                   <FixedLayoutControls
