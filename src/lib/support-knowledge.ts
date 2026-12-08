@@ -22,55 +22,46 @@ export interface FaqEntry {
   answer: string;
 }
 
-export const QUICK_START_GUIDE: Record<Language, GuideStep[]> = {
+/** Shared explanations for the public guide, FAQs and AI instructions. */
+export const SENSOR_GUIDE: Record<Language, GuideStep[]> = {
   it: [
-    {
-      title: "1. Organizza i moduli con il trascinamento",
-      summary:
-        "Trascina la maniglia in alto a sinistra di qualsiasi riquadro per spostarlo. Ogni disposizione viene salvata automaticamente con data e ora tra gli ultimi 10 layout nel menu centrale ···.",
-    },
-    {
-      title: "2. Cambia orientamento e apri le Impostazioni",
-      summary:
-        "Dal menu centrale ··· scegli l'orientamento tra Verticale e Orizzontale (in Orizzontale i moduli si dispongono di default su 2 righe) e usi Default in mezzo per ripristinare tutto: moduli attivi, ordine e dimensioni tornano come al primo avvio. Trascinando il bordo azzurro la finestra si ingrandisce e moduli e testi crescono insieme in proporzione, restando 3 colonne in Verticale e 2 righe in Orizzontale. Da lì apri anche le Impostazioni e scegli i moduli attivi o il colore del bordo.",
-    },
-    {
-      title: "3. Allinea il profilo web o usa la versione Windows",
-      summary:
-        "Sul web puoi personalizzare CPU, GPU, RAM e scheda LAN nelle Impostazioni (Profilo hardware simulato). Per letture reali ogni 5 secondi avvia il pacchetto desktop Windows.",
-    },
-    {
-      title: "4. Usa i Controlli Stream Deck e Esegui (Win+R)",
-      summary:
-        "Regola il volume, controlla la riproduzione multimediale e lancia al volo Terminal, Task Mgr, Explorer o la finestra Esegui (Win+R). Desktop Virtuali offre nove pulsanti in un quadrato: vista attività, nuovo desktop, precedente/successivo, finestre, snap sinistro/destro, layout Snap (Windows 11) e impostazioni Multitasking. Nel browser i comandi sono simulati.",
-    },
+    { title: "DISCHI — spazio occupato e salute", summary: "Controlla la percentuale occupata: verde sotto l’80%, giallo dall’80% al 90% compresi, rosso oltre il 90%. Il colore riassume il disco nella condizione peggiore; anche un avviso SMART sulla salute del disco lo rende rosso. In giallo libera spazio; in rosso controlla il modulo Dischi & Temp e fai una copia dei dati importanti, soprattutto se c’è un avviso SMART." },
+    { title: "I / O — lettura e scrittura dei dischi", summary: "Somma la velocità di lettura e scrittura in MB/s: verde sotto 300 MB/s, giallo da 300 a 900 MB/s compresi, rosso oltre 900 MB/s. Un picco può essere normale durante copie o installazioni, soprattutto su SSD NVMe: il rosso segnala attività elevata, non prova un guasto. Se persiste senza motivo, apri I/O e controlla i programmi attivi." },
+    { title: "TEMPERATURA — il sensore più caldo", summary: "Usa la temperatura più alta disponibile tra CPU, GPU e dischi: verde sotto 75 °C, giallo da 75 a 88 °C compresi, rosso oltre 88 °C. In giallo controlla ventilazione e carico; in rosso riduci il lavoro e verifica il raffreddamento. Sono soglie generiche di attenzione: i limiti effettivi dipendono dal produttore e dal modello, e non sono una diagnosi di guasto." },
+    { title: "STATO — un quadrato, tre segnali", summary: "Attiva Stato Sensori nelle Impostazioni: il quadrato da 100×100 px mostra le tre righe anche se chiudi Dischi & Temp, I/O e Temp con il pulsante meno. Verde = nei limiti impostati, giallo = attenzione, rosso = controlla la causa. Passa il puntatore su una riga per leggere il valore. Riapri i dettagli dalle Impostazioni quando serve." },
+    { title: "Ogni 60 secondi: cosa si aggiorna davvero", summary: "STATO aggiorna il riepilogo ogni 60 secondi: può non mostrare picchi avvenuti fra due campioni. Chiudere i riquadri dettagliati non ferma i sensori: gli attuali desktop continuano a interrogare l’hardware ogni 5 secondi. Non è ancora una modalità di risparmio hardware ogni minuto. Nel browser i dati sono simulati. Se una temperatura mostra —, non è disponibile: un pallino verde senza letture valide non certifica che sia tutto a posto." },
   ],
   en: [
-    {
-      title: "1. Reorder modules with drag and drop",
-      summary:
-        "Drag the top-left handle on any tile to move it. Every arrangement is stored with date and time in the last 10 layouts inside the center ··· menu.",
-    },
-    {
-      title: "2. Switch orientation and open Settings",
-      summary:
-        "Open the center ··· menu to switch between Vertical and Horizontal layouts (Horizontal puts the modules on 2 rows by default), open Settings, and customize active modules or border color. Dragging the blue border grows the window and every module and its text in proportion, keeping 3 columns in Vertical and 2 rows in Horizontal.",
-    },
-    {
-      title: "3. Match your PC profile on web or run Desktop",
-      summary:
-        "On the web preview you can customize CPU, GPU, RAM, and LAN labels in Settings. For live 5-second native sensors, run the Windows desktop build.",
-    },
-    {
-      title: "4. Launch shortcuts including Run (Win+R)",
-      summary:
-        "Control master volume, media playback, and quick actions like Terminal, Task Mgr, Explorer, and Windows Run (Win+R). Virtual Desktops provides nine buttons in one square: Task View, new desktop, previous/next, window switching, left/right snap, Snap layouts (Windows 11) and Multitasking settings. Browser commands are simulated.",
-    },
+    { title: "DISKS — space used and health", summary: "Green below 80% used, yellow from 80% through 90%, red above 90%. The worst drive determines the colour; a SMART health warning also turns it red. Free space for yellow; for red, inspect Disks & Temp and back up important data, especially with a SMART warning." },
+    { title: "I / O — disk reads and writes", summary: "Combined read and write speed in MB/s: green below 300 MB/s, yellow from 300 through 900 MB/s, red above 900 MB/s. A spike can be normal during copying or installation, especially on NVMe SSDs: red means high activity, not a proven fault. If unexplained activity persists, open I/O and check running applications." },
+    { title: "TEMPERATURE — the hottest sensor", summary: "Uses the highest available CPU, GPU or drive temperature: green below 75 °C, yellow from 75 through 88 °C, red above 88 °C. For yellow, check airflow and load; for red, reduce load and check cooling. These are generic attention thresholds: actual limits depend on the manufacturer and model, not a fault diagnosis." },
+    { title: "STATUS — one square, three signals", summary: "Enable Sensor Status in Settings. The 100×100 px tile keeps its three rows visible even when Disks & Temp, I/O and Temp are collapsed with the minus button. Green means within configured limits, yellow means caution, red means investigate. Hover over a row for its value. Reopen detailed modules from Settings when needed." },
+    { title: "Every 60 seconds: what really updates", summary: "STATUS refreshes its summary every 60 seconds and may miss peaks between samples. Collapsing detailed tiles does not stop sensors: current desktop wrappers still poll hardware every 5 seconds. Hardware power-saving polling once per minute is not implemented yet. Browser readings are simulated. A temperature shown as — is unavailable: green without valid readings does not certify that everything is fine." },
+  ],
+};
+
+export const QUICK_START_GUIDE: Record<Language, GuideStep[]> = {
+  it: [
+    { title: "1. Scegli tra web e desktop", summary: "Nel browser puoi provare TOP MONITOR, ma SIM indica dati hardware simulati. Per le letture reali usa il pacchetto Windows: estrai tutto lo ZIP in una cartella nuova e avvia TOP-MONITOR.exe. Le letture disponibili dipendono dall’hardware e dai permessi; quelle mancanti non vanno considerate normali." },
+    { title: "2. Scegli i moduli e organizza la finestra", summary: "Apri il menu ··· → Impostazioni per attivare i moduli. Il meno chiude un riquadro, non il monitor. Trascina la maniglia di un modulo per spostarlo. Le misure iniziali sono 100×100 px per i singoli, 100×200 per Agenda, 200×100 per Stream Deck e 200×200 per Dischi & Temp." },
+    { title: "3. Orientamento e layout salvati", summary: "Nel menu ··· scegli Verticale (3 colonne) o Orizzontale (2 righe). Default ripristina moduli, ordine e dimensioni iniziali. Le ultime 10 disposizioni sono salvate con data e ora. Trascina il bordo azzurro per ridimensionare proporzionalmente la finestra." },
+    { title: "4. Leggi i tre segnali di STATO", summary: "Attiva Stato Sensori per il riepilogo DISCHI, I/O e TEMPERATURA: verde nei limiti, giallo attenzione, rosso controlla la causa. Leggi qui sotto soglie, azioni consigliate e limiti del campionamento ogni 60 secondi prima di chiudere i riquadri dettagliati." },
+    { title: "5. Ora, calendario, rete e scorciatoie", summary: "ORA accoglie quattro fusi in griglia 2×2. In fondo ad AGENDA trovi +Calendario per aggiungere o cambiare calendario e modificarne il link; scegli 1, 3 o 7 giorni. RETE mostra traffico in Mb/s o Gb/s, mentre I/O usa MB/s: sono unità diverse. Stream Deck offre volume, media e Esegui; Desktop Virtuali ha nove scorciatoie, simulate nel browser." },
+    { title: "6. Aggiornamenti e assistenza", summary: "Nel menu ··· trovi Guida iniziale, Chatbot di aiuto, Modulo di contatto e Cerca aggiornamento con la versione attuale tra parentesi. L’aggiornamento propone un download, non installa automaticamente: chiudi la vecchia copia e usa una cartella nuova. La guida è pubblica; per la chat AI accedi e accetta le condizioni richieste." },
+  ],
+  en: [
+    { title: "1. Choose web or desktop", summary: "In a browser, SIM means simulated hardware readings. For native readings use Windows: extract the entire ZIP to a new folder and run TOP-MONITOR.exe. Available readings depend on hardware and permissions; missing readings must not be assumed healthy." },
+    { title: "2. Choose and arrange modules", summary: "Open ··· → Settings to enable modules. Minus collapses a tile, not the monitor. Drag its handle to reorder it. Initial sizes: singles 100×100 px, Agenda 100×200, Stream Deck 200×100 and Disks & Temp 200×200." },
+    { title: "3. Orientation and saved layouts", summary: "Choose Vertical (3 columns) or Horizontal (2 rows) in ···. Default restores initial modules, order and size. The last 10 layouts retain their timestamps. Drag the blue border to resize proportionally." },
+    { title: "4. Read the three STATUS signals", summary: "Enable Sensor Status for DISKS, I/O and TEMPERATURE: green within limits, yellow caution, red investigate. Read thresholds, suggested actions and the limits of 60-second sampling below before collapsing detailed tiles." },
+    { title: "5. Time, calendar, network and shortcuts", summary: "Time supports four extra time zones in a 2×2 grid. Use +Calendar at the bottom of Agenda to add or change the calendar and its link; choose 1, 3 or 7 days. Network uses Mb/s or Gb/s whereas I/O uses MB/s. Stream Deck includes volume, media and Run; Virtual Desktops has nine shortcuts, simulated in a browser." },
+    { title: "6. Updates and support", summary: "The ··· menu contains Initial guide, Help chatbot, Contact form and Check for updates with the current version in parentheses. Updates offer a download, not automatic installation: close the old copy and use a new folder. The guide is public; AI chat requires sign-in and acceptance of the requested terms." },
   ],
 };
 
 export const SUPPORT_FAQS: Record<Language, FaqEntry[]> = {
   it: [
+    ...SENSOR_GUIDE.it.map((step) => ({ question: step.title, answer: step.summary })),
     {
       question: "I dati CPU, GPU e RAM sul web sono reali o simulati?",
       answer:
@@ -93,6 +84,7 @@ export const SUPPORT_FAQS: Record<Language, FaqEntry[]> = {
     },
   ],
   en: [
+    ...SENSOR_GUIDE.en.map((step) => ({ question: step.title, answer: step.summary })),
     {
       question: "Are CPU, GPU, and RAM metrics on the web live or simulated?",
       answer:
@@ -122,10 +114,11 @@ export function buildSupportSystemPrompt(lang: Language): string {
     lang === "it"
       ? "Rispondi sempre in italiano chiaro, conciso e pratico, usando elenchi puntati quando utile."
       : "Always reply in clear, concise English, using bullet points when helpful.",
-    "Conoscenza dell'app:",
-    "- Moduli disponibili: Orologio & Data (con fusi orari e ultime 8 città), Orologio Rotondo (quadrato senza titolo), Meteo, CPU, GPU & RAM, Rete / LAN (con Speed Test esterno), Temperature & Ventole, Dischi & Temp (con torta spazio e capacità massima), I/O Dischi, Calendario (1 colonna × 2 righe, agenda di 1, 3 o 7 giorni da file o URL ICS con soli primi 5 eventi anche su più giorni; senza collegamento mostra Aggiungi calendario), Controlli Stream Deck (incluso pulsante Esegui Win+R), Desktop Virtuali (1x1, nove pulsanti: vista attività, nuovo, impostazioni Multitasking, precedente, finestre, successivo, snap sinistro, layout Snap Windows 11, snap destro; nel browser solo simulazione).",
-    "- Menu centrale ···: contiene Impostazioni, selettore orientamento Verticale / Orizzontale, il pulsante Default in mezzo che ripristina moduli, ordine e dimensioni come al primo avvio, cronologia degli ultimi 10 layout con data e ora e accesso a Guida & Assistenza AI.",
-    "- Web vs Desktop: sul browser i valori sono simulati e i modelli del PC (CPU, GPU, VRAM, RAM, LAN) sono personalizzabili da Impostazioni → Profilo hardware simulato (Web). Su Windows Desktop i sensori sono letti ogni 5 secondi.",
+    "Conoscenza verificata dell'app — usa queste istruzioni senza inventare capacità:",
+    ...QUICK_START_GUIDE[lang].map((step) => `${step.title}: ${step.summary}`),
+    ...SENSOR_GUIDE[lang].map((step) => `${step.title}: ${step.summary}`),
+    ...SUPPORT_FAQS[lang].map((faq) => `${faq.question}: ${faq.answer}`),
+    "Non hai accesso diretto ai sensori del PC dell'utente: chiedi valori, durata dell'avviso e se usa web o desktop. Non diagnosticare guasti da un colore. Non promettere letture hardware ogni 60 secondi o aggiornamenti automatici. Per un avviso spiega prima significato e soglia, poi azioni pratiche e come aprire il modulo dettagliato.",
     "- Abbonamento standard: 19,90 €/anno (meno di un cappuccino al mese).",
     "REGOLE OBBLIGATORIE:",
     "1. Quando l'utente chiede informazioni su cancellazione account, rimborsi o abbonamento, dichiara esplicitamente (in italiano o inglese in base alla lingua) che la cancellazione volontaria dell'account è immediata e irreversibile e NON dà diritto ad alcun rimborso, totale o parziale, per il periodo di abbonamento residuo già pagato (distinguendola dalla disattivazione del rinnovo automatico).",

@@ -36,3 +36,5 @@
 - [x] Voce del menu «Mostra su tutti i desktop virtuali» su due righe con carattere ridotto a 11 px, leggibile per intero in italiano e inglese; verifica a schermo 327 e 521 px.
 - [x] Default davvero da 100×100: in anteprima stretta la finestra tiene la sua misura (327 px) invece di allargarsi a tutto lo schermo, trascinamento e Default di nuovo attivi; wrapper desktop aperti a 327 px; 74 test superati e verifica a schermo 521 e 1280 px.
 - [x] ORA: quattro fusi aggiuntivi in due righe e due colonne, città sopra l'orario, orario principale più in alto e data gialla; aggiunta e persistenza verificate a 521 e 1280 px nel quadrato 100×100, senza sforamenti; 76 test superati.
+
+- [x] Guida iniziale nel menu; guida, FAQ e istruzioni chatbot condividono spiegazioni dei tre sensori, soglie, azioni e limiti reali. Navigazione e contenuti IT/EN verificati nell’anteprima; 89 test superati.

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MessageSquarePlus } from "lucide-react";
-import { QUICK_START_GUIDE, SUPPORT_FAQS } from "@/lib/support-knowledge";
+import { QUICK_START_GUIDE, SENSOR_GUIDE, SUPPORT_FAQS } from "@/lib/support-knowledge";
 import { useSupportContext } from "@/components/support/support-context";
 import { SupportTicketForm } from "@/components/support/SupportTicketForm";
 import { LegalConsentGate, SupportSignInCard } from "@/components/support/SupportAuthGate";
@@ -46,7 +46,7 @@ function SupportIndexPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-base font-semibold text-foreground">
-              {isIt ? "Guida rapida al primo avvio" : "Quick start guide"}
+              {isIt ? "Guida iniziale" : "Initial guide"}
             </h2>
             <p className="text-xs text-muted-foreground">
               {isIt
@@ -67,6 +67,25 @@ function SupportIndexPage() {
               <h3 className="text-xs font-semibold text-foreground">{step.title}</h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.summary}</p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-xl border border-border bg-card/70 p-4" aria-labelledby="sensor-guide-title">
+        <h2 id="sensor-guide-title" className="font-display text-base font-semibold text-foreground">
+          {isIt ? "STATO: i tre sensori spiegati bene" : "STATUS: understanding the three sensors"}
+        </h2>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {isIt
+            ? "Verde: nei limiti • Giallo: attenzione • Rosso: controlla la causa. Il colore è un riepilogo, non una diagnosi."
+            : "Green: within limits • Yellow: caution • Red: investigate. The colour is a summary, not a diagnosis."}
+        </p>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {SENSOR_GUIDE[lang].map((step) => (
+            <article key={step.title} className="rounded-lg border border-border/70 bg-secondary/35 p-3">
+              <h3 className="text-xs font-semibold text-foreground">{step.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.summary}</p>
+            </article>
           ))}
         </div>
       </section>

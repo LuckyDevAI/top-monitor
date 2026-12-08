@@ -28,11 +28,17 @@ export interface StoredChatMessage {
 
 const QUICK_PROMPTS: Record<Language, string[]> = {
   it: [
+    "Spiegami i tre sensori STATO: DISCHI, I/O e TEMPERATURA, le soglie e cosa fare con giallo o rosso.",
+    "Posso chiudere i sensori dettagliati? Cosa si aggiorna ogni 60 secondi?",
+    "Come aggiungo o cambio il calendario con +Calendario?",
     "Come funzionano gli ultimi 10 layout e l'orientamento orizzontale?",
     "Come personalizzo CPU, GPU e RAM mostrati nella versione web?",
     "Cosa succede se elimino l'account? È previsto un rimborso?",
   ],
   en: [
+    "Explain the three STATUS sensors: DISKS, I/O and TEMPERATURE, thresholds and what to do for yellow or red.",
+    "Can I collapse detailed sensors? What updates every 60 seconds?",
+    "How do I add or change a calendar with +Calendar?",
     "How do the last 10 layouts and horizontal mode work?",
     "How do I customize CPU, GPU, and RAM in the web preview?",
     "What happens if I delete my account? Is a refund available?",
@@ -183,7 +189,7 @@ export function SupportChatPanel({
               {isIt ? "Assistente TOP MONITOR" : "TOP MONITOR Assistant"}
             </h2>
             <p className="text-[11px] text-muted-foreground">
-              {isIt ? "Guida all'uso, FAQ e supporto immediato" : "Usage guide, FAQs & live help"}
+              {isIt ? "Sensori STATO, guida all’uso, FAQ e assistenza" : "STATUS sensors, usage guide, FAQs & support"}
             </p>
           </div>
         </div>
@@ -204,8 +210,8 @@ export function SupportChatPanel({
               title={isIt ? "Come posso aiutarti con TOP MONITOR?" : "How can I help with TOP MONITOR?"}
               description={
                 isIt
-                  ? "Chiedi come configurare moduli, layout, profilo hardware web, Esegui (Win+R) o abbonamenti."
-                  : "Ask about modules, layouts, web hardware profiles, Run (Win+R), or subscription policies."
+                  ? "Ti spiego DISCHI, I/O e TEMPERATURA: colori, soglie e cosa controllare. Puoi chiedermi anche calendario, layout e aggiornamenti."
+                  : "I can explain DISKS, I/O and TEMPERATURE: colours, thresholds and what to check, plus calendar, layouts and updates."
               }
             >
               <SupportBrandMark className="size-10 text-primary" />
@@ -215,8 +221,8 @@ export function SupportChatPanel({
                 </h3>
                 <p className="text-xs text-muted-foreground">
                   {isIt
-                    ? "Scegli una domanda rapida o scrivi il tuo messaggio qui sotto."
-                    : "Pick a quick question or type your message below."}
+                    ? "Partiamo dai tre segnali di STATO: scegli una domanda o descrivi il colore e il valore che vedi."
+                    : "Start with the three STATUS signals: choose a question or describe the colour and value you see."}
                 </p>
               </div>
               <div className="mt-2 flex flex-wrap justify-center gap-1.5">
