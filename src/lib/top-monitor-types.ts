@@ -19,6 +19,7 @@ export type SensorStatus = "elevated" | "basic" | "offline";
 export type CalendarMode = "none" | "file" | "url";
 export type CalendarAgendaDays = 1 | 3 | 7;
 export type LayoutOrientation = "vertical" | "horizontal";
+export type FixedLayoutPreset = "vertical-2" | "vertical-3" | "horizontal-2" | "horizontal-3";
 
 export interface TimeZoneEntry {
   id: string;
@@ -47,6 +48,10 @@ export interface SimulatedHardwareProfile {
 export interface WidgetSettings {
   layoutHistory?: import("./module-layout").ModuleLayoutHistory;
   layoutOrientation?: LayoutOrientation;
+  /** Fixed vertical layout: two or three columns (three by default). */
+  verticalColumns?: 2 | 3;
+  /** Fixed horizontal layout: two or three rows (two by default). */
+  horizontalRows?: 2 | 3;
   simulatedHardware?: SimulatedHardwareProfile;
   hardwareAutoDetected?: boolean;
   runShortcutMigrated?: boolean;

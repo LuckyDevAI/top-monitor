@@ -19,7 +19,8 @@ export interface ResizeLimits {
   minY?: number;
 }
 
-export const WIDGET_MIN_WIDTH = 230;
+/** Smallest window: the two-column fixed layout (two 100 px squares, gap and chrome). */
+export const WIDGET_MIN_WIDTH = 221;
 export const WIDGET_MAX_WIDTH = 1400;
 export const WIDGET_MIN_HEIGHT = 160;
 export const SQUARE_BASE_SIZE = 100;
@@ -28,15 +29,29 @@ export const SQUARE_BASE_SIZE = 100;
 export const TILE_GAP = 6;
 export const MIN_TILE_SIZE = 60;
 export const MAX_TILE_SIZE = 600;
-/** Vertical mode always keeps three columns; modules grow instead. */
+/** Vertical mode keeps three columns unless a fixed layout asks for two. */
 export const VERTICAL_COLUMNS = 3;
+/** The four fixed layouts offered in the menu: two or three columns / rows. */
+export const VERTICAL_COLUMN_OPTIONS = [2, 3] as const;
+export const HORIZONTAL_ROW_OPTIONS = [2, 3] as const;
+export type VerticalColumnCount = (typeof VERTICAL_COLUMN_OPTIONS)[number];
+export type HorizontalRowCount = (typeof HORIZONTAL_ROW_OPTIONS)[number];
 
 /** Body padding (p-1.5 = 6px per side) plus the 1.5px window border on both sides. */
 export const WIDGET_CHROME_WIDTH = 12 + 3;
 
+/**
+ * Window width that makes every module exactly SQUARE_BASE_SIZE wide at the
+ * given column count: the fixed layouts use it so 2 columns is 221 px and
+ * 3 columns is the classic 327 px.
+ */
+export function getWindowWidthForColumns(columns: number): number {
+  const cols = Math.max(1, Math.round(columns));
+  return cols * SQUARE_BASE_SIZE + (cols - 1) * TILE_GAP + WIDGET_CHROME_WIDTH;
+}
+
 /** Default window width: three 100 px squares, their gaps and the window chrome. */
-export const WIDGET_DEFAULT_WIDTH =
-  VERTICAL_COLUMNS * SQUARE_BASE_SIZE + (VERTICAL_COLUMNS - 1) * TILE_GAP + WIDGET_CHROME_WIDTH;
+export const WIDGET_DEFAULT_WIDTH = getWindowWidthForColumns(VERTICAL_COLUMNS);
 
 export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   clock: 1,
@@ -123,16 +138,17 @@ export function applyWindowResize(
 }
 
 /**
- * Vertical mode keeps the three columns chosen for the base window and only
- * drops to two or one when the window is too narrow for the minimum square.
+ * Vertical mode keeps the columns chosen by the fixed layout (two or three)
+ * and only drops to one when the window is too narrow for the minimum square.
  */
 export function getVerticalColumns(
   containerWidth: number,
+  maxColumns: number = VERTICAL_COLUMNS,
   gap = TILE_GAP,
   minTile = MIN_TILE_SIZE,
 ): number {
   const maxCols = Math.floor((containerWidth + gap) / (minTile + gap));
-  return Math.max(1, Math.min(VERTICAL_COLUMNS, maxCols));
+  return Math.max(1, Math.min(Math.max(1, maxColumns), maxCols));
 }
 
 /**
@@ -276,4 +292,12 @@ export function getHorizontalLayout(
     columns = Math.max(columns, targetCol + span - 1);
   });
   return { placements, rows: safeRows, columns };
+}
+
+/**
+ * Width the horizontal window takes at the given row count so every module
+ * stays a 100 px square: more rows means fewer columns and a narrower window.
+ */
+export function getHorizontalPresetWidth(ids: ModuleId[], rows: number): number {
+  return getWindowWidthForColumns(getHorizontalLayout(ids, rows).columns);
 }

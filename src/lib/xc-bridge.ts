@@ -43,6 +43,8 @@ export function normalizeSimulatedHardware(
 export function createDefaultSettings(): WidgetSettings {
   return {
     layoutOrientation: "vertical",
+    verticalColumns: 3,
+    horizontalRows: 2,
     simulatedHardware: { ...DEFAULT_SIMULATED_HARDWARE },
     runShortcutMigrated: true,
     language: "it",
