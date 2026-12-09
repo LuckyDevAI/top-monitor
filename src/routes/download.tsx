@@ -42,21 +42,16 @@ function DownloadsPage() {
           <p className="text-sm leading-relaxed text-muted-foreground">La versione web mostra dati simulati: il browser non può leggere tutti i sensori del PC. Le modifiche a questo progetto arrivano agli utenti dopo la pubblicazione, al prossimo caricamento della pagina.</p>
           <Button asChild variant="outline"><a href={MONITOR_WEB_URL} target="_blank" rel="noopener noreferrer">Apri monitor web<ExternalLink /></a></Button>
         </section>
-        <footer className="apprentice-footer flex items-center gap-3 text-xs text-muted-foreground">
-          <span aria-hidden="true" className="apprentice-footer-rule" />
+        <footer className="apprentice-footer flex items-center justify-center text-xs text-muted-foreground">
           <a
             href="https://apprentice.technology"
             target="_blank"
             rel="noopener noreferrer"
-            className="apprentice-footer-link flex items-center gap-2 whitespace-nowrap font-mono tracking-widest"
+            className="apprentice-footer-link flex flex-col items-center justify-center text-center font-mono leading-snug tracking-widest transition-colors"
           >
             <span>FREE FOR YOU</span>
-            <span aria-hidden="true" className="apprentice-footer-dot">
-              •
-            </span>
             <span>APPRENTICE.TECHNOLOGY</span>
           </a>
-          <span aria-hidden="true" className="apprentice-footer-rule" />
         </footer>
       </div>
     </main>

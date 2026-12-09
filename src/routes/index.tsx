@@ -859,23 +859,20 @@ function TopMonitorPage() {
           </>
         )}
 
-        <footer className="apprentice-footer flex shrink-0 items-center gap-2 border-t border-border/70 bg-card/80 px-2 py-1">
-          <span aria-hidden="true" className="apprentice-footer-rule" />
-          <Button
-            variant="ghost"
-            type="button"
-            onClick={() => void getXcBridge().openExternal("https://apprentice.technology")}
-            className="h-auto min-w-0 max-w-full whitespace-normal px-0 py-0.5 font-mono text-[9px] font-medium apprentice-footer-link transition-colors"
+        <footer className="apprentice-footer flex shrink-0 items-center justify-center border-t border-border/70 bg-card/80 px-2 py-1">
+          <a
+            href="https://apprentice.technology"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              e.preventDefault();
+              void getXcBridge().openExternal("https://apprentice.technology");
+            }}
+            className="apprentice-footer-link flex flex-col items-center justify-center px-0 py-0.5 text-center font-mono text-[9px] font-medium leading-tight transition-colors"
           >
-            <span className="flex flex-wrap items-center justify-center gap-x-1.5">
-              <span>{t.footerLeft}</span>
-              <span aria-hidden="true" className="apprentice-footer-dot">
-                •
-              </span>
-              <span>{t.footerRight}</span>
-            </span>
-          </Button>
-          <span aria-hidden="true" className="apprentice-footer-rule" />
+            <span>{t.footerLeft}</span>
+            <span>{t.footerRight}</span>
+          </a>
         </footer>
 
         {isFloatingDesktop &&
