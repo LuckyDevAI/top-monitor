@@ -454,7 +454,8 @@ const server = http.createServer(async (req, res) => {
 function setupTray() {
   const iconDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWElEQVR42mNgGAWjYBSMglEwCogF/xkYGP4Tqm4/sQYQBv8ZGBj+E6puP7EGEAb/GRgY/hOqbj+xBhAG/xkYGP4Tqm4/sQYQBv8ZGBj+E6puP7EGEAb/GRgY/gMApA4g2eR6xF0AAAAASUVORK5CYII=";
   try {
-    tray = new Tray(nativeImage.createFromDataURL(iconDataUrl));
+    const fileIcon = nativeImage.createFromPath(path.join(__dirname, "assets", process.platform === "win32" ? "tray-icon.ico" : "tray-icon.png"));
+    tray = new Tray(fileIcon.isEmpty() ? nativeImage.createFromDataURL(iconDataUrl) : fileIcon);
     tray.setToolTip("TOP MONITOR");
     tray.setContextMenu(
       Menu.buildFromTemplate([
