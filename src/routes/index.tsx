@@ -435,8 +435,8 @@ function TopMonitorPage() {
   };
 
   const accentStyle = {
-    "--widget-accent": settings.accentColor,
-    "--primary": settings.accentColor,
+    "--widget-accent": "#38bdf8",
+    "--primary": "#38bdf8",
   } as React.CSSProperties;
 
   if (inTray && !isElectron) {
@@ -452,7 +452,7 @@ function TopMonitorPage() {
           style={{ borderColor: settings.accentColor }}
         >
           <span className={`size-2 rounded-full ${sensorDotClass}`} />
-          <Monitor className="size-3.5" style={{ color: settings.accentColor }} />
+          <Monitor className="size-3.5" style={{ color: "#38bdf8" }} />
           <span>{t.restoreFromTray}</span>
         </button>
       </main>

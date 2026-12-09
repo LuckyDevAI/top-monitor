@@ -21,7 +21,7 @@ const store = new Store({
   name: "top-monitor-settings",
   defaults: {
     language: "it",
-    accentColor: "#38bdf8",
+    accentColor: "#EAB308",
     verticalColumns: 2,
     horizontalRows: 2,
     enabledModules: {

@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const ACCENT_PRESETS = ["#38bdf8", "#22c55e", "#f59e0b", "#f43f5e", "#a855f7", "#e2e8f0"];
+const ACCENT_PRESETS = ["#EAB308", "#38bdf8", "#22c55e", "#f59e0b", "#f43f5e", "#a855f7", "#e2e8f0"];
 
 interface SettingsModalProps {
   open: boolean;

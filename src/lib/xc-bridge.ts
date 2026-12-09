@@ -48,7 +48,7 @@ export function createDefaultSettings(): WidgetSettings {
     simulatedHardware: { ...DEFAULT_SIMULATED_HARDWARE },
     runShortcutMigrated: true,
     language: "it",
-    accentColor: "#38bdf8",
+    accentColor: "#EAB308",
     enabledModules: {
       clock: true,
       analogClock: true,
