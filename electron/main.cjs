@@ -4,8 +4,6 @@ const fs = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
-const { Readable, pipeline } = require("node:stream");
-const { pathToFileURL } = require("node:url");
 const {
   TELEMETRY_POLL_MS,
   DISK_REFRESH_TICKS,
@@ -18,12 +16,17 @@ const {
 
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
 const { createHardwareStartup } = require("./hardware-startup.cjs");
+const { createStartupLogger, createLoopbackHandler } = require("./loopback-server.cjs");
 
 const PORT = 20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
 const HOST = `127.0.0.1:${PORT}`;
 const DIST = path.join(__dirname, "dist");
 const SERVER = ["index.mjs", "index.js"].map((f) => path.join(DIST, "server", f)).find((f) => fs.existsSync(f));
 const CLIENT = SERVER ? path.join(DIST, "client") : DIST;
+const startupLog = createStartupLogger(() => path.join(app.getPath("userData"), "startup.log"));
+
+process.on("uncaughtException", (err) => startupLog.error("uncaughtException", err));
+process.on("unhandledRejection", (reason) => startupLog.error("unhandledRejection", reason));
 
 const DEFAULT_SETTINGS = {
   language: "it",
@@ -395,61 +398,14 @@ async function buildTelemetry() {
   };
 }
 
-async function fileResponse(file, range) {
-  const { size } = fs.statSync(file);
-  const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(range ?? "") ?? [];
-  const start = from ? Number(from) : Math.max(size - Number(to || size), 0);
-  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
-  const partial = Boolean(from || to) && start <= end;
-  const response = await net.fetch(pathToFileURL(file).href, partial ? { headers: { range: `bytes=${start}-${end}` } } : undefined);
-  const type = response.headers.get("content-type") ?? "application/octet-stream";
-  const headers = { "content-type": type, "accept-ranges": "bytes", "content-length": String(partial ? end - start + 1 : size) };
-  if (partial) headers["content-range"] = `bytes ${start}-${end}/${size}`;
-  return new Response(response.body, { status: partial ? 206 : 200, headers });
-}
-
-let appServer;
-async function respond(req) {
-  const url = new URL(req.url, `http://${HOST}`);
-  // Support and managed sign-in require the published server, never local secrets.
-  if (url.pathname === "/support" || url.pathname.startsWith("/support/")) {
-    return Response.redirect(`https://monitor.apprentice.technology${url.pathname}${url.search}`, 302);
-  }
-  const file = path.join(CLIENT, decodeURIComponent(url.pathname));
-  if (file.startsWith(CLIENT + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
-    return fileResponse(file, req.headers.range);
-  }
-  if (!SERVER) return fileResponse(path.join(CLIENT, "index.html"));
-  appServer ??= (await import(pathToFileURL(SERVER).href)).default;
-  const headers = new Headers();
-  for (const [name, value] of Object.entries(req.headers)) headers.set(name, String(value));
-  const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const body = chunks.length ? Buffer.concat(chunks) : undefined;
-  const request = new Request(url, { method: req.method, headers, body });
-  const response = await appServer.fetch(request, {}, { waitUntil() {}, passThroughOnException() {} });
-  const responseHeaders = new Headers(response.headers);
-  for (const name of ["content-encoding", "content-length", "transfer-encoding"]) responseHeaders.delete(name);
-  return new Response(response.body, { status: response.status, headers: responseHeaders });
-}
-
-const server = http.createServer(async (req, res) => {
-  const site = req.headers["sec-fetch-site"];
-  const navigation = req.method === "GET" && req.headers["sec-fetch-mode"] === "navigate" && req.headers["sec-fetch-dest"] === "document";
-  if (req.headers.host !== HOST || (site && site !== "same-origin" && site !== "none" && !navigation)) return res.writeHead(403).end();
-  try {
-    const response = await respond(req);
-    const headers = Object.fromEntries(response.headers);
-    const cookies = response.headers.getSetCookie();
-    if (cookies.length) headers["set-cookie"] = cookies;
-    res.writeHead(response.status, headers);
-    if (response.body) pipeline(Readable.fromWeb(response.body), res, () => {});
-    else res.end();
-  } catch (error) {
-    console.error(error);
-    res.writeHead(500).end(String(error));
-  }
-});
+const server = http.createServer(
+  createLoopbackHandler({
+    host: HOST,
+    clientDir: CLIENT,
+    serverEntry: SERVER,
+    logger: startupLog,
+  }),
+);
 
 function setupTray() {
   const iconDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWElEQVR42mNgGAWjYBSMglEwCogF/xkYGP4Tqm4/sQYQBv8ZGBj+E6puP7EGEAb/GRgY/hOqbj+xBhAG/xkYGP4Tqm4/sQYQBv8ZGBj+E6puP7EGEAb/GRgY/gMApA4g2eR6xF0AAAAASUVORK5CYII=";
@@ -490,6 +446,15 @@ function createWindow() {
     },
   });
   mainWindow.loadURL(`http://${HOST}/`);
+  mainWindow.webContents.on("did-fail-load", (_event, code, desc, url) => {
+    startupLog.error(`did-fail-load (${code}): ${desc} @ ${url}`);
+  });
+  mainWindow.webContents.on("render-process-gone", (_event, details) => {
+    startupLog.error(`render-process-gone: ${details.reason} (exitCode=${details.exitCode})`);
+  });
+  mainWindow.webContents.on("console-message", (_event, level, message, line, sourceId) => {
+    if (level >= 2) startupLog.error(`renderer console[${level}]: ${message} (${sourceId}:${line})`);
+  });
   mainWindow.webContents.on("will-navigate", (event, url) => {
     if (url.startsWith("https://monitor.apprentice.technology/support")) {
       event.preventDefault();
@@ -649,12 +614,17 @@ app.on("window-all-closed", () => {
   if (isQuitting || !tray) app.quit();
 });
 app.whenReady().then(async () => {
+  startupLog.info(`Starting TOP MONITOR v${app.getVersion()} on ${process.platform} ${os.release()} (server=${SERVER ? "yes" : "no"})`);
   loadSettings();
   await ensureHardwareReady();
   setupTray();
   server.once("error", (error) => {
+    startupLog.error(`Loopback server error on port ${PORT}`, error);
     dialog.showErrorBox(app.getName(), `Could not start: port ${PORT} is in use (${error.code}).`);
     app.quit();
   });
-  server.listen(PORT, "127.0.0.1", createWindow);
+  server.listen(PORT, "127.0.0.1", () => {
+    startupLog.info(`Loopback server listening on http://${HOST}/`);
+    createWindow();
+  });
 });

@@ -17,7 +17,7 @@ describe("native first startup", () => {
   it("the Windows wrapper replaces a saved demo profile with current native readings", async () => {
     const source = readFileSync("electron/main.cjs", "utf8");
     const start = source.indexOf("async function buildTelemetry()");
-    const end = source.indexOf("\nasync function fileResponse", start);
+    const end = source.indexOf("\nconst server = http.createServer", start);
     const settings: Record<string, unknown> = { hardwareAutoDetected: true, advancedSensors: true, diskIoEnabled: true };
     const collect = runInNewContext(`${source.slice(start, end)}; buildTelemetry`, {
       process: { platform: "win32" }, Date,

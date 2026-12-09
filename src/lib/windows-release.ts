@@ -1,11 +1,11 @@
 import type { DesktopRelease } from "./desktop-release";
-import archive from "@/assets/windows-v1.0.7.zip.asset.json";
+import archive from "@/assets/windows-v1.0.8.zip.asset.json";
 
 // Updated only after packaging, integrity checks and a successful asset upload.
 export const WINDOWS_RELEASE: DesktopRelease = {
-  version: "1.0.7",
+  version: "1.0.8",
   assetUrl: archive.url,
   filename: archive.original_filename,
   sizeBytes: archive.size,
-  sha256: "16cba4786f7cecdae86b9457bae8bff5235c7d48c17168049df27d6670cb5461",
+  sha256: "fb244f0adeb8b518b15f0fe15af44d6259119f4f3ba32ce51e2320258ce0eaa6",
 };
