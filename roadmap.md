@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Prova reversibile onde su GPU, RAM e RETE: scala automatica e direzioni separate, quadrati 100×100 verificati a 1280 e 479 px, nessun errore di pagina, 98 test superati. Pacchetto Windows non ricompilato per questa prova.
+
 - [x] Windows 1.0.5 con Cerca aggiornamento: 86 test, menu e tre esiti verificati nel bundle desktop, ZIP scaricato e integrità confermata.
 - [ ] Pubblicare Windows 1.0.5 e confermare il comando sul PC Windows dell’utente; Linux/macOS restano rimandati al 17 dicembre.
 

@@ -27,3 +27,10 @@ export function getNetworkScale(download: number[], upload: number[]): { maxKbPe
     label: `${gbps} Gb/s`,
   };
 }
+
+// Full-duplex directions share a scale, but must not be added together.
+export function getNetworkWavePercent(download: number, upload: number, maxKbPerSec: number): number {
+  if (!Number.isFinite(maxKbPerSec) || maxKbPerSec <= 0) return 0;
+  const safe = (value: number) => Number.isFinite(value) ? Math.max(0, value) : 0;
+  return Math.min(100, Math.max(safe(download), safe(upload)) / maxKbPerSec * 100);
+}

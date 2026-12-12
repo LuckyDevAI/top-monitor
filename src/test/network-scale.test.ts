@@ -1,7 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { formatNetworkBitRate, getNetworkScale } from "@/lib/network-scale";
+import { formatNetworkBitRate, getNetworkScale, getNetworkWavePercent } from "@/lib/network-scale";
 
 const kbps = (gbps: number) => gbps * 1_000_000_000 / 8192;
+
+describe("network liquid wave", () => {
+  it("shows 15% for 150 Mb/s on a 1 Gb/s scale", () => {
+    expect(getNetworkWavePercent(kbps(0.15), kbps(0.0048), kbps(1))).toBeCloseTo(15);
+  });
+  it("shows 90% for 900 Mb/s on a 1 Gb/s scale", () => {
+    expect(getNetworkWavePercent(kbps(0.9), 0, kbps(1))).toBeCloseTo(90);
+  });
+  it("uses the busiest direction without adding full-duplex traffic", () => {
+    expect(getNetworkWavePercent(kbps(0.4), kbps(0.8), kbps(1))).toBeCloseTo(80);
+  });
+  it("keeps invalid, idle and overflowing readings within 0–100%", () => {
+    expect(getNetworkWavePercent(0, 0, kbps(1))).toBe(0);
+    expect(getNetworkWavePercent(NaN, -5, kbps(1))).toBe(0);
+    expect(getNetworkWavePercent(kbps(2), Infinity, kbps(1))).toBe(100);
+    expect(getNetworkWavePercent(10, 20, 0)).toBe(0);
+  });
+});
 
 describe("automatic network graph scale", () => {
   it("uses 1 Gb/s when recent readings fit within 1 Gb/s", () => {
