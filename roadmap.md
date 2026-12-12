@@ -1,5 +1,10 @@
 # Roadmap TOP MONITOR
 
+- [ ] Agenda con autorizzazione Google personale: configurare il client Google, collegarlo al progetto e integrare accesso sicuro online; nessun client disponibile nel workspace.
+- [ ] Riaprire i sensori sotto quelli già aperti senza cambiare le loro posizioni; conservare ordine e disposizione dopo riavvio.
+- [ ] Validare il calendario iCal e impedire che la cache di un calendario venga mostrata sotto un altro.
+- [ ] Preparare il nuovo ZIP Windows dopo le verifiche.
+
 - [x] Prova onde su GPU, RAM e RETE con attenzione solo giallo/arancio: RETE 1×2 = 100×200 px, download e upload su due righe, scala in alto a sinistra; quadrati 100×100 e 100×200 misurati a 1280 e 479 px, nessun errore di pagina, 98 test superati. Pacchetto Windows non ricompilato.
 - [ ] Layout predefinito SS1 alla prima installazione o reinstallazione: ORA, Orologio Rotondo, Meteo e Agenda (1×2) a sinistra; CPU, RAM, GPU, RETE e STATO a destra; pill Temperature & Ventole, I/O Dischi, Dischi & Temp, Controlli Stream Deck e Desktop Virtuali in fondo.
 
