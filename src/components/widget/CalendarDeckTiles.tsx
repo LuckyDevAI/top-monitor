@@ -275,7 +275,7 @@ export function StreamDeckTile({
             aria-label="Mute"
           >
             {audio.muted || audio.volume === 0 ? (
-              <VolumeX className="size-3 text-status-crit" />
+              <VolumeX className="size-3 text-muted-foreground" />
             ) : (
               <Volume2 className="size-3" style={{ color: "var(--widget-accent)" }} />
             )}

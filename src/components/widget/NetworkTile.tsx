@@ -18,6 +18,7 @@ interface NetworkTileProps {
   onCollapse: () => void;
 }
 
+/** One square wide, two tall (100 x 200 px): the wave gets most of the height and the values stay readable. */
 export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, onCollapse }: NetworkTileProps) {
   const t = getStrings(lang);
   const scale = getNetworkScale([...dlHistory, network.downloadKbPerSec], [...ulHistory, network.uploadKbPerSec]);
@@ -28,7 +29,7 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
 
   return (
     <section
-      className="widget-tile network-tile flex h-full min-w-0 flex-col justify-between gap-0.5 p-1.5"
+      className="widget-tile network-tile flex h-full min-w-0 flex-col justify-between gap-1 p-1.5"
       aria-label={t.modules.network}
       title={`DL ${download} · UL ${upload} · ${network.interfaceName}`}
     >
@@ -40,23 +41,24 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
         <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.network} onClick={onCollapse} />
       </div>
 
-      <div className="network-history-frame relative min-h-[24px] w-full flex-1 overflow-hidden rounded-sm" role="meter" aria-label={lang === "it" ? "Traffico di rete" : "Network traffic"} aria-valuenow={Math.round(wavePercent)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`DL ${download}, UL ${upload}, 0–${scale.label}`} title={lang === "it" ? "Livello: il maggiore tra download e upload rispetto al fondoscala" : "Level: the higher of download and upload relative to the scale"}>
+      <div className="network-history-frame relative min-h-[60px] w-full flex-1 overflow-hidden rounded-sm" role="meter" aria-label={lang === "it" ? "Traffico di rete" : "Network traffic"} aria-valuenow={Math.round(wavePercent)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`DL ${download}, UL ${upload}, 0–${scale.label}`} title={lang === "it" ? "Livello: il maggiore tra download e upload rispetto al fondoscala" : "Level: the higher of download and upload relative to the scale"}>
         <WaveFillBackdrop percent={wavePercent} tone="accent" />
-        <span className="network-scale-label absolute left-0.5 top-0.5 rounded-sm px-0.5 text-[7px] leading-[9px]">0–{lang === "en" ? scale.label.replace(",", ".") : scale.label}</span>
-        <span className="absolute bottom-0.5 right-0.5 text-[8px] font-semibold leading-[9px] tabular-nums-mono">{Math.round(wavePercent)}%</span>
+        <span className="network-scale-label absolute left-0.5 top-0.5 rounded-sm px-0.5 text-[8px] leading-[11px]">0–{lang === "en" ? scale.label.replace(",", ".") : scale.label}</span>
+        <span className="absolute bottom-1 right-1 text-[13px] font-bold leading-none tabular-nums-mono">{Math.round(wavePercent)}%</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-0.5 text-[7px] leading-[9px] tabular-nums-mono">
-        <span className="whitespace-nowrap text-foreground" title={`Download ${download}`}>↓ {download}</span>
-        <span className="whitespace-nowrap text-status-warn" title={`Upload ${upload}`}>↑ {upload}</span>
+      <div className="space-y-0.5 text-[11px] leading-[13px] tabular-nums-mono">
+        <span className="block whitespace-nowrap text-foreground" title={`Download ${download}`}>↓ {download}</span>
+        <span className="block whitespace-nowrap text-foreground" title={`Upload ${upload}`}>↑ {upload}</span>
       </div>
-      <div className="min-w-0 space-y-0.5">
-        <div className="break-words text-[8px] leading-[9px] text-foreground" title={network.interfaceName}>{interfaceLabel}</div>
+
+      <div className="min-w-0 space-y-1">
+        <div className="break-words text-[9px] leading-[11px] text-foreground" title={network.interfaceName}>{interfaceLabel}</div>
         <div className="flex min-w-0 items-center justify-between gap-1">
-          <span className={`text-[8px] leading-none ${isElectron ? "text-muted-foreground" : "text-status-warn"}`}>{isElectron ? t.networkNative : t.networkSimulated}</span>
+          <span className="text-[8px] leading-none text-muted-foreground">{isElectron ? t.networkNative : t.networkSimulated}</span>
           <Button
             variant="ghost"
-            className="network-download h-3.5 shrink-0 gap-0.5 rounded-sm px-0.5 text-[8px] leading-none [&_svg]:size-2"
+            className="network-download h-5 shrink-0 gap-0.5 rounded-sm px-1 text-[9px] leading-none [&_svg]:size-2.5"
             title={t.networkSpeedTest}
             aria-label={t.networkSpeedTest}
             onClick={() => void getXcBridge().openExternal("https://www.speedtest.net/").catch(() => toast.error(t.networkSpeedTestError))}

@@ -56,6 +56,6 @@ use the editor.
 
 - **Virtual desktop shortcuts**: Keep the nine-command tile single-square and route allowlisted `desktop:` actions through `launchTarget`; identical `windows-shortcuts.cjs` helpers in both desktop wrappers minimize the monitor before SendInput and restore it without focus, so window actions target the previous application. Include the helper in each packaging file list; never interpolate renderer input into PowerShell.
 
-- **Footprints**: singles 100², Calendar 100×200, Deck 200×100, Disks 200²; gaps excluded; drags scale proportionally.
+- **Footprints**: singles 100², Network 100×200, Calendar 100×200, Deck 200×100, Disks 200²; gaps excluded; drags scale proportionally.
 
 - **Status tile**: thresholds live in tested `src/lib/sensor-status.ts`; tile samples telemetry every 60 s.

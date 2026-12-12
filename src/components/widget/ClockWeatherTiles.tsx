@@ -121,7 +121,8 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
 }
 
 function WeatherIcon({ code }: { code: number }) {
-  if (code === 0 || code === 1) return <Sun className="size-6 shrink-0 text-status-warn" />;
+  // Arancio/ambra = attenzione: il sole resta neutro, il temporale è l'unico avviso meteo.
+  if (code === 0 || code === 1) return <Sun className="size-6 shrink-0 text-foreground" />;
   if (code >= 95) return <CloudLightning className="size-6 shrink-0 text-status-warn" />;
   if (code >= 71 && code <= 77) return <CloudSnow className="size-6 shrink-0 text-primary" />;
   if (code >= 51) return <CloudRain className="size-6 shrink-0 text-primary" />;

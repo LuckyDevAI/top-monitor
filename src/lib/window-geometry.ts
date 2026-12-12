@@ -60,7 +60,7 @@ export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   cpu: 1,
   gpu: 1,
   ram: 1,
-  network: 1,
+  network: 2,
   thermals: 1,
   diskIo: 1,
   calendar: 2,
@@ -172,8 +172,9 @@ export function getModuleScale(tileSize: number): number {
   return tileSize / SQUARE_BASE_SIZE;
 }
 
+/** Rete and Calendario stand one square wide and two tall. */
 export function getModuleRowSpan(moduleId: ModuleId): number {
-  return moduleId === "disks" || moduleId === "calendar" ? 2 : 1;
+  return moduleId === "disks" || moduleId === "calendar" || moduleId === "network" ? 2 : 1;
 }
 
 export function getModuleDimensions(moduleId: ModuleId, tileSize = SQUARE_BASE_SIZE) {
@@ -212,7 +213,9 @@ function findFreeCell(
 /**
  * Vertical packing: modules keep the saved order and each one takes the first
  * free cell, so a 2x2 module does not leave an empty square in the middle of
- * the group. Only the last row can end short.
+ * the group. A final pass pulls every module up into any hole left above it by
+ * a taller neighbour (Rete and Calendario are 1x2), so only the last row can
+ * end short.
  */
 export function getVerticalLayout(ids: ModuleId[], columns: number): HorizontalLayout {
   const cols = Math.max(1, columns);
@@ -229,7 +232,33 @@ export function getVerticalLayout(ids: ModuleId[], columns: number): HorizontalL
     }
     maxRow = Math.max(maxRow, row + rowSpan - 1);
   });
-  return { placements, rows: maxRow, columns: cols };
+  const compacted = compactUpwards(placements);
+  let rows = 1;
+  for (const p of compacted.values()) rows = Math.max(rows, p.row + p.rowSpan - 1);
+  return { placements: compacted, rows, columns: cols };
+}
+
+/**
+ * Gravity pass: a module moves to the highest row whose whole footprint is
+ * still free in its own columns. Modules are visited in saved order, so only
+ * already-placed neighbours hold a cell and no module ever jumps over another.
+ */
+function compactUpwards(placements: Map<ModuleId, HorizontalPlacement>): Map<ModuleId, HorizontalPlacement> {
+  const occupied = new Set<string>();
+  const compacted = new Map<ModuleId, HorizontalPlacement>();
+  for (const [id, p] of placements) {
+    let row = p.row;
+    const fitsAbove = (candidate: number) =>
+      Array.from({ length: p.rowSpan }, (_, r) =>
+        Array.from({ length: p.span }, (_, c) => !occupied.has(`${candidate + r}:${p.col + c}`)).every(Boolean)
+      ).every(Boolean);
+    while (row > 1 && fitsAbove(row - 1)) row -= 1;
+    for (let r = 0; r < p.rowSpan; r += 1) {
+      for (let c = 0; c < p.span; c += 1) occupied.add(`${row + r}:${p.col + c}`);
+    }
+    compacted.set(id, { ...p, row });
+  }
+  return compacted;
 }
 
 export const HORIZONTAL_ROWS = 2;
