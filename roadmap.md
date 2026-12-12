@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Prova onde su GPU, RAM e RETE con attenzione solo giallo/arancio: RETE 1×2 = 100×200 px, download e upload su due righe, scala in alto a sinistra; quadrati 100×100 e 100×200 misurati a 1280 e 479 px, nessun errore di pagina, 98 test superati. Pacchetto Windows non ricompilato.
+- [ ] Layout predefinito SS1 alla prima installazione o reinstallazione: ORA, Orologio Rotondo, Meteo e Agenda (1×2) a sinistra; CPU, RAM, GPU, RETE e STATO a destra; pill Temperature & Ventole, I/O Dischi, Dischi & Temp, Controlli Stream Deck e Desktop Virtuali in fondo.
+
 - [x] Prova reversibile onde su GPU, RAM e RETE: scala automatica e direzioni separate, quadrati 100×100 verificati a 1280 e 479 px, nessun errore di pagina, 98 test superati. Pacchetto Windows non ricompilato per questa prova.
 
 - [x] Windows 1.0.5 con Cerca aggiornamento: 86 test, menu e tre esiti verificati nel bundle desktop, ZIP scaricato e integrità confermata.
