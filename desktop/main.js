@@ -20,6 +20,8 @@ const { createHardwareStartup } = require("./hardware-startup.cjs");
 const store = new Store({
   name: "top-monitor-settings",
   defaults: {
+    expandedModules: [],
+    layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "ram", "weather", "gpu", "calendar", "network", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "virtualDesktops"], savedAt: null }], index: 0 },
     language: "it",
     accentColor: "#EAB308",
     verticalColumns: 2,
@@ -584,6 +586,7 @@ function registerIpc() {
       const res = await fetch(url);
       if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
       const ics = await res.text();
+      if (!/^BEGIN:VCALENDAR\s*$/m.test(ics.replace(/\r/g, "")) || !/^END:VCALENDAR\s*$/m.test(ics.replace(/\r/g, ""))) return { ok: false, error: "Serve un indirizzo iCal, non la pagina del calendario." };
       // Validate with node-ical
       ical.sync.parseICS(ics);
       return { ok: true, ics };

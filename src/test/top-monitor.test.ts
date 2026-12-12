@@ -496,7 +496,7 @@ describe("TOP MONITOR core rules", () => {
   });
 
   it("splits the horizontal layout into the two default rows keeping the saved order", () => {
-    const seven = MODULE_ORDER.slice(0, 7);
+    const seven = ["clock", "analogClock", "weather", "cpu", "gpu", "ram", "network"] as import("@/lib/top-monitor-types").ModuleId[];
     const single = getHorizontalLayout(seven);
     expect(single.rows).toBe(2);
     expect(single.columns).toBe(4);

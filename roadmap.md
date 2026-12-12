@@ -1,12 +1,12 @@
 # Roadmap TOP MONITOR
 
-- [ ] Agenda con autorizzazione Google personale: configurare il client Google, collegarlo al progetto e integrare accesso sicuro online; nessun client disponibile nel workspace.
-- [ ] Riaprire i sensori sotto quelli già aperti senza cambiare le loro posizioni; conservare ordine e disposizione dopo riavvio.
-- [ ] Validare il calendario iCal e impedire che la cache di un calendario venga mostrata sotto un altro.
-- [ ] Preparare il nuovo ZIP Windows dopo le verifiche.
+- [ ] Agenda con autorizzazione Google personale: configurare il client Google, collegarlo al progetto e integrare accesso sicuro online; nessun client disponibile nel workspace e scheda di collegamento non completata dall’utente; integrazione in attesa.
+- [x] Riapertura sotto i moduli esistenti in entrambi gli orientamenti: persistenza e assenza di spostamenti verificate a 1280 e 479 px; 109 test superati.
+- [x] Validazione iCal in browser e nei due wrapper Windows; cache isolata per sorgente; avviso Google errato e stato di caricamento fallito verificati a schermo.
+- [x] Windows 1.0.9 ricompilato, ZIP integro verificato, caricato e scaricato nel browser con SHA-256 corrispondente; attende pubblicazione e prova hardware sul PC Windows.
 
 - [x] Prova onde su GPU, RAM e RETE con attenzione solo giallo/arancio: RETE 1×2 = 100×200 px, download e upload su due righe, scala in alto a sinistra; quadrati 100×100 e 100×200 misurati a 1280 e 479 px, nessun errore di pagina, 98 test superati. Pacchetto Windows non ricompilato.
-- [ ] Layout predefinito SS1 alla prima installazione o reinstallazione: ORA, Orologio Rotondo, Meteo e Agenda (1×2) a sinistra; CPU, RAM, GPU, RETE e STATO a destra; pill Temperature & Ventole, I/O Dischi, Dischi & Temp, Controlli Stream Deck e Desktop Virtuali in fondo.
+- [x] Layout SS1 alla prima configurazione (scelte già salvate preservate): ORA, Orologio Rotondo, Meteo e Agenda (1×2) a sinistra; CPU, RAM, GPU, RETE e STATO a destra; pill Temperature & Ventole, I/O Dischi, Dischi & Temp, Controlli Stream Deck e Desktop Virtuali in fondo.
 
 - [x] Prova reversibile onde su GPU, RAM e RETE: scala automatica e direzioni separate, quadrati 100×100 verificati a 1280 e 479 px, nessun errore di pagina, 98 test superati. Pacchetto Windows non ricompilato per questa prova.
 

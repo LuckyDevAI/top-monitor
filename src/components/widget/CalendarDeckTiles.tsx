@@ -146,7 +146,9 @@ export function CalendarTile({
         </div>
       ) : agendaEvents.length === 0 ? (
         <div className="flex min-h-0 flex-1 items-center justify-center px-1 text-center text-[9px] leading-tight text-muted-foreground">
-          {t.noEvents}
+          {offline
+            ? (settings.language === "it" ? "Calendario non caricato. Controlla il collegamento con +Calendario." : "Calendar not loaded. Check the link with +Calendar.")
+            : t.noEvents}
         </div>
       ) : (
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto no-scrollbar" aria-label={t.calendarAgenda}>

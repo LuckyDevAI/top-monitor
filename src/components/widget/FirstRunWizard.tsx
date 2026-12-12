@@ -1,3 +1,4 @@
+import { calendarUrlIssue } from "@/lib/calendar-source";
 import { useEffect, useState } from "react";
 import { Calendar, Check, Cpu, Palette, Upload } from "lucide-react";
 import type { CalendarMode, WidgetSettings } from "@/lib/top-monitor-types";
@@ -216,12 +217,17 @@ export function FirstRunWizard({
             )}
 
             {draft.calendarMode === "url" && (
+              <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">{draft.language === "it" ? "Per Google usa Impostazioni e condivisione → Integra calendario → Indirizzo segreto in formato iCal. Non condividere questo link. L’autorizzazione Google personale richiede ancora la configurazione del servizio." : "For Google use Settings and sharing → Integrate calendar → Secret address in iCal format. Do not share this link. Personal Google authorization still requires service setup."}</p>
               <Input
+                aria-label={t.calUrl}
                 value={draft.calendarUrl}
                 onChange={(e) => setDraft((p) => ({ ...p, calendarUrl: e.target.value }))}
                 placeholder={t.calUrlPlaceholder}
                 className="text-xs"
               />
+              {draft.calendarUrl.trim() && calendarUrlIssue(draft.calendarUrl) && <p role="alert" className="text-xs text-status-warn">{draft.language === "it" ? "Questo indirizzo non è un feed iCal. Il link della pagina Google apre il calendario, ma non importa gli eventi." : "This is not an iCal feed. A Google page link opens the calendar but does not import events."}</p>}
+              </div>
             )}
           </div>
         )}

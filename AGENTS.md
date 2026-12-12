@@ -43,7 +43,7 @@ use the editor.
 
 - **Time-zone city selection**: Resolve user-entered cities through Open-Meteo geocoding and store city IDs plus IANA zones and the eight-entry recent list together through `window.xc` settings; this supports DST-correct clocks and device-local persistence without a server.
 
-- **Device-local module layouts**: Keep ordering, its capped ten-entry timestamped history, and vertical/horizontal orientation in widget settings through `window.xc`; dnd-kit handles pointer, touch and keyboard sorting so web and desktop share the same persisted layout without a cloud account. Use first-fit placement with the selected fixed preset (two/three vertical columns or horizontal rows) so visual order matches saved order. Align browser/native first-run defaults; preserve saved settings. The main menu exposes fixed presets without the legacy orientation row; support ticket intake stays in the support center rather than a duplicate menu shortcut.
+- **Device-local module layouts**: Persist order, ten timestamped layouts and orientation through `window.xc`; dnd-kit supports pointer, touch and keyboard. Use fixed two/three-column or row presets, matching browser/native defaults and preserving saved settings. Keep support tickets in the support center.
 
 - **Transparent `window.xc` desktop bridge (`src/lib/xc-bridge.ts`)**: All UI tiles talk exclusively through `getXcBridge()`, which delegates to Electron's `window.xc` when present and falls back to a stateful browser hardware simulator in web preview so both environments share identical UI code.
 - **Simulated web hardware profile & Run shortcut**: Store user-customized web preview hardware labels (`simulatedHardware`) and the `Esegui` (`win+r`) Stream Deck shortcut in widget settings; desktop wrappers map `win+r` to Windows' native Run dialog CLSID (`shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}`).
@@ -59,3 +59,7 @@ use the editor.
 - **Footprints**: singles 100², Network 100×200, Calendar 100×200, Deck 200×100, Disks 200²; gaps excluded; drags scale proportionally.
 
 - **Status tile**: thresholds live in tested `src/lib/sensor-status.ts`; tile samples telemetry every 60 s.
+
+- **Expansion**: Persist reopened IDs separately; append below unchanged vertical/horizontal base placements. Clear grouping on explicit drag/layout selection.
+- **SS1**: Shared default order in browser/native wrappers; status stays right below tall network. Preserve saved settings.
+- **Calendar**: Validate VCALENDAR before parsing; cache by feed URL. Personal Google OAuth waits for a linked connector client.

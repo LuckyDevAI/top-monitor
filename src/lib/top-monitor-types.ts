@@ -46,6 +46,7 @@ export interface SimulatedHardwareProfile {
 }
 
 export interface WidgetSettings {
+  expandedModules?: ModuleId[];
   layoutHistory?: import("./module-layout").ModuleLayoutHistory;
   layoutOrientation?: LayoutOrientation;
   /** Fixed vertical layout: two or three columns (three by default). */

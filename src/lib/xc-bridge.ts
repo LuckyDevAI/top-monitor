@@ -6,6 +6,7 @@ import type {
   WidgetSettings,
   XcApi,
 } from "./top-monitor-types";
+import { calendarUrlIssue, isCalendarContent } from "./calendar-source";
 import { detectBrowserHardwareProfile } from "./hardware-detect";
 
 const SETTINGS_STORAGE_KEY = "top-monitor-settings-v1";
@@ -42,6 +43,7 @@ export function normalizeSimulatedHardware(
 
 export function createDefaultSettings(): WidgetSettings {
   return {
+    expandedModules: [],
     layoutOrientation: "vertical",
     verticalColumns: 2,
     horizontalRows: 2,
@@ -413,10 +415,12 @@ function createBrowserSimulator(): XcApi {
       return { ok: true };
     },
     async fetchCalendarUrl(url) {
+      if (calendarUrlIssue(url)) return { ok: false, error: "Serve un indirizzo iCal, non la pagina del calendario." };
       try {
         const res = await fetch(url);
         if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
         const ics = await res.text();
+        if (!isCalendarContent(ics)) return { ok: false, error: "La risposta non è un calendario iCal." };
         return { ok: true, ics };
       } catch (err) {
         return { ok: false, error: err instanceof Error ? err.message : "Network error" };

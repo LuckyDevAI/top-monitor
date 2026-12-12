@@ -29,6 +29,8 @@ process.on("uncaughtException", (err) => startupLog.error("uncaughtException", e
 process.on("unhandledRejection", (reason) => startupLog.error("unhandledRejection", reason));
 
 const DEFAULT_SETTINGS = {
+  expandedModules: [],
+  layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "ram", "weather", "gpu", "calendar", "network", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "virtualDesktops"], savedAt: null }], index: 0 },
   language: "it",
   accentColor: "#EAB308",
   verticalColumns: 2,
@@ -585,7 +587,9 @@ ipcMain.handle("xc:calendar-fetch-url", async (_e, url) => {
   try {
     const res = await net.fetch(url);
     if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
-    return { ok: true, ics: await res.text() };
+    const ics = await res.text();
+    if (!/^BEGIN:VCALENDAR\s*$/m.test(ics.replace(/\r/g, "")) || !/^END:VCALENDAR\s*$/m.test(ics.replace(/\r/g, ""))) return { ok: false, error: "Serve un indirizzo iCal, non la pagina del calendario." };
+    return { ok: true, ics };
   } catch (err) {
     return { ok: false, error: String(err) };
   }

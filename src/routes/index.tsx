@@ -1,3 +1,5 @@
+import { calendarUrlIssue, isCalendarContent, readCalendarCache } from "@/lib/calendar-source";
+import { appendReopenedModule, getExpandedVerticalLayout, getExpandedHorizontalLayout } from "@/lib/module-expansion";
 import { SensorStatusTile } from "@/components/widget/SensorStatusTile";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -27,12 +29,10 @@ import { getStrings, MODULE_ORDER } from "@/lib/i18n";
 import {
   applyWindowResize,
   clampWindowWidthToViewport,
-  getHorizontalLayout,
   getHorizontalPresetWidth,
   getModuleColSpan,
   getTileSize,
   getVerticalColumns,
-  getVerticalLayout,
   getWindowWidthForColumns,
   WIDGET_CHROME_WIDTH,
   WIDGET_DEFAULT_WIDTH,
@@ -214,6 +214,8 @@ function TopMonitorPage() {
   useEffect(() => {
     let cancelled = false;
     const loadCalendar = async () => {
+      setEvents([]);
+      setCalOffline(false);
       if (settings.calendarMode === "none") {
         setEvents([]);
         setCalOffline(false);
@@ -225,14 +227,16 @@ function TopMonitorPage() {
         return;
       }
       if (settings.calendarMode === "url" && settings.calendarUrl) {
-        const res = await getXcBridge().fetchCalendarUrl(settings.calendarUrl);
+        const res = calendarUrlIssue(settings.calendarUrl)
+          ? { ok: false, ics: undefined }
+          : await getXcBridge().fetchCalendarUrl(settings.calendarUrl);
         if (cancelled) return;
-        if (res.ok && res.ics) {
+        if (res.ok && res.ics && isCalendarContent(res.ics)) {
           const parsed = parseIcsEvents(res.ics, new Date(), 100);
           setEvents(parsed);
           setCalOffline(false);
           try {
-            window.localStorage.setItem(CALENDAR_CACHE_KEY, JSON.stringify(parsed));
+            window.localStorage.setItem(CALENDAR_CACHE_KEY, JSON.stringify({ source: settings.calendarUrl, events: parsed }));
           } catch {
             // ignore
           }
@@ -240,7 +244,7 @@ function TopMonitorPage() {
           setCalOffline(true);
           try {
             const cached = window.localStorage.getItem(CALENDAR_CACHE_KEY);
-            if (cached) setEvents(JSON.parse(cached) as CalendarEventItem[]);
+            setEvents(readCalendarCache(cached, settings.calendarUrl));
           } catch {
             setEvents([]);
           }
@@ -318,8 +322,8 @@ function TopMonitorPage() {
   const horizontalRowLimit: HorizontalRowCount = settings.horizontalRows === 3 ? 3 : 2;
   const verticalColumns = getVerticalColumns(containerWidth, verticalColumnLimit);
   const verticalTileSize = getTileSize(containerWidth, verticalColumns);
-  const verticalLayout = getVerticalLayout(activeModules, verticalColumns);
-  const horizontalLayout = getHorizontalLayout(activeModules, horizontalRowLimit);
+  const verticalLayout = getExpandedVerticalLayout(activeModules, verticalColumns, settings.expandedModules ?? []);
+  const horizontalLayout = getExpandedHorizontalLayout(activeModules, horizontalRowLimit, settings.expandedModules ?? []);
   const horizontalTileSize = getTileSize(containerWidth, horizontalLayout.columns);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
@@ -330,6 +334,10 @@ function TopMonitorPage() {
   const toggleModule = (id: ModuleId, enabled: boolean) => {
     void updateSettings({
       enabledModules: { ...settings.enabledModules, [id]: enabled },
+      expandedModules: enabled
+        ? [...(settings.expandedModules ?? []).filter((item) => item !== id), id]
+        : (settings.expandedModules ?? []).filter((item) => item !== id),
+      ...(enabled ? { layoutHistory: recordLayout(layoutHistory, appendReopenedModule(moduleOrder, id)) } : {}),
     });
   };
 
@@ -338,12 +346,12 @@ function TopMonitorPage() {
     const from = moduleOrder.find((id) => id === active.id);
     const to = moduleOrder.find((id) => id === over.id);
     if (!from || !to) return;
-    void updateSettings({ layoutHistory: recordLayout(layoutHistory, moveModule(moduleOrder, from, to)) });
+    void updateSettings({ expandedModules: [], layoutHistory: recordLayout(layoutHistory, moveModule(moduleOrder, from, to)) });
   };
 
   const selectLayout = (index: number) => {
     if (!layoutHistory.entries[index]) return;
-    void updateSettings({ layoutHistory: { ...layoutHistory, index } });
+    void updateSettings({ expandedModules: [], layoutHistory: { ...layoutHistory, index } });
   };
 
   const applyWindowSize = (targetWidth: number) => {
