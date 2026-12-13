@@ -25,6 +25,7 @@ const winTelemetry = require("../../electron/windows-telemetry.cjs") as {
     smart: Array<{ id: string; name: string; bus: "NVMe" | "SATA" | "SSD" | "HDD"; tempC: number | null; health: "OK" | "WARN" }>;
   };
   parseThermalKelvin: (values: number[]) => number | null;
+  pickHardwareMonitorTemps: (values: unknown) => { cpuTempC: number | null; gpuTempC: number | null };
   createDiskIoTracker: () => {
     reset: () => void;
     compute: (
@@ -148,6 +149,18 @@ describe("Windows native telemetry (electron/windows-telemetry.cjs)", () => {
     expect(winTelemetry.parseThermalKelvin([318, 325])).toBe(52);
     expect(winTelemetry.parseThermalKelvin([3182])).toBe(45);
     expect(winTelemetry.parseThermalKelvin([0, 9999])).toBeNull();
+  });
+
+  it("reads AMD CPU and Radeon GPU temperatures from LibreHardwareMonitor sensors", () => {
+    const temps = winTelemetry.pickHardwareMonitorTemps([
+      { id: "/amdcpu/0/temperature/2", name: "Core (Tctl/Tdie)", value: 61.4 },
+      { id: "/amdcpu/0/temperature/3", name: "CCD1 (Tdie)", value: 55 },
+      { id: "/gpu-amd/0/temperature/0", name: "GPU Core", value: 48.6 },
+      { id: "/gpu-amd/0/temperature/1", name: "GPU Hot Spot", value: 70 },
+      { id: "/nvme/0/temperature/0", name: "Temperature", value: 40 },
+    ]);
+    expect(temps).toEqual({ cpuTempC: 61, gpuTempC: 49 });
+    expect(winTelemetry.pickHardwareMonitorTemps([])).toEqual({ cpuTempC: null, gpuTempC: null });
   });
 
   it("renders physical disk type in DisksTile even when SMART temperature is null", () => {

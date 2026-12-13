@@ -63,10 +63,11 @@ export function ThermalsTile({
             <button
               type="button"
               onClick={onRequestElevation}
-              className="inline-flex items-center gap-0.5 rounded bg-secondary px-1 py-0 text-[8px] font-medium text-foreground hover:bg-accent"
+              title={t.elevateNow}
+              aria-label={t.elevateNow}
+              className="inline-flex size-4 shrink-0 items-center justify-center rounded bg-secondary text-foreground hover:bg-accent"
             >
               <ShieldAlert className="size-2.5 text-status-warn" />
-              {t.elevateNow}
             </button>
           )}
           <ModuleCollapseButton
@@ -108,8 +109,11 @@ export function ThermalsTile({
           ))}
         </div>
       ) : (
-        <div className="truncate text-[8px] text-muted-foreground">
-          {sensorStatus === "offline" ? t.sensorOffline : t.sensorBasic}
+        <div
+          className="truncate text-[8px] text-muted-foreground"
+          title={sensorStatus === "offline" ? t.sensorOffline : thermals.cpuTempC === null && thermals.gpuTempC === null ? t.sensorNeedsMonitor : t.sensorBasic}
+        >
+          {sensorStatus === "offline" ? t.sensorOffline : thermals.cpuTempC === null && thermals.gpuTempC === null ? t.sensorNeedsMonitor : t.sensorBasic}
         </div>
       )}
     </section>

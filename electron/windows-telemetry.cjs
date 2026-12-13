@@ -141,6 +141,22 @@ function parseThermalKelvin(values) {
   return maxC;
 }
 
+function pickHardwareMonitorTemps(values) {
+  const list = (Array.isArray(values) ? values : values ? [values] : [])
+    .map((v) => ({ id: String(v?.id ?? "").toLowerCase(), name: String(v?.name ?? ""), value: Number(v?.value) }))
+    .filter((v) => Number.isFinite(v.value) && v.value >= 10 && v.value <= 125);
+  const pick = (match, preferred) => {
+    const group = list.filter((v) => match.test(v.id));
+    if (!group.length) return null;
+    const best = group.filter((v) => preferred.test(v.name));
+    return Math.round(Math.max(...(best.length ? best : group).map((v) => v.value)));
+  };
+  return {
+    cpuTempC: pick(/\/(amdcpu|intelcpu|cpu)\//, /package|tctl|tdie|cpu/i),
+    gpuTempC: pick(/\/(gpu-amd|gpu-nvidia|gpu-intel|atigpu|nvidiagpu|gpu)\//, /gpu core|core|edge/i),
+  };
+}
+
 function createDiskIoTracker() {
   let previous = null;
   return {
@@ -379,17 +395,27 @@ async function queryWindowsLiveMetrics({ includeDiskIo, includeGpuFallback, disk
     try {
       $temps = @(Get-CimInstance Win32_PerfFormattedData_Counters_ThermalZoneInformation -ErrorAction SilentlyContinue | ForEach-Object { [double]$_.Temperature })
     } catch {}
-    [PSCustomObject]@{ cpuClockMhz = $cpuClockMhz; diskIo = $diskIo; gpuLoad = $gpuLoad; gpuVramBytes = $gpuVramBytes; temps = $temps } | ConvertTo-Json -Depth 4 -Compress
+    try {
+      $temps += @(Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue | ForEach-Object { [double]$_.CurrentTemperature })
+    } catch {}
+    $hwTemps = @()
+    foreach ($ns in @('root/LibreHardwareMonitor', 'root/OpenHardwareMonitor')) {
+      try {
+        $hwTemps += @(Get-CimInstance -Namespace $ns -ClassName Sensor -Filter "SensorType='Temperature'" -ErrorAction SilentlyContinue | ForEach-Object { [PSCustomObject]@{ id = [string]$_.Identifier; name = [string]$_.Name; value = [double]$_.Value } })
+      } catch {}
+    }
+    [PSCustomObject]@{ cpuClockMhz = $cpuClockMhz; diskIo = $diskIo; gpuLoad = $gpuLoad; gpuVramBytes = $gpuVramBytes; temps = $temps; hwTemps = $hwTemps } | ConvertTo-Json -Depth 4 -Compress
   `;
   const out = await runPowerShell(script, 5000);
   const emptyDiskIo = { active: includeDiskIo, totalReadMbPerSec: 0, totalWriteMbPerSec: 0, drives: [] };
-  if (!out) return { diskIo: emptyDiskIo, gpuLoad: null, gpuVramUsedGb: null, cpuTempC: null, cpuClockGhz: null };
+  if (!out) return { diskIo: emptyDiskIo, gpuLoad: null, gpuVramUsedGb: null, cpuTempC: null, gpuTempC: null, cpuClockGhz: null };
   try {
     const parsed = JSON.parse(out);
     const diskIo = includeDiskIo
       ? diskIoTracker.compute(parsed.diskIo, Date.now(), diskLabelsByLetter)
       : { active: false, totalReadMbPerSec: 0, totalWriteMbPerSec: 0, drives: [] };
     const vramBytes = Number(parsed.gpuVramBytes);
+    const hw = pickHardwareMonitorTemps(parsed.hwTemps);
     return {
       diskIo,
       cpuClockGhz: mhzToGhz(parsed.cpuClockMhz),
@@ -399,10 +425,11 @@ async function queryWindowsLiveMetrics({ includeDiskIo, includeGpuFallback, disk
       gpuVramUsedGb: Number.isFinite(vramBytes) && vramBytes >= 0
         ? Number((vramBytes / 1073741824).toFixed(1))
         : null,
-      cpuTempC: parseThermalKelvin(parsed.temps),
+      cpuTempC: hw.cpuTempC ?? parseThermalKelvin(parsed.temps),
+      gpuTempC: hw.gpuTempC,
     };
   } catch {
-    return { diskIo: emptyDiskIo, gpuLoad: null, gpuVramUsedGb: null, cpuTempC: null, cpuClockGhz: null };
+    return { diskIo: emptyDiskIo, gpuLoad: null, gpuVramUsedGb: null, cpuTempC: null, gpuTempC: null, cpuClockGhz: null };
   }
 }
 
@@ -415,6 +442,7 @@ module.exports = {
   parseWindowsStaticHardware,
   parseWindowsDisksPayload,
   parseThermalKelvin,
+  pickHardwareMonitorTemps,
   createDiskIoTracker,
   queryNvidiaSmi,
   queryWindowsStaticHardware,

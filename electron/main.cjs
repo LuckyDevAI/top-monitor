@@ -351,9 +351,10 @@ async function buildTelemetry() {
         loadPercent: liveMetrics.gpuLoad ?? 0,
         vramUsedGb: liveMetrics.gpuVramUsedGb ?? 0,
         vramTotalGb: staticWindowsHw?.gpu?.vramTotalGb ?? 0,
-        tempC: null,
+        tempC: liveMetrics.gpuTempC ?? null,
       };
     }
+    if (gpu.tempC == null && liveMetrics.gpuTempC != null) gpu.tempC = liveMetrics.gpuTempC;
     thermals = {
       cpuTempC: settings.advancedSensors ? liveMetrics.cpuTempC : null,
       gpuTempC: settings.advancedSensors ? gpu.tempC : null,
