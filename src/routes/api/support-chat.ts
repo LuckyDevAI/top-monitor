@@ -4,6 +4,7 @@ import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { buildSupportSystemPrompt } from "@/lib/support-knowledge";
+import { buildSupportModelInput } from "@/lib/support-message-security";
 
 const chatRequestSchema = z.object({
   threadId: z.string().uuid(),
@@ -79,6 +80,7 @@ export const Route = createFileRoute("/api/support-chat")({
           thread_id: parsed.threadId,
           user_id: userId,
           role: "user",
+          server_generated: false,
           content: parsed.message,
           parts: [{ type: "text", text: parsed.message }],
         });
@@ -88,7 +90,7 @@ export const Route = createFileRoute("/api/support-chat")({
 
         const { data: historyRows, error: historyErr } = await supabase
           .from("support_messages")
-          .select("role, content")
+          .select("role, content, server_generated")
           .eq("thread_id", parsed.threadId)
           .order("created_at", { ascending: true });
 
@@ -96,10 +98,7 @@ export const Route = createFileRoute("/api/support-chat")({
           return Response.json({ error: "Errore nel caricamento della cronologia" }, { status: 500 });
         }
 
-        const input = historyRows.map((row) => ({
-          role: (row.role === "assistant" ? "assistant" : "user") as "user" | "assistant",
-          content: row.content,
-        }));
+        const input = buildSupportModelInput(historyRows);
 
         const isDefaultTitle =
           thread.title === "Nuova conversazione" || thread.title === "New conversation";
@@ -130,12 +129,14 @@ export const Route = createFileRoute("/api/support-chat")({
                   ? "Non ho ricevuto una risposta dal modello. Puoi riprovare o usare il modulo di contatto protetto."
                   : "No response received. Please try again or use the protected contact form.");
 
-              const { data: savedAssistant, error: saveErr } = await supabase
+              const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+              const { data: savedAssistant, error: saveErr } = await supabaseAdmin
                 .from("support_messages")
                 .insert({
                   thread_id: parsed.threadId,
                   user_id: userId,
                   role: "assistant",
+                  server_generated: true,
                   content: finalText,
                   parts: [{ type: "text", text: finalText }],
                 })

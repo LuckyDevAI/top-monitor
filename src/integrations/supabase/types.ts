@@ -58,6 +58,7 @@ export type Database = {
           id: string
           parts: NonNullable<Json>
           role: string
+          server_generated: boolean
           thread_id: string
           user_id: string
         }
@@ -68,6 +69,7 @@ export type Database = {
           id?: string
           parts?: NonNullable<Json>
           role: string
+          server_generated?: boolean
           thread_id: string
           user_id: string
         }
@@ -77,6 +79,7 @@ export type Database = {
           id?: string
           parts?: NonNullable<Json>
           role?: string
+          server_generated?: boolean
           thread_id?: string
           user_id?: string
         }

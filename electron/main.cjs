@@ -1,5 +1,5 @@
 const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, net, shell } = require("electron");
-const { execFile, spawn } = require("node:child_process");
+const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
@@ -16,6 +16,7 @@ const {
 
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
 const { createHardwareStartup } = require("./hardware-startup.cjs");
+const { createLaunchTargetHandler } = require("./launch-target.cjs");
 const { createStartupLogger, createLoopbackHandler } = require("./loopback-server.cjs");
 
 const PORT = 20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
@@ -526,29 +527,25 @@ ipcMain.handle("xc:open-external", (_e, url) => {
   if (/^https?:\/\//i.test(url)) return shell.openExternal(url);
   return Promise.resolve();
 });
-ipcMain.handle("xc:launch-target", async (_e, { kind, target }) => {
-  if (kind === "url") {
-    if (/^https?:\/\//i.test(target)) await shell.openExternal(target);
-    return { ok: true };
-  }
-  if (kind === "app" && String(target).startsWith("desktop:")) {
-    return runDesktopShortcut(target.slice(8), { platform: process.platform, window: mainWindow });
-  }
+function isTrustedLaunchUrl(value) {
+  if (typeof value !== "string") return false;
   try {
-    if (process.platform === "win32" && String(target || "").trim().toLowerCase() === "win+r") {
-      spawn("explorer.exe", ["shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}"], { detached: true, stdio: "ignore" }).unref();
-      return { ok: true };
-    }
-    if (fs.existsSync(target)) {
-      await shell.openPath(target);
-    } else {
-      spawn(target, [], { detached: true, stdio: "ignore", shell: process.platform === "win32" }).unref();
-    }
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, message: String(err) };
+    const url = new URL(value);
+    return url.protocol === "http:" && url.hostname === "127.0.0.1" && url.port === String(PORT);
+  } catch {
+    return false;
   }
-});
+}
+
+ipcMain.handle(
+  "xc:launch-target",
+  createLaunchTargetHandler({
+    getWindow: () => mainWindow,
+    isTrustedUrl: isTrustedLaunchUrl,
+    runDesktopShortcut,
+    shell,
+  }),
+);
 ipcMain.handle("xc:set-volume", (_e, volume) => {
   audioState.volume = Math.max(0, Math.min(100, Math.round(Number(volume) || 0)));
   if (audioState.volume > 0) audioState.muted = false;

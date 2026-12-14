@@ -33,6 +33,7 @@
       "sensors.js",
       "windows-shortcuts.cjs",
       "hardware-startup.cjs",
+      "launch-target.cjs",
       "renderer/**/*",
       "assets/**/*"
     ],

@@ -1,4 +1,5 @@
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const { spawn, execFile } = require("node:child_process");
 const {
   app,
@@ -16,6 +17,7 @@ const ical = require("node-ical");
 const sensors = require("./sensors");
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
 const { createHardwareStartup } = require("./hardware-startup.cjs");
+const { createLaunchTargetHandler } = require("./launch-target.cjs");
 
 const store = new Store({
   name: "top-monitor-settings",
@@ -75,6 +77,7 @@ const store = new Store({
 });
 
 let mainWindow = null;
+let trustedRendererUrl = null;
 let tray = null;
 let isQuitting = false;
 let pollTimer = null;
@@ -87,6 +90,20 @@ let smartCounter = 0;
 let cachedStaticInfo = null;
 let latestTelemetry = null;
 let pollInFlight = false;
+
+function isTrustedLaunchUrl(value) {
+  if (!trustedRendererUrl || typeof value !== "string") return false;
+  try {
+    const actual = new URL(value);
+    const expected = new URL(trustedRendererUrl);
+    if (expected.protocol === "file:") {
+      return actual.protocol === "file:" && actual.pathname === expected.pathname;
+    }
+    return actual.origin === expected.origin;
+  } catch {
+    return false;
+  }
+}
 
 function startDiskIoWorker() {
   if (diskIoWorker || !store.get("diskIoEnabled")) return;
@@ -421,10 +438,12 @@ function createWindow() {
   });
 
   const startUrl = process.env.TOP_MONITOR_URL;
+  const rendererPath = path.join(__dirname, "renderer", "index.html");
+  trustedRendererUrl = startUrl || pathToFileURL(rendererPath).href;
   if (startUrl) {
     mainWindow.loadURL(startUrl);
   } else {
-    mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
+    mainWindow.loadFile(rendererPath);
   }
 
   mainWindow.on("show", () => {
@@ -542,21 +561,15 @@ function registerIpc() {
     return sensors.setVolume(cur.volume ?? 50, !cur.muted);
   });
   ipcMain.handle("xc:media-control", (_ev, action) => sensors.sendMediaKey(action));
-  ipcMain.handle("xc:launch-target", async (_ev, { kind, target }) => {
-    if (kind === "url" && /^https?:\/\//i.test(target)) {
-      await shell.openExternal(target);
-      return { ok: true };
-    }
-    if (kind === "app" && String(target).startsWith("desktop:")) {
-      return runDesktopShortcut(target.slice(8), { platform: process.platform, window: mainWindow });
-    }
-    if (String(target || "").trim().toLowerCase() === "win+r") {
-      spawn("explorer.exe", ["shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}"], { detached: true, stdio: "ignore" }).unref();
-      return { ok: true };
-    }
-    const err = await shell.openPath(target);
-    return { ok: !err, message: err || undefined };
-  });
+  ipcMain.handle(
+    "xc:launch-target",
+    createLaunchTargetHandler({
+      getWindow: () => mainWindow,
+      isTrustedUrl: isTrustedLaunchUrl,
+      runDesktopShortcut,
+      shell,
+    }),
+  );
   ipcMain.handle("xc:open-external", (_ev, url) => {
     if (/^(https?:\/\/|outlookcal:)/i.test(url)) return shell.openExternal(url);
     return undefined;

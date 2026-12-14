@@ -74,7 +74,7 @@ function SupportThreadPage() {
 
       const { data: rows } = await supabase
         .from("support_messages")
-        .select("id, role, content, parts")
+        .select("id, role, content, parts, server_generated")
         .eq("thread_id", threadId)
         .order("created_at", { ascending: true });
 
@@ -82,7 +82,7 @@ function SupportThreadPage() {
       setMessages(
         (rows ?? []).map((row) => ({
           id: row.id,
-          role: row.role === "assistant" ? "assistant" : "user",
+          role: row.role === "assistant" && row.server_generated ? "assistant" : "user",
           parts: parseParts(row.parts, row.content),
         })),
       );
