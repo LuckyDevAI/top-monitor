@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [ ] Ricompilare e verificare Windows 1.0.11, macOS Apple Silicon e Intel (scelta confermata: entrambe) e Linux con le correzioni di sicurezza; pubblicare gli archivi e indicare i download.
+
 - [x] Correzioni sicurezza selezionate: ruoli assistente creabili solo dal server e provenienza verificata nella cronologia; apertura desktop limitata alla finestra attendibile, senza terminale per destinazioni libere. Tre tentativi RLS bloccati, chat reale verificata dopo ricaricamento, 121 test superati; entrambi i finding marcati risolti. Il pacchetto Windows scaricabile non è stato ricompilato.
 
 - [ ] Agenda con autorizzazione Google personale: configurare il client Google, collegarlo al progetto e integrare accesso sicuro online; nessun client disponibile nel workspace e scheda di collegamento non completata dall’utente; integrazione in attesa.

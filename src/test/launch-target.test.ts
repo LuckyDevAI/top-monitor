@@ -78,8 +78,9 @@ for (const modulePath of ["../../electron/launch-target.cjs", "../../desktop/lau
   });
 }
 
-it("includes the launch protection in both Windows packages", () => {
+it("includes the launch protection in every desktop package", () => {
   expect(readFileSync("electron/package-windows.sh", "utf8")).toContain("electron/launch-target.cjs");
+  expect(readFileSync("electron/package-releases.sh", "utf8")).toContain("electron/launch-target.cjs");
   const desktopPackage = JSON.parse(readFileSync("desktop/package.json", "utf8")) as {
     build: { files: string[] };
   };

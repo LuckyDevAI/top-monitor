@@ -11,15 +11,19 @@ export interface DesktopRelease {
 }
 
 /** Only a project-scoped asset path can be a release destination. */
-export function windowsDownloadResponse(release: DesktopRelease | null): Response {
+export function desktopDownloadResponse(release: DesktopRelease | null, platform = "desktop"): Response {
   const headers = { "Cache-Control": "no-store, max-age=0" };
   if (!release) {
-    return new Response("Il pacchetto Windows non è ancora disponibile.", { status: 503, headers });
+    return new Response(`Il pacchetto ${platform} non è ancora disponibile.`, { status: 503, headers });
   }
   if (!release.assetUrl.startsWith("/__l5e/assets-v1/") || release.assetUrl.includes("\\") || release.assetUrl.includes("\r") || release.assetUrl.includes("\n")) {
     return new Response("Pacchetto non disponibile.", { status: 503, headers });
   }
   return new Response(null, { status: 302, headers: { ...headers, Location: release.assetUrl } });
+}
+
+export function windowsDownloadResponse(release: DesktopRelease | null): Response {
+  return desktopDownloadResponse(release, "Windows");
 }
 export const VERSION_CHECK_URL = `${MONITOR_WEB_URL}/api/public/version`;
 
