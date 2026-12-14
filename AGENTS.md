@@ -54,7 +54,7 @@ use the editor.
 
 - **Independent compute tiles**: Keep `cpu`, `gpu` and `ram` as independent one-square modules with separate enable flags and sortable positions. Expand old combined layout entries in place and merge missing enable flags from defaults so existing desktop settings remain usable. CPU/GPU GHz must come from reported clocks, with null for inaccessible readings, never estimated browser frequencies.
 
-- **Virtual desktop shortcuts**: Keep the nine-command tile single-square and route allowlisted `desktop:` actions through `launchTarget`; identical `windows-shortcuts.cjs` helpers in both desktop wrappers minimize the monitor before SendInput and restore it without focus, so window actions target the previous application. Include the helper in each packaging file list; never interpolate renderer input into PowerShell.
+- **Native shortcuts & launches**: Nine desktop commands stay single-square. Identical `windows-shortcuts.cjs` and `launch-target.cjs` in both wrappers preserve minimize/SendInput/restore behavior, allow only trusted main frames, fixed shortcuts, HTTP(S) or one executable with `shell:false`, and ship in both packages; never interpolate renderer input into shells.
 
 - **Footprints**: singles 100², Network 100×200, Calendar 100×200, Deck 200×100, Disks 200²; gaps excluded; drags scale proportionally.
 

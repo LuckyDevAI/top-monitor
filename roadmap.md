@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Correzioni sicurezza selezionate: ruoli assistente creabili solo dal server e provenienza verificata nella cronologia; apertura desktop limitata alla finestra attendibile, senza terminale per destinazioni libere. Tre tentativi RLS bloccati, chat reale verificata dopo ricaricamento, 121 test superati; entrambi i finding marcati risolti. Il pacchetto Windows scaricabile non è stato ricompilato.
+
 - [ ] Agenda con autorizzazione Google personale: configurare il client Google, collegarlo al progetto e integrare accesso sicuro online; nessun client disponibile nel workspace e scheda di collegamento non completata dall’utente; integrazione in attesa.
 - [x] Riapertura sotto i moduli esistenti in entrambi gli orientamenti: persistenza e assenza di spostamenti verificate a 1280 e 479 px; 109 test superati.
 - [x] Validazione iCal in browser e nei due wrapper Windows; cache isolata per sorgente; avviso Google errato e stato di caricamento fallito verificati a schermo.
