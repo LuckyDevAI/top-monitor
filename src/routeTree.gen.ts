@@ -16,6 +16,9 @@ import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
 import { Route as SupportIndexRouteImport } from './routes/support.index'
 import { Route as SupportThreadIdRouteImport } from './routes/support.$threadId'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicDownloadLinuxRouteImport } from './routes/api/public/download/linux'
+import { Route as ApiPublicDownloadMacosArm64RouteImport } from './routes/api/public/download/macos-arm64'
+import { Route as ApiPublicDownloadMacosX64RouteImport } from './routes/api/public/download/macos-x64'
 import { Route as ApiPublicDownloadWindowsRouteImport } from './routes/api/public/download/windows'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +56,23 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDownloadLinuxRoute = ApiPublicDownloadLinuxRouteImport.update({
+  id: '/api/public/download/linux',
+  path: '/api/public/download/linux',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDownloadMacosArm64Route =
+  ApiPublicDownloadMacosArm64RouteImport.update({
+    id: '/api/public/download/macos-arm64',
+    path: '/api/public/download/macos-arm64',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicDownloadMacosX64Route =
+  ApiPublicDownloadMacosX64RouteImport.update({
+    id: '/api/public/download/macos-x64',
+    path: '/api/public/download/macos-x64',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicDownloadWindowsRoute =
   ApiPublicDownloadWindowsRouteImport.update({
     id: '/api/public/download/windows',
@@ -68,6 +88,9 @@ export interface FileRoutesByFullPath {
   '/support/$threadId': typeof SupportThreadIdRoute
   '/support/': typeof SupportIndexRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/download/linux': typeof ApiPublicDownloadLinuxRoute
+  '/api/public/download/macos-arm64': typeof ApiPublicDownloadMacosArm64Route
+  '/api/public/download/macos-x64': typeof ApiPublicDownloadMacosX64Route
   '/api/public/download/windows': typeof ApiPublicDownloadWindowsRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +100,9 @@ export interface FileRoutesByTo {
   '/support/$threadId': typeof SupportThreadIdRoute
   '/support': typeof SupportIndexRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/download/linux': typeof ApiPublicDownloadLinuxRoute
+  '/api/public/download/macos-arm64': typeof ApiPublicDownloadMacosArm64Route
+  '/api/public/download/macos-x64': typeof ApiPublicDownloadMacosX64Route
   '/api/public/download/windows': typeof ApiPublicDownloadWindowsRoute
 }
 export interface FileRoutesById {
@@ -88,6 +114,9 @@ export interface FileRoutesById {
   '/support/$threadId': typeof SupportThreadIdRoute
   '/support/': typeof SupportIndexRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/download/linux': typeof ApiPublicDownloadLinuxRoute
+  '/api/public/download/macos-arm64': typeof ApiPublicDownloadMacosArm64Route
+  '/api/public/download/macos-x64': typeof ApiPublicDownloadMacosX64Route
   '/api/public/download/windows': typeof ApiPublicDownloadWindowsRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +129,9 @@ export interface FileRouteTypes {
     | '/support/$threadId'
     | '/support/'
     | '/api/public/version'
+    | '/api/public/download/linux'
+    | '/api/public/download/macos-arm64'
+    | '/api/public/download/macos-x64'
     | '/api/public/download/windows'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -109,6 +141,9 @@ export interface FileRouteTypes {
     | '/support/$threadId'
     | '/support'
     | '/api/public/version'
+    | '/api/public/download/linux'
+    | '/api/public/download/macos-arm64'
+    | '/api/public/download/macos-x64'
     | '/api/public/download/windows'
   id:
     | '__root__'
@@ -119,6 +154,9 @@ export interface FileRouteTypes {
     | '/support/$threadId'
     | '/support/'
     | '/api/public/version'
+    | '/api/public/download/linux'
+    | '/api/public/download/macos-arm64'
+    | '/api/public/download/macos-x64'
     | '/api/public/download/windows'
   fileRoutesById: FileRoutesById
 }
@@ -128,6 +166,9 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRouteWithChildren
   ApiSupportChatRoute: typeof ApiSupportChatRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicDownloadLinuxRoute: typeof ApiPublicDownloadLinuxRoute
+  ApiPublicDownloadMacosArm64Route: typeof ApiPublicDownloadMacosArm64Route
+  ApiPublicDownloadMacosX64Route: typeof ApiPublicDownloadMacosX64Route
   ApiPublicDownloadWindowsRoute: typeof ApiPublicDownloadWindowsRoute
 }
 
@@ -182,6 +223,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/download/linux': {
+      id: '/api/public/download/linux'
+      path: '/api/public/download/linux'
+      fullPath: '/api/public/download/linux'
+      preLoaderRoute: typeof ApiPublicDownloadLinuxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/download/macos-arm64': {
+      id: '/api/public/download/macos-arm64'
+      path: '/api/public/download/macos-arm64'
+      fullPath: '/api/public/download/macos-arm64'
+      preLoaderRoute: typeof ApiPublicDownloadMacosArm64RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/download/macos-x64': {
+      id: '/api/public/download/macos-x64'
+      path: '/api/public/download/macos-x64'
+      fullPath: '/api/public/download/macos-x64'
+      preLoaderRoute: typeof ApiPublicDownloadMacosX64RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/download/windows': {
       id: '/api/public/download/windows'
       path: '/api/public/download/windows'
@@ -211,6 +273,9 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRouteWithChildren,
   ApiSupportChatRoute: ApiSupportChatRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicDownloadLinuxRoute: ApiPublicDownloadLinuxRoute,
+  ApiPublicDownloadMacosArm64Route: ApiPublicDownloadMacosArm64Route,
+  ApiPublicDownloadMacosX64Route: ApiPublicDownloadMacosX64Route,
   ApiPublicDownloadWindowsRoute: ApiPublicDownloadWindowsRoute,
 }
 export const routeTree = rootRouteImport
