@@ -31,7 +31,7 @@ process.on("unhandledRejection", (reason) => startupLog.error("unhandledRejectio
 
 const DEFAULT_SETTINGS = {
   expandedModules: [],
-  layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "ram", "weather", "gpu", "calendar", "network", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "virtualDesktops"], savedAt: null }], index: 0 },
+  layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck"], savedAt: null }], index: 0 },
   language: "it",
   accentColor: "#EAB308",
   verticalColumns: 2,
@@ -49,7 +49,7 @@ const DEFAULT_SETTINGS = {
     diskIo: false,
     calendar: true,
     streamDeck: false,
-    virtualDesktops: false,
+    virtualDesktops: true,
     sensorStatus: true,
   },
   advancedSensors: true,

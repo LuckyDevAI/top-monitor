@@ -408,7 +408,7 @@ describe("TOP MONITOR core rules", () => {
     expect(Object.keys(defaults.enabledModules)).toHaveLength(14);
     expect(defaults.verticalColumns).toBe(2);
     expect(Object.entries(defaults.enabledModules).filter(([, on]) => on).map(([id]) => id).sort()).toEqual(
-      ["clock", "analogClock", "weather", "cpu", "gpu", "ram", "network", "calendar", "sensorStatus"].sort(),
+      ["clock", "analogClock", "weather", "cpu", "gpu", "ram", "network", "calendar", "sensorStatus", "virtualDesktops"].sort(),
     );
     for (const id of ["thermals", "disks", "diskIo", "streamDeck", "virtualDesktops"] as const) {
       expect(defaults.enabledModules[id]).toBe(false);

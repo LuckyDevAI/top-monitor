@@ -10,12 +10,12 @@ describe("Desktop Virtuali", () => {
   it("provides all nine distinct reference commands in a single square reduced by default", () => {
     expect(DESKTOP_ACTIONS.map((a) => a.id)).toEqual(["task-view", "new", "settings", "previous", "switch-window", "next", "snap-left", "snap-layouts", "snap-right"]);
     expect(MODULE_TILE_SIZE.virtualDesktops).toBe(1);
-    expect(createDefaultSettings().enabledModules.virtualDesktops).toBe(false);
+    expect(createDefaultSettings().enabledModules.virtualDesktops).toBe(true);
   });
   it("adds the module to old layouts without losing order or timestamps", () => {
     const history = normalizeLayoutHistory({ entries: [{ order: ["weather", "clock"], savedAt: 1000 }], index: 0 });
     expect(history.entries[0]?.order.slice(0, 2)).toEqual(["weather", "clock"]);
-    expect(history.entries[0]?.order.at(-1)).toBe("virtualDesktops");
+    expect(history.entries[0]?.order).toContain("virtualDesktops");
     expect(history.entries[0]?.savedAt).toBe(1000);
   });
   for (const file of ["../../electron/windows-shortcuts.cjs", "../../desktop/windows-shortcuts.cjs"]) {
