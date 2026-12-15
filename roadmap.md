@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Bandierine SVG: selettore personalizzato delle 50 lingue e aggiornamento della stessa skill OMNI. Verificati SVG locali, lingua di sistema in cima, selezione, tastiera, salvataggio e vista a 390 px; 136 test progetto e 22 test skill superati. Pacchetti desktop non ricompilati né provati su sistemi reali.
+
 - [x] Header OMNI: ingranaggio con sei sezioni numerate; temi e lingua persistenti; layout SS1 preservato. Verificati menu a 1280 e 390 px, profilo autenticato e rifiuto di password errata. 136 test superati, build OK.
 - [x] Controlli finestra: nel browser solo Fullscreen disponibile; nei due wrapper Allarga/Ripristina con controllo del main frame. Azioni testate con finestre simulate, non su sistemi desktop reali.
 - [x] Distribuzione 1.0.11: manifest e quattro archivi Windows/macOS ARM/macOS Intel/Linux presenti. Questi archivi precedono l’header OMNI; nessun nuovo pacchetto creato in questo intervento.

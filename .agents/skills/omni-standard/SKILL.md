@@ -24,7 +24,7 @@ Integra ed estende la skill `obbligator` senza modificarla. Si applica a ogni pr
 2. Usa il backend esistente; abilita Lovable Cloud quando serve e non è già attivo. Crea lo schema da `references/database.sql` (adatta, non duplicare tabelle esistenti).
 3. Accesso: `references/auth.md`.
 4. Header webapp e desktop, menu a ingranaggio, temi e controlli finestra: `references/header.md`.
-5. Lingue: `references/i18n.md`.
+5. Lingue e bandierine grafiche a colori offline: `references/i18n.md` e `assets/OmniLanguagePicker.tsx`.
 6. Primo avvio (sblocco biometrico → consenso bloccante → tutorial): `references/onboarding.md`.
 7. Chatbot + FAQ + ticket: `references/support.md`.
 8. Abbonamento ed eliminazione account: `references/billing-account.md`.

@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AccountSelfServiceBar } from "@/components/support/SupportAuthGate";
 import { orderedLanguages, OMNI_THEMES, type Lang, type OmniTheme } from "@/lib/omni-header";
 import type { WidgetSettings } from "@/lib/top-monitor-types";
+import { OmniLanguagePicker } from "./OmniLanguagePicker";
 
 export function OmniMenuSections({ settings, onUpdate, isElectron }: {
  settings: WidgetSettings; onUpdate: (patch: Partial<WidgetSettings>) => Promise<void>; isElectron: boolean;
@@ -30,12 +31,12 @@ export function OmniMenuSections({ settings, onUpdate, isElectron }: {
   </details>
   <details className="omni-section">
    <summary>{it ? "2. Lingue" : "2. Languages"}</summary>
-   <label className="block space-y-2 pt-2"><span>{it ? "Lingua (sistema in cima)" : "Language (system first)"}</span>
-    <select aria-label={it ? "Lingua OMNI" : "OMNI language"} value={settings.omniLocale ?? settings.language} className="min-h-11 w-full rounded border border-border bg-background px-2" onChange={(e) => {
-     const locale = e.target.value as Lang;
+   <div className="block space-y-2 pt-2"><span>{it ? "Lingua (sistema in cima)" : "Language (system first)"}</span>
+    <OmniLanguagePicker label={it ? "Lingua OMNI" : "OMNI language"} systemLabel={it ? "Sistema" : "System"} systemLanguage={system} languages={orderedLanguages(system)} value={settings.omniLocale ?? settings.language} onChange={(value) => {
+     const locale = value as Lang;
      void onUpdate({ omniLocale: locale, language: locale === "it" ? "it" : "en" });
-    }}>{orderedLanguages(system).map(([code, name, flag]) => <option key={code} value={code}>{flag} {name}{code === system.split(/[-_]/)[0] ? (it ? " · Sistema" : " · System") : ""}</option>)}</select>
-   </label>
+    }} />
+   </div>
    <p className="mt-2 text-muted-foreground">{it ? "50 lingue selezionabili per date e formato. Testi completi in italiano e inglese; le altre usano per ora l’inglese." : "50 selectable locales for dates and formatting. Complete text in Italian and English; other languages currently use English."}</p>
   </details>
   <details className="omni-section">

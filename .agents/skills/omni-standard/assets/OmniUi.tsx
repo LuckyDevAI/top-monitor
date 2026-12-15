@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from "react";
+import { OmniLanguagePicker } from "./OmniLanguagePicker";
 import { LANGUAGES, OMNI_THEMES, directionFor, orderedLanguages, type Lang, type Role, canUseDashboard } from "./omni-core";
 // Componenti di riferimento, non installati nell'app. Tradurre tutte le etichette
 // tramite t(); t viene fornita dal dizionario del progetto.
 type T = (key: string) => string;
 export function OmniLanguageSelect({ lang, setLang, systemLanguage = "it", t }: {lang: Lang; setLang: (l: Lang) => void; systemLanguage?: string; t: T}) {
-  return <label>{t("language")}<select value={lang} onChange={e => {
-    const next = e.target.value as Lang;
+  return <div><p>{t("language")}</p><OmniLanguagePicker value={lang} languages={orderedLanguages(systemLanguage)} systemLanguage={systemLanguage} label={t("language")} systemLabel={t("language.system")} onChange={value => {
+    const next = value as Lang;
     document.documentElement.lang = next; document.documentElement.dir = directionFor(next); setLang(next);
-  }}>{orderedLanguages(systemLanguage).map(([code, label, flag]) => <option key={code} value={code}>{flag} {label}</option>)}</select></label>;
+  }} /></div>;
 }
 export function OmniHeader({ logo, appName, profile, lang, setLang, systemLanguage, theme, setTheme, tutorial, support, version, startup, windowControls, t }: {
   logo: ReactNode; appName: string; profile: ReactNode; lang: Lang; setLang: (lang: Lang) => void;

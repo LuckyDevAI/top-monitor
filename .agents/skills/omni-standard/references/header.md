@@ -35,7 +35,7 @@ Per email/password richiedi la **password prima della cancellazione** e verifica
 
 - Voce con **bandierina** che apre il selettore delle **50 lingue** elencate in `i18n.md` e nel catalogo del modello.
 - La lingua del sistema operativo/browser, se inclusa nel catalogo, compare **prima in elenco ed è la scelta iniziale predefinita** quando non esiste una preferenza salvata.
-- Una scelta esplicita dell'utente prevale sulla lingua di sistema e va conservata; ogni lingua mostra nome nativo e bandierina.
+- Una scelta esplicita dell'utente prevale sulla lingua di sistema e va conservata; ogni lingua mostra nome nativo e bandierina SVG a colori, anche nella scelta corrente. Usa il selettore personalizzato accessibile descritto in `i18n.md`, senza emoji o opzioni native e senza dipendenze online.
 - Aggiorna subito `lang`, direzione LTR/RTL, date e prezzi. Non dichiarare tradotta una lingua che usa soltanto il fallback inglese.
 
 ### Temi

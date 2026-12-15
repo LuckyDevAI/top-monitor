@@ -2,6 +2,7 @@
 - [ ] Accesso: pulsanti Apple/Google visibili e configurati (o Apple nascosto con nota in roadmap), email con registrazione/recupero, passkey nascosta se non supportata.
 - [ ] Primo accesso con utente temporaneo: consenso bloccante, poi tutorial; ricarica non li ripropone.
 - [ ] Header: logo e nome a sinistra; un solo ingranaggio con Profilo, 50 lingue e Temi; controlli desktop Riduci, Allarga/Ripristina e Chiudi dopo l'ingranaggio, senza controlli simulati nel browser.
+- [ ] Bandierine SVG a colori nell’elenco e nella scelta corrente; 50 voci, tastiera, scorrimento e SVG disponibili offline; vista stretta senza tagli.
 - [ ] Cambio lingua su 3 lingue incluso arabo (direzione RTL); lingua di sistema in cima al primo avvio; test chiavi obbligatorie per le 50 lingue.
 - [ ] Chatbot risponde (200) e il ticket viene salvato; nessun indirizzo email nel DOM (`rg "@" ` sui testi UI).
 - [ ] Prezzo 19,90 €/anno e clausola no-rimborso in FAQ, consenso, acquisto, eliminazione.
