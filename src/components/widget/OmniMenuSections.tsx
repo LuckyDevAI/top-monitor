@@ -40,7 +40,7 @@ export function OmniMenuSections({ settings, onUpdate, isElectron }: {
   </details>
   <details className="omni-section">
    <summary>{it ? "3. Temi" : "3. Themes"}</summary>
-   <div className="grid grid-cols-2 gap-1 pt-2">{OMNI_THEMES.map(([id, name]) => <button key={id} type="button" aria-pressed={(settings.omniTheme ?? "dark") === id} className="omni-action" onClick={() => void onUpdate({ omniTheme: id as OmniTheme })}>{name}{settings.omniTheme === id ? " ✓" : ""}</button>)}</div>
+   <div className="grid grid-cols-2 gap-1 pt-2">{OMNI_THEMES.map(([id, name]) => <button key={id} type="button" aria-pressed={(settings.omniTheme ?? "dark") === id} data-theme-preview={id} className="omni-action omni-theme-option" onClick={() => void onUpdate({ omniTheme: id as OmniTheme })}><span className="omni-theme-swatch" aria-hidden="true" /><span className="min-w-0">{name}</span><span className="omni-theme-check" aria-hidden="true">{(settings.omniTheme ?? "dark") === id ? "✓" : ""}</span></button>)}</div>
   </details>
  </>;
 }
