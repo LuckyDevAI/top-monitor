@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { deleteVerifiedAccount, changeVerifiedPassword } from "@/lib/account.functions";
 import { useState } from "react";
 import { Eye, EyeOff, LogOut, ShieldAlert, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -272,15 +274,23 @@ export function LegalConsentGate({
 export function AccountSelfServiceBar({ email, lang }: { email: string | undefined; lang: Language }) {
   const isIt = lang === "it";
   const [deleting, setDeleting] = useState(false);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
+  const deleteAccount = useServerFn(deleteVerifiedAccount);
+  const changePassword = useServerFn(changeVerifiedPassword);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [changing, setChanging] = useState(false);
 
   const handleDeleteAccount = async () => {
     setDeleting(true);
-    const { error } = await supabase.rpc("delete_own_account");
-    if (error) {
-      setDeleting(false);
-      toast.error(error.message);
-      return;
-    }
+    try {
+      const result = await deleteAccount({ data: { accepted: true, confirmation: "ELIMINA", password: deletePassword } });
+      setDeletePassword("");
+      if (!result.ok) { setDeleting(false); toast.error(result.message); return; }
+    } catch { setDeletePassword(""); setDeleting(false); toast.error(isIt ? "Impossibile verificare l’account." : "Unable to verify account."); return; }
     await supabase.auth.signOut();
     toast.success(isIt ? "Account eliminato definitivamente." : "Account permanently deleted.");
     setDeleting(false);
@@ -289,13 +299,29 @@ export function AccountSelfServiceBar({ email, lang }: { email: string | undefin
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/80 bg-secondary/30 px-2.5 py-1.5 text-[11px]">
       <span className="truncate text-muted-foreground">{email ?? (isIt ? "Utente autenticato" : "Signed in")}</span>
-      <div className="flex items-center gap-1">
+      {passwordOpen && <form className="w-full space-y-2" onSubmit={async (event) => {
+        event.preventDefault(); setChanging(true);
+        try {
+          const result = await changePassword({ data: { currentPassword, newPassword } });
+          if (result.ok) { setPasswordOpen(false); toast.success(isIt ? "Password cambiata." : "Password changed."); }
+          else toast.error(isIt ? "Verifica la password attuale e riprova." : "Check your current password and try again.");
+        } catch { toast.error(isIt ? "Cambio password non riuscito." : "Unable to change password."); }
+        finally { setChanging(false); setCurrentPassword(""); setNewPassword(""); }
+      }}>
+        <Label htmlFor="current-password">{isIt ? "Password attuale" : "Current password"}</Label>
+        <Input id="current-password" type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+        <Label htmlFor="new-password">{isIt ? "Nuova password (almeno 8 caratteri)" : "New password (at least 8 characters)"}</Label>
+        <Input id="new-password" type="password" autoComplete="new-password" required minLength={8} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
+        <Button type="submit" disabled={changing}>{isIt ? "Salva password" : "Save password"}</Button>
+      </form>}
+      <div className="flex flex-wrap items-center gap-1">
+        <Button type="button" variant="ghost" size="sm" onClick={() => setPasswordOpen((value) => !value)}>{isIt ? "Cambia password" : "Change password"}</Button>
         <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-[11px]"
           onClick={() => void supabase.auth.signOut()}>
           <LogOut className="mr-1 size-3" />
           {isIt ? "Esci" : "Sign out"}
         </Button>
-        <AlertDialog>
+        <AlertDialog onOpenChange={() => { setAcknowledged(false); setConfirmation(""); setDeletePassword(""); }}>
           <AlertDialogTrigger asChild>
             <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-[11px] text-destructive hover:text-destructive">
               <Trash2 className="mr-1 size-3" />
@@ -311,9 +337,16 @@ export function AccountSelfServiceBar({ email, lang }: { email: string | undefin
                   : "This permanently and irreversibly deletes your account and all saved conversations. Voluntary deletion does not entitle you to any full or partial refund for any paid subscription period (disable auto-renewal instead to stop future billing)."}
               </AlertDialogDescription>
             </AlertDialogHeader>
+            <p className="text-xs text-muted-foreground">IT: La cancellazione non dà diritto ad alcun rimborso totale o parziale. EN: Account deletion does not entitle you to any full or partial refund. Restano salvi i diritti inderogabili previsti dalla legge.</p>
+            <label className="flex items-start gap-2 text-sm"><Checkbox checked={acknowledged} onCheckedChange={(v) => setAcknowledged(v === true)} /><span>{isIt ? "Comprendo che l’operazione è definitiva e senza rimborso." : "I understand deletion is permanent with no refund."}</span></label>
+            <Label htmlFor="delete-confirmation">{isIt ? "Scrivi ELIMINA" : "Type ELIMINA"}</Label>
+            <Input id="delete-confirmation" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} autoComplete="off" />
+            <Label htmlFor="delete-password">{isIt ? "Password attuale" : "Current password"}</Label>
+            <Input id="delete-password" type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} autoComplete="current-password" />
+            <p className="text-xs text-muted-foreground">{isIt ? "Per accessi social senza password, imposta prima una password dal recupero account. La verifica avviene sul server." : "For Google/Lovable sign-in without a password, use Change password first. Verification occurs on the server."}</p>
             <AlertDialogFooter>
               <AlertDialogCancel>{isIt ? "Annulla" : "Cancel"}</AlertDialogCancel>
-              <AlertDialogAction disabled={deleting} onClick={() => void handleDeleteAccount()}
+              <AlertDialogAction disabled={deleting || !acknowledged || confirmation !== "ELIMINA" || !deletePassword} onClick={(event) => { event.preventDefault(); void handleDeleteAccount(); }}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                 {deleting ? (isIt ? "Eliminazione..." : "Deleting...") : isIt ? "Elimina definitivamente" : "Delete permanently"}
               </AlertDialogAction>
@@ -323,4 +356,19 @@ export function AccountSelfServiceBar({ email, lang }: { email: string | undefin
       </div>
     </div>
   );
+}
+
+export function PasswordRecoveryForm({ onDone }: { onDone: () => void }) {
+  const [password, setPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  return <form className="mx-auto my-4 max-w-md space-y-3 rounded-lg border border-border bg-card p-4" onSubmit={async (event) => {
+    event.preventDefault(); setSaving(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setPassword(""); setSaving(false);
+    if (error) toast.error("Impossibile aggiornare la password. Richiedi un nuovo link.");
+    else { toast.success("Password aggiornata."); onDone(); }
+  }}><h2 className="font-semibold">Reimposta password / Reset password</h2>
+  <Label htmlFor="recovery-password">Nuova password / New password (min. 8)</Label>
+  <Input id="recovery-password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
+  <Button type="submit" disabled={saving}>Salva / Save</Button></form>;
 }

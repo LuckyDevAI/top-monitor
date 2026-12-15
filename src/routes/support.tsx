@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Language } from "@/lib/top-monitor-types";
 import { Button } from "@/components/ui/button";
 import { SupportBrandMark } from "@/components/support/SupportBrandMark";
-import { AccountSelfServiceBar } from "@/components/support/SupportAuthGate";
+import { AccountSelfServiceBar, PasswordRecoveryForm } from "@/components/support/SupportAuthGate";
 import { SupportCtx, type SupportThreadSummary } from "@/components/support/support-context";
 
 export const Route = createFileRoute("/support")({
@@ -41,6 +41,7 @@ function SupportLayout() {
   const [consentOk, setConsentOk] = useState(false);
   const [threads, setThreads] = useState<SupportThreadSummary[]>([]);
   const [creating, setCreating] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
 
   const refreshThreads = useCallback(async () => {
     const { data: sess } = await supabase.auth.getSession();
@@ -82,6 +83,7 @@ function SupportLayout() {
 
     void supabase.auth.getSession().then(({ data }) => syncAuth(data.session));
     const { data: listener } = supabase.auth.onAuthStateChange((_ev, nextSession) => {
+      if (_ev === "PASSWORD_RECOVERY") setPasswordRecovery(true);
       void syncAuth(nextSession);
     });
     return () => {
@@ -153,6 +155,7 @@ function SupportLayout() {
           </div>
         </header>
 
+        {passwordRecovery && <PasswordRecoveryForm onDone={() => setPasswordRecovery(false)} />}
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4 lg:grid-cols-[260px_minmax(0,1fr)]">
           <aside className="space-y-3 rounded-xl border border-border bg-card/70 p-3 lg:self-start">
             <Link

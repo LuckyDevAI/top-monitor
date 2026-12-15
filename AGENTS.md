@@ -63,3 +63,5 @@ use the editor.
 - **Expansion**: Persist reopened IDs separately; append below unchanged vertical/horizontal base placements. Clear grouping on explicit drag/layout selection.
 - **SS1**: Shared default order in browser/native wrappers; status stays right below tall network. Preserve saved settings.
 - **Calendar**: Validate VCALENDAR before parsing; cache by feed URL. Personal Google OAuth waits for a linked connector client.
+
+- **OMNI**: Six menu sections; persist locale/theme through xc with explicit English fallback. Use real fullscreen/maximize, trusted main-frame IPC, and server password verification for account deletion.

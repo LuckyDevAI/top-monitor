@@ -1,9 +1,11 @@
+import { OmniMenuSections } from "@/components/widget/OmniMenuSections";
+import { resolveLocale, contentLanguage, directionFor, themeAccents } from "@/lib/omni-header";
 import { calendarUrlIssue, isCalendarContent, readCalendarCache } from "@/lib/calendar-source";
 import { appendReopenedModule, getExpandedVerticalLayout, getExpandedHorizontalLayout } from "@/lib/module-expansion";
 import { SensorStatusTile } from "@/components/widget/SensorStatusTile";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Download, Layers, RefreshCw, LifeBuoy, MessageCircle, Minus, Monitor, MoreHorizontal, Settings, X } from "lucide-react";
+import { BookOpen, Download, Layers, RefreshCw, LifeBuoy, MessageCircle, Minus, Monitor, Maximize, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -108,6 +110,8 @@ function TopMonitorPage() {
   const [ulHist, setUlHist] = useState<number[]>([]);
   const [events, setEvents] = useState<CalendarEventItem[]>([]);
   const [calOffline, setCalOffline] = useState(false);
+  const [fullscreenAvailable, setFullscreenAvailable] = useState(false);
+  const [maximized, setMaximized] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -137,7 +141,9 @@ function TopMonitorPage() {
     setIsElectron(xc.isElectron);
     let unsub: (() => void) | undefined;
     void xc.getSettings().then((loaded) => {
-      setSettings({ ...loaded, enabledModules: { ...createDefaultSettings().enabledModules, ...loaded.enabledModules } });
+      const locale = resolveLocale(loaded.omniLocale ?? (loaded.wizardCompleted ? loaded.language : undefined), navigator.language);
+      setFullscreenAvailable(document.fullscreenEnabled);
+      setSettings({ ...loaded, omniLocale: locale, language: contentLanguage(locale), enabledModules: { ...createDefaultSettings().enabledModules, ...loaded.enabledModules } });
       if (!loaded.wizardCompleted) setWizardOpen(true);
     });
     unsub = xc.onTelemetry((snap) => {
@@ -147,6 +153,26 @@ function TopMonitorPage() {
     });
     return () => unsub?.();
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = settings.omniLocale ?? settings.language;
+    document.documentElement.dir = directionFor(settings.omniLocale ?? settings.language);
+    document.documentElement.dataset["omniTheme"] = settings.omniTheme ?? "dark";
+    document.documentElement.style.setProperty("--primary", themeAccents[settings.omniTheme ?? "dark"]);
+  }, [settings.omniTheme, settings.omniLocale, settings.language]);
+
+  const handleMaximize = async () => {
+    try {
+      if (isElectron) {
+        const toggle = getXcBridge().toggleMaximize;
+        if (toggle) setMaximized(await toggle());
+      } else if (document.fullscreenElement) {
+        await document.exitFullscreen(); setMaximized(false);
+      } else if (widgetRef.current) {
+        await widgetRef.current.requestFullscreen(); setMaximized(true);
+      }
+    } catch { toast.error(settings.language === "it" ? "Schermo intero non disponibile in questa finestra." : "Full screen is unavailable in this window."); }
+  };
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -166,7 +192,7 @@ function TopMonitorPage() {
       setWindowPos((prev) => {
         if (prev) {
           return {
-            x: Math.max(8, Math.min(prev.x, Math.max(8, window.innerWidth - 160))),
+            x: Math.max(8, Math.min(prev.x, Math.max(8, window.innerWidth - (widgetRef.current?.getBoundingClientRect().width ?? WIDGET_DEFAULT_WIDTH) - 12))),
             y: Math.max(8, Math.min(prev.y, Math.max(8, window.innerHeight - 100))),
           };
         }
@@ -327,7 +353,11 @@ function TopMonitorPage() {
   const horizontalTileSize = getTileSize(containerWidth, horizontalLayout.columns);
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
-    const updated = await getXcBridge().saveSettings(patch);
+    const updated = await getXcBridge().saveSettings({
+      ...patch,
+      language: patch.language ?? settings.language,
+      omniLocale: patch.omniLocale ?? patch.language ?? settings.omniLocale ?? settings.language,
+    });
     setSettings(updated);
   };
 
@@ -500,7 +530,7 @@ function TopMonitorPage() {
         {isElectron && <div className="app-no-drag h-1 w-full shrink-0" />}
 
         <header
-          className="app-drag grid shrink-0 select-none grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1 border-b border-border/80 bg-card/90 px-2.5 py-1.5"
+          className="app-drag grid shrink-0 select-none grid-cols-[minmax(0,1fr)_auto] items-center gap-1 border-b border-border/80 bg-card/90 px-2.5 py-1.5"
           onPointerDown={(e) => {
             if (isElectron || (e.target as HTMLElement).closest("button")) return;
             const r = widgetRef.current?.getBoundingClientRect();
@@ -518,7 +548,7 @@ function TopMonitorPage() {
               title={sensorTooltip}
               aria-label={sensorTooltip}
             />
-            <h1 className="font-display whitespace-nowrap text-[10px] font-bold tracking-[0.06em] text-foreground">
+            <h1 className="font-display whitespace-nowrap text-[10px] font-bold tracking-normal text-foreground">
               {t.appTitle}
             </h1>
             {!isElectron && (
@@ -528,19 +558,23 @@ function TopMonitorPage() {
             )}
           </div>
 
-          <div className="app-no-drag flex justify-end">
+          <div className="app-no-drag flex items-center justify-end">
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="flex h-7 items-center justify-center rounded-md px-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                  title={t.quickMenu}
-                  aria-label={t.quickMenu}
+                  className="flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  title={t.settings}
+                  aria-label={t.settings}
                 >
-                  <MoreHorizontal className="size-5" />
+                  <Settings className="size-4" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-64 space-y-3 p-3">
+              <PopoverContent align="end" className="omni-menu max-h-[80dvh] w-[min(340px,calc(100vw-24px))] space-y-2 overflow-y-auto p-3">
+                <OmniMenuSections settings={settings} onUpdate={updateSettings} isElectron={isElectron} />
+                <details className="omni-section"><summary>{settings.language === "it" ? "4. Sistema & Assistenza" : "4. System & Support"}</summary><div className="space-y-3 pt-2">
+                {isElectron && getXcBridge().platform !== "linux" && <button type="button" role="switch" aria-checked={settings.autoStartWindows} className="omni-action" onClick={() => void updateSettings({ autoStartWindows: !settings.autoStartWindows })}>{settings.language === "it" ? "Avvio con il sistema" : "Start with system"}: {settings.autoStartWindows ? "✓" : "—"}</button>}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -550,7 +584,7 @@ function TopMonitorPage() {
                   className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
                 >
                   <Settings className="size-3.5 shrink-0" />
-                  <span>{t.settings}</span>
+                  <span>{settings.language === "it" ? "Impostazioni sensori" : "Sensor settings"}</span>
                 </button>
 
                 <button
@@ -605,7 +639,7 @@ function TopMonitorPage() {
 
                 <Link
                   to="/support"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => { e.preventDefault(); setMenuOpen(false); setWizardStep(1); setWizardOpen(true); }}
                   className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
                 >
                   <BookOpen className="size-3.5 shrink-0 text-primary" />
@@ -630,7 +664,9 @@ function TopMonitorPage() {
                   <span>{settings.language === "it" ? "Scarica desktop" : "Download desktop"}</span>
                 </Link>
 
-                <div className="border-t border-border/70 pt-2.5">
+                </div></details>
+                <details className="omni-section"><summary>{settings.language === "it" ? "5. Disposizione & Layout" : "5. Arrangement & Layout"}</summary>
+                <div className="pt-2.5">
                   <FixedLayoutControls
                     lang={settings.language}
                     orientation={layoutOrientation}
@@ -643,29 +679,14 @@ function TopMonitorPage() {
                 <div className="border-t border-border/70 pt-2.5">
                   <LayoutControls history={layoutHistory} lang={settings.language} onSelect={selectLayout} />
                 </div>
+                </details>
+                <button type="button" className="omni-action w-full" onClick={() => void getXcBridge().openExternal("https://apprentice.technology")}>6. Apprentice Technology ↗</button>
               </PopoverContent>
             </Popover>
-          </div>
 
-          <div className="app-no-drag flex shrink-0 items-center justify-end gap-0.5">
-            <button
-              type="button"
-              onClick={handleMinimize}
-              className="rounded p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              title={t.minimize}
-              aria-label={t.minimize}
-            >
-              <Minus className="size-3" />
-            </button>
-            <button
-              type="button"
-              onClick={handleCloseToTray}
-              className="rounded p-1 text-muted-foreground transition-colors hover:bg-destructive/20 hover:text-destructive"
-              title={t.closeToTray}
-              aria-label={t.closeToTray}
-            >
-              <X className="size-3" />
-            </button>
+            {isElectron && <button type="button" onClick={handleMinimize} className="omni-window-control" title={t.minimize} aria-label={t.minimize}><Minus className="size-3" /></button>}
+            {(isElectron ? !!getXcBridge().toggleMaximize : fullscreenAvailable) && <button type="button" onClick={() => void handleMaximize()} className="omni-window-control" title={maximized ? "Ripristina finestra" : isElectron ? "Allarga finestra" : "Schermo intero"} aria-label={maximized ? "Ripristina finestra" : isElectron ? "Allarga finestra" : "Schermo intero"}><Maximize className="size-3" /></button>}
+            {isElectron && <button type="button" onClick={handleCloseToTray} className="omni-window-control" title={t.closeToTray} aria-label={t.closeToTray}><X className="size-3" /></button>}
           </div>
         </header>
 
@@ -714,6 +735,7 @@ function TopMonitorPage() {
                     if (id === "clock") {
                       content = (
                         <ClockTile
+                          locale={settings.omniLocale ?? settings.language}
                           lang={settings.language}
                           timeZones={settings.timeZones}
                           recentCities={settings.recentTimeZoneCities ?? []}

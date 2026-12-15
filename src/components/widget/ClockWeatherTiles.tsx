@@ -37,6 +37,7 @@ function formatTimeInZone(date: Date, timeZone?: string, withSeconds = false): s
 }
 
 interface ClockTileProps {
+  locale?: string;
   lang: Language;
   timeZones: TimeZoneEntry[];
   recentCities: TimeZoneEntry[];
@@ -45,7 +46,7 @@ interface ClockTileProps {
   onCollapse: () => void;
 }
 
-export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdateTimeZones, onCollapse }: ClockTileProps) {
+export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity, onUpdateTimeZones, onCollapse }: ClockTileProps) {
   const t = getStrings(lang);
   const [now, setNow] = useState<Date | null>(null);
 
@@ -57,7 +58,7 @@ export function ClockTile({ lang, timeZones, recentCities, onSelectCity, onUpdat
 
   const timeStr = now ? formatTimeInZone(now, undefined, true) : "--:--:--";
   const dateStr = now
-    ? new Intl.DateTimeFormat(lang === "it" ? "it-IT" : "en-US", {
+    ? new Intl.DateTimeFormat(locale ?? (lang === "it" ? "it-IT" : "en-US"), {
         weekday: "short",
         day: "2-digit",
         month: "short",

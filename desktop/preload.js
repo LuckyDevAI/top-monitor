@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("xc", {
   isElectron: true,
+  platform: process.platform,
+  toggleMaximize: () => ipcRenderer.invoke("xc:window-maximize"),
   getSettings: () => ipcRenderer.invoke("xc:get-settings"),
   saveSettings: (patch) => ipcRenderer.invoke("xc:save-settings", patch),
   getTelemetry: () => ipcRenderer.invoke("xc:get-telemetry"),

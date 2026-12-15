@@ -46,6 +46,8 @@ export interface SimulatedHardwareProfile {
 }
 
 export interface WidgetSettings {
+  omniLocale?: import("./omni-header").Lang;
+  omniTheme?: import("./omni-header").OmniTheme;
   expandedModules?: ModuleId[];
   layoutHistory?: import("./module-layout").ModuleLayoutHistory;
   layoutOrientation?: LayoutOrientation;
@@ -191,6 +193,8 @@ export interface XcApi {
   launchTarget: (kind: "url" | "app", target: string) => Promise<{ ok: boolean; message?: string }>;
   openExternal: (url: string) => Promise<void>;
   minimizeWindow: () => Promise<void>;
+  toggleMaximize?: () => Promise<boolean>;
+  platform?: string;
   closeToTray: () => Promise<void>;
   setAllDesktops?: (enabled: boolean) => Promise<{ ok: boolean; native: boolean }>;
   resizeHeight: (height: number) => Promise<void>;

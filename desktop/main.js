@@ -574,6 +574,11 @@ function registerIpc() {
     if (/^(https?:\/\/|outlookcal:)/i.test(url)) return shell.openExternal(url);
     return undefined;
   });
+ipcMain.handle("xc:window-maximize", (event) => {
+  if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return false;
+  if (mainWindow.isMaximized()) mainWindow.unmaximize(); else mainWindow.maximize();
+  return mainWindow.isMaximized();
+});
   ipcMain.handle("xc:window-minimize", () => mainWindow?.minimize());
   ipcMain.handle("xc:set-all-desktops", (_e, enabled) => {
     const value = enabled === true;
