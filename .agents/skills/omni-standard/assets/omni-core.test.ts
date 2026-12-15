@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { LANGUAGES, OMNI_THEMES, orderedLanguages, directionFor, canManageRoles, canUseDashboard, canRevokeAdmin, canEnter, canSubmitAccountDeletion, trialDaysLeft, missingKeys, translate } from "./omni-core";
+describe("Regole OMNI", () => {
+  it("catalogo di 50 lingue distinte", () => { expect(LANGUAGES.length).toBe(50); expect(new Set(LANGUAGES.map(l => l[0])).size).toBe(50); });
+  it("lingua di sistema in cima", () => { expect(orderedLanguages("it-IT")[0]?.[0]).toBe("it"); expect(orderedLanguages("it-IT")).toHaveLength(50); });
+  it("lingua di sistema non supportata lascia il catalogo invariato", () => { expect(orderedLanguages("xx-XX")[0]?.[0]).toBe("en"); });
+  it("temi chiaro scuro mobile precedono quelli colorati", () => { expect(OMNI_THEMES.slice(0, 3).map(theme => theme[0])).toEqual(["light", "dark", "mobile"]); expect(OMNI_THEMES).toHaveLength(13); });
+  it("arabo scritto da destra", () => expect(directionFor("ar")).toBe("rtl"));
+  it("italiano scritto da sinistra", () => expect(directionFor("it")).toBe("ltr"));
+  it("cancellazione con password richiede la password", () => { expect(canSubmitAccountDeletion("password", "")).toBe(false); expect(canSubmitAccountDeletion("password", "segreta")).toBe(true); });
+  it("cancellazione social richiede ELIMINA esatto", () => { expect(canSubmitAccountDeletion("provider", "elimina")).toBe(false); expect(canSubmitAccountDeletion("provider", "ELIMINA")).toBe(true); });
+  it("manager può usare dashboard", () => expect(canUseDashboard(["manager"])).toBe(true));
+  it("manager non nomina ruoli", () => expect(canManageRoles(["manager"])).toBe(false));
+  it("admin può nominare manager", () => expect(canManageRoles(["admin"])).toBe(true));
+  it("utente non usa dashboard", () => expect(canUseDashboard(["user"])).toBe(false));
+  it("ultimo admin protetto", () => expect(canRevokeAdmin(true, 1)).toBe(false));
+  it("un secondo admin permette revoca", () => expect(canRevokeAdmin(true, 2)).toBe(true));
+  it("consenso no rimborso obbligatorio", () => expect(canEnter(true, false, "1", "1")).toBe(false));
+  it("consenso termini obbligatorio", () => expect(canEnter(false, true, "1", "1")).toBe(false));
+  it("nuova versione blocca accesso", () => expect(canEnter(true, true, "1", "2")).toBe(false));
+  it("consenso corrente permette accesso", () => expect(canEnter(true, true, "2", "2")).toBe(true));
+  it("prova di 15 giorni", () => expect(trialDaysLeft("2026-12-28T00:00:00Z", Date.parse("2026-12-13T00:00:00Z"))).toBe(15));
+  it("prova scaduta vale zero", () => expect(trialDaysLeft("2026-12-12T00:00:00Z", Date.parse("2026-12-13T00:00:00Z"))).toBe(0));
+  it("fallback non vale come traduzione completa", () => expect(missingKeys({ en: { title: "Title" } }, "ar", ["title"])).toEqual(["title"]));
+  it("fallback inglese se manca lingua", () => expect(translate({ en: { title: "Title" }, it: { title: "Titolo" } }, "ar", "title")).toBe("Title"));
+});
