@@ -421,7 +421,7 @@ function createWindow() {
     height: savedBounds.height,
     ...(typeof savedBounds.x === "number" ? { x: savedBounds.x } : {}),
     ...(typeof savedBounds.y === "number" ? { y: savedBounds.y } : {}),
-    minWidth: 221,
+    minWidth: 115,
     maxWidth: 1600,
     minHeight: 170,
     frame: false,
@@ -592,6 +592,13 @@ ipcMain.handle("xc:window-maximize", (event) => {
     const [width] = mainWindow.getSize();
     const clampedHeight = Math.max(120, Math.min(workArea.height - 40, Math.ceil(rawHeight)));
     mainWindow.setSize(width, clampedHeight, true);
+  });
+  ipcMain.handle("xc:window-resize-width", (event, rawWidth) => {
+    if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return;
+    const [currentWidth, height] = mainWindow.getSize();
+    const requested = Number(rawWidth);
+    const width = Math.max(115, Math.min(1400, Math.round(Number.isFinite(requested) ? requested : currentWidth)));
+    mainWindow.setSize(width, height, true);
   });
   ipcMain.handle("xc:sensors-elevate", () =>
     sensors.startSidecar({ preferScheduledTask: Boolean(store.get("sensorsWithoutUac")) }),

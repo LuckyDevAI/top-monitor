@@ -2,6 +2,7 @@ import { OmniMenuSections } from "@/components/widget/OmniMenuSections";
 import { resolveLocale, contentLanguage, directionFor, themeAccents } from "@/lib/omni-header";
 import { calendarUrlIssue, isCalendarContent, readCalendarCache } from "@/lib/calendar-source";
 import { appendReopenedModule, getExpandedVerticalLayout, getExpandedHorizontalLayout } from "@/lib/module-expansion";
+import { createScreenshotSensorLayout, isSingleTrackPreset } from "@/lib/fixed-layouts";
 import { SensorStatusTile } from "@/components/widget/SensorStatusTile";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -41,6 +42,7 @@ import {
   WIDGET_MAX_WIDTH,
   WIDGET_MIN_HEIGHT,
   WIDGET_MIN_WIDTH,
+  WIDGET_SINGLE_COLUMN_WIDTH,
   type HorizontalRowCount,
   type ResizeEdge,
   type VerticalColumnCount,
@@ -198,11 +200,13 @@ function TopMonitorPage() {
         }
         let savedW = getWindowWidthForColumns(2);
         let savedH: number | null = null;
+        let savedMinWidth = WIDGET_MIN_WIDTH;
         try {
           const raw = window.localStorage.getItem(WINDOW_RECT_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw) as { width?: number; height?: number | null };
-            if (typeof parsed.width === "number" && parsed.width >= WIDGET_MIN_WIDTH) {
+            const parsed = JSON.parse(raw) as { width?: number; height?: number | null; minWidth?: number };
+            if (parsed.minWidth === WIDGET_SINGLE_COLUMN_WIDTH) savedMinWidth = WIDGET_SINGLE_COLUMN_WIDTH;
+            if (typeof parsed.width === "number" && parsed.width >= savedMinWidth) {
               savedW = Math.min(parsed.width, window.innerWidth - 24);
             }
             if (typeof parsed.height === "number" && parsed.height >= WIDGET_MIN_HEIGHT) {
@@ -212,7 +216,7 @@ function TopMonitorPage() {
         } catch {
           // ignore
         }
-        const width = clampWindowWidthToViewport(savedW, window.innerWidth);
+        const width = clampWindowWidthToViewport(savedW, window.innerWidth, savedMinWidth);
         setWindowWidth(width);
         if (savedH !== null) setWindowHeight(savedH);
         return {
@@ -294,8 +298,11 @@ function TopMonitorPage() {
         });
       } else if (resizeState.current) {
         const { edge, startX, startY, orig } = resizeState.current;
+        const minimumWidth = settings.layoutOrientation !== "horizontal" && settings.verticalColumns === 1
+          ? WIDGET_SINGLE_COLUMN_WIDTH
+          : WIDGET_MIN_WIDTH;
         const next = applyWindowResize(orig, edge, e.clientX - startX, e.clientY - startY, {
-          minWidth: WIDGET_MIN_WIDTH,
+          minWidth: minimumWidth,
           maxWidth: Math.min(WIDGET_MAX_WIDTH, window.innerWidth - 16),
           minHeight: WIDGET_MIN_HEIGHT,
           maxHeight: Math.max(WIDGET_MIN_HEIGHT, window.innerHeight - 16),
@@ -319,7 +326,13 @@ function TopMonitorPage() {
           try {
             window.localStorage.setItem(
               WINDOW_RECT_KEY,
-              JSON.stringify({ width: Math.round(rect.width), height: windowHeight }),
+              JSON.stringify({
+                width: Math.round(rect.width),
+                height: windowHeight,
+                minWidth: settings.layoutOrientation !== "horizontal" && settings.verticalColumns === 1
+                  ? WIDGET_SINGLE_COLUMN_WIDTH
+                  : WIDGET_MIN_WIDTH,
+              }),
             );
           } catch {
             // ignore
@@ -335,7 +348,7 @@ function TopMonitorPage() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
-  }, [windowHeight]);
+  }, [windowHeight, settings.layoutOrientation, settings.verticalColumns]);
 
   const t = getStrings(settings.language);
   const layoutOrientation: LayoutOrientation = settings.layoutOrientation ?? "vertical";
@@ -344,8 +357,8 @@ function TopMonitorPage() {
   const moduleOrder = layoutHistory.entries[layoutHistory.index]?.order ?? MODULE_ORDER;
   const activeModules = moduleOrder.filter((id) => settings.enabledModules[id]);
   const closedModules = moduleOrder.filter((id) => !settings.enabledModules[id]);
-  const verticalColumnLimit: VerticalColumnCount = settings.verticalColumns === 2 ? 2 : 3;
-  const horizontalRowLimit: HorizontalRowCount = settings.horizontalRows === 3 ? 3 : 2;
+  const verticalColumnLimit: VerticalColumnCount = settings.verticalColumns === 1 ? 1 : settings.verticalColumns === 2 ? 2 : 3;
+  const horizontalRowLimit: HorizontalRowCount = settings.horizontalRows === 1 ? 1 : settings.horizontalRows === 3 ? 3 : 2;
   const verticalColumns = getVerticalColumns(containerWidth, verticalColumnLimit);
   const verticalTileSize = getTileSize(containerWidth, verticalColumns);
   const verticalLayout = getExpandedVerticalLayout(activeModules, verticalColumns, settings.expandedModules ?? []);
@@ -384,33 +397,48 @@ function TopMonitorPage() {
     void updateSettings({ expandedModules: [], layoutHistory: { ...layoutHistory, index } });
   };
 
-  const applyWindowSize = (targetWidth: number) => {
-    if (isElectron || typeof window === "undefined") return;
-    setWindowWidth(clampWindowWidthToViewport(targetWidth, window.innerWidth));
+  const applyWindowSize = (targetWidth: number, minWidth = WIDGET_MIN_WIDTH) => {
+    if (typeof window === "undefined") return;
+    if (isElectron) {
+      void getXcBridge().resizeWidth?.(targetWidth);
+      return;
+    }
+    const width = clampWindowWidthToViewport(targetWidth, window.innerWidth, minWidth);
+    setWindowWidth(width);
     setWindowHeight(null);
     setWindowPos((prev) => ({
-      x: Math.max(12, Math.min(prev?.x ?? 12, Math.max(12, Math.round((window.innerWidth - targetWidth) / 2)))),
+      x: Math.max(12, Math.min(prev?.x ?? 12, Math.max(12, Math.round((window.innerWidth - width) / 2)))),
       y: prev?.y ?? 20,
     }));
     try {
-      window.localStorage.setItem(WINDOW_RECT_KEY, JSON.stringify({ width: targetWidth, height: null }));
+      window.localStorage.setItem(WINDOW_RECT_KEY, JSON.stringify({ width, height: null, minWidth }));
     } catch {
       // ignore
     }
   };
 
-  /** The four fixed layouts: orientation plus two or three columns / rows. */
+  /** Six fixed layouts; the two single-track presets restore the screenshot sensors. */
   const applyFixedLayout = (preset: FixedLayoutPreset) => {
     setMenuOpen(false);
-    if (preset === "vertical-2" || preset === "vertical-3") {
-      const columns: VerticalColumnCount = preset === "vertical-2" ? 2 : 3;
-      void updateSettings({ layoutOrientation: "vertical", verticalColumns: columns });
-      applyWindowSize(getWindowWidthForColumns(columns));
-      return;
+    const vertical = preset.startsWith("vertical");
+    const count = Number(preset.slice(-1)) as VerticalColumnCount & HorizontalRowCount;
+    const screenshot = isSingleTrackPreset(preset) ? createScreenshotSensorLayout() : null;
+    const nextOrder = screenshot?.order ?? moduleOrder;
+    const nextEnabledModules = screenshot?.enabledModules ?? settings.enabledModules;
+    const nextActiveModules = nextOrder.filter((id) => nextEnabledModules[id]);
+    const patch: Partial<WidgetSettings> = vertical
+      ? { layoutOrientation: "vertical", verticalColumns: count }
+      : { layoutOrientation: "horizontal", horizontalRows: count };
+    if (screenshot) {
+      patch.enabledModules = screenshot.enabledModules;
+      patch.expandedModules = [];
+      patch.layoutHistory = recordLayout(layoutHistory, screenshot.order);
     }
-    const rows: HorizontalRowCount = preset === "horizontal-2" ? 2 : 3;
-    void updateSettings({ layoutOrientation: "horizontal", horizontalRows: rows });
-    applyWindowSize(getHorizontalPresetWidth(activeModules, rows));
+    void updateSettings(patch);
+    applyWindowSize(
+      vertical ? getWindowWidthForColumns(count) : getHorizontalPresetWidth(nextActiveModules, count),
+      vertical && count === 1 ? WIDGET_SINGLE_COLUMN_WIDTH : WIDGET_MIN_WIDTH,
+    );
   };
 
   const sensorStatus = telemetry?.sensorStatus ?? "offline";
@@ -714,7 +742,7 @@ function TopMonitorPage() {
                   style={
                     isHorizontal
                       ? {
-                          gridTemplateRows: `repeat(${horizontalLayout.rows}, ${horizontalTileSize}px)`,
+                          gridTemplateRows: `repeat(${horizontalLayout.rows}, ${horizontalRowLimit === 1 ? horizontalTileSize * 2 : horizontalTileSize}px)`,
                           gridTemplateColumns: `repeat(${horizontalLayout.columns}, ${horizontalTileSize}px)`,
                           gap: "6px",
                           alignContent: "start",
@@ -869,6 +897,7 @@ function TopMonitorPage() {
                         orientation={layoutOrientation}
                         tileSize={isHorizontal ? horizontalTileSize : verticalTileSize}
                         gridRow={placement?.row}
+                        gridRowSpan={placement?.rowSpan}
                         gridCol={placement?.col}
                         label={`${settings.language === "it" ? "Sposta" : "Move"} ${t.modules[id]}`}
                       >

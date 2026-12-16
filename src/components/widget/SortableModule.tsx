@@ -11,15 +11,15 @@ import {
 } from "@/lib/window-geometry";
 import type { LayoutOrientation, ModuleId } from "@/lib/top-monitor-types";
 
-export function SortableModule({ id, span, label, orientation = "vertical", tileSize = SQUARE_BASE_SIZE, gridRow, gridCol, children }: {
-  id: ModuleId; span: number; label: string; orientation?: LayoutOrientation; tileSize?: number; gridRow?: number | undefined; gridCol?: number | undefined; children: ReactNode;
+export function SortableModule({ id, span, label, orientation = "vertical", tileSize = SQUARE_BASE_SIZE, gridRow, gridRowSpan, gridCol, children }: {
+  id: ModuleId; span: number; label: string; orientation?: LayoutOrientation; tileSize?: number; gridRow?: number | undefined; gridRowSpan?: number | undefined; gridCol?: number | undefined; children: ReactNode;
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
   const isHorizontal = orientation === "horizontal";
   const { width, height } = getModuleDimensions(id, tileSize);
   const base = getModuleDimensions(id, SQUARE_BASE_SIZE);
   const scale = getModuleScale(tileSize);
-  const rowSpan = getModuleRowSpan(id);
+  const rowSpan = gridRowSpan ?? getModuleRowSpan(id);
   return (
     <div ref={setNodeRef} data-module-id={id} data-module-size={span}
       className={`app-no-drag relative min-h-0 min-w-0 overflow-hidden ${isHorizontal ? "shrink-0" : ""} ${id === "analogClock" ? "self-start" : "self-start [&>div>section>div:first-child]:pl-3"} ${isDragging ? "z-30 opacity-70 ring-2 ring-primary" : ""}`}

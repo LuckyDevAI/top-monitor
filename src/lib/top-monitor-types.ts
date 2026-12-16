@@ -19,7 +19,13 @@ export type SensorStatus = "elevated" | "basic" | "offline";
 export type CalendarMode = "none" | "file" | "url";
 export type CalendarAgendaDays = 1 | 3 | 7;
 export type LayoutOrientation = "vertical" | "horizontal";
-export type FixedLayoutPreset = "vertical-2" | "vertical-3" | "horizontal-2" | "horizontal-3";
+export type FixedLayoutPreset =
+  | "vertical-1"
+  | "vertical-2"
+  | "vertical-3"
+  | "horizontal-1"
+  | "horizontal-2"
+  | "horizontal-3";
 
 export interface TimeZoneEntry {
   id: string;
@@ -51,10 +57,10 @@ export interface WidgetSettings {
   expandedModules?: ModuleId[];
   layoutHistory?: import("./module-layout").ModuleLayoutHistory;
   layoutOrientation?: LayoutOrientation;
-  /** Fixed vertical layout: two or three columns (three by default). */
-  verticalColumns?: 2 | 3;
-  /** Fixed horizontal layout: two or three rows (two by default). */
-  horizontalRows?: 2 | 3;
+  /** Fixed vertical layout: one, two or three columns (two by default). */
+  verticalColumns?: 1 | 2 | 3;
+  /** Fixed horizontal layout: one, two or three rows (two by default). */
+  horizontalRows?: 1 | 2 | 3;
   simulatedHardware?: SimulatedHardwareProfile;
   hardwareAutoDetected?: boolean;
   runShortcutMigrated?: boolean;
@@ -198,6 +204,7 @@ export interface XcApi {
   closeToTray: () => Promise<void>;
   setAllDesktops?: (enabled: boolean) => Promise<{ ok: boolean; native: boolean }>;
   resizeHeight: (height: number) => Promise<void>;
+  resizeWidth?: (width: number) => Promise<void>;
   requestSensorElevation: () => Promise<{ ok: boolean; status: SensorStatus }>;
   setTaskScheduler: (enabled: boolean) => Promise<{ ok: boolean }>;
   fetchCalendarUrl: (url: string) => Promise<{ ok: boolean; ics?: string; error?: string }>;

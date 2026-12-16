@@ -438,7 +438,7 @@ function createWindow() {
     // Default window: two 100 px squares, gap and chrome.
     width: 221,
     height: 640,
-    minWidth: 221,
+    minWidth: 115,
     minHeight: 170,
     frame: false,
     resizable: true,
@@ -583,6 +583,13 @@ ipcMain.handle("xc:window-resize-height", (_e, height) => {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   const [w] = mainWindow.getSize();
   mainWindow.setSize(w, Math.max(170, Math.min(1100, Math.round(Number(height) || 640))));
+});
+ipcMain.handle("xc:window-resize-width", (event, rawWidth) => {
+  if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return;
+  const [currentWidth, height] = mainWindow.getSize();
+  const requested = Number(rawWidth);
+  const width = Math.max(115, Math.min(1400, Math.round(Number.isFinite(requested) ? requested : currentWidth)));
+  mainWindow.setSize(width, height, true);
 });
 ipcMain.handle("xc:sensors-elevate", () => ({ ok: false, status: "basic" }));
 ipcMain.handle("xc:sensors-task-scheduler", () => ({ ok: true }));

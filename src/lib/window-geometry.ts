@@ -31,14 +31,16 @@ export const MIN_TILE_SIZE = 60;
 export const MAX_TILE_SIZE = 600;
 /** Vertical mode keeps three columns unless a fixed layout asks for two. */
 export const VERTICAL_COLUMNS = 3;
-/** The four fixed layouts offered in the menu: two or three columns / rows. */
-export const VERTICAL_COLUMN_OPTIONS = [2, 3] as const;
-export const HORIZONTAL_ROW_OPTIONS = [2, 3] as const;
+/** The six fixed layouts offered in the menu: one, two or three columns / rows. */
+export const VERTICAL_COLUMN_OPTIONS = [1, 2, 3] as const;
+export const HORIZONTAL_ROW_OPTIONS = [1, 2, 3] as const;
 export type VerticalColumnCount = (typeof VERTICAL_COLUMN_OPTIONS)[number];
 export type HorizontalRowCount = (typeof HORIZONTAL_ROW_OPTIONS)[number];
 
 /** Body padding (p-1.5 = 6px per side) plus the 1.5px window border on both sides. */
 export const WIDGET_CHROME_WIDTH = 12 + 3;
+/** Exact outer width of the one-column preset: one 100 px square plus chrome. */
+export const WIDGET_SINGLE_COLUMN_WIDTH = SQUARE_BASE_SIZE + WIDGET_CHROME_WIDTH;
 
 /**
  * Window width that makes every module exactly SQUARE_BASE_SIZE wide at the
@@ -84,9 +86,13 @@ function clamp(value: number, min: number, max: number): number {
  * Width the widget may take in a viewport: it keeps its own measure instead of
  * stretching to the window, so the default squares stay exactly 100 px.
  */
-export function clampWindowWidthToViewport(width: number, viewportWidth: number): number {
-  const maxWidth = Math.max(WIDGET_MIN_WIDTH, viewportWidth - 16);
-  return Math.max(WIDGET_MIN_WIDTH, Math.min(width, maxWidth));
+export function clampWindowWidthToViewport(
+  width: number,
+  viewportWidth: number,
+  minWidth = WIDGET_MIN_WIDTH,
+): number {
+  const maxWidth = Math.max(minWidth, viewportWidth - 16);
+  return Math.max(minWidth, Math.min(width, maxWidth));
 }
 
 export function applyWindowResize(
@@ -287,7 +293,19 @@ export function getHorizontalLayout(
   rows = HORIZONTAL_ROWS,
 ): HorizontalLayout {
   const safeRows = Math.max(1, rows);
-  const spans = ids.map((id) => getModuleColSpan(id, safeRows));
+  if (safeRows === 1) {
+    const placements = new Map<ModuleId, HorizontalPlacement>();
+    let column = 1;
+    for (const id of ids) {
+      const span = getModuleColSpan(id, 2);
+      // One CSS row: tall modules keep their 100x200 footprint without creating
+      // an implicit second grid row, while short modules align at the top.
+      placements.set(id, { row: 1, col: column, span, rowSpan: 1 });
+      column += span;
+    }
+    return { placements, rows: 1, columns: Math.max(1, column - 1) };
+  }
+  const spans = ids.map((id) => getModuleColSpan(id, 2));
   const total = spans.reduce((sum, span, index) => sum + (getModuleRowSpan(ids[index]!) === 1 ? span : 0), 0);
   const perRow = Math.max(1, Math.ceil(total / safeRows));
   const placements = new Map<ModuleId, HorizontalPlacement>();

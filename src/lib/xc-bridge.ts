@@ -401,6 +401,7 @@ function createBrowserSimulator(): XcApi {
     async minimizeWindow() {},
     async closeToTray() {},
     async resizeHeight() {},
+    async resizeWidth() {},
     async requestSensorElevation() {
       settings = { ...settings, advancedSensors: true };
       forcedStatus = "elevated";

@@ -6,21 +6,25 @@ import type {
 } from "@/lib/top-monitor-types";
 
 type LabelKey =
+  | "layoutFixedVertical1"
   | "layoutFixedVertical2"
   | "layoutFixedVertical3"
+  | "layoutFixedHorizontal1"
   | "layoutFixedHorizontal2"
   | "layoutFixedHorizontal3";
 
 interface FixedLayoutOption {
   id: FixedLayoutPreset;
   orientation: LayoutOrientation;
-  count: 2 | 3;
+  count: 1 | 2 | 3;
   labelKey: LabelKey;
 }
 
 const OPTIONS: FixedLayoutOption[] = [
+  { id: "vertical-1", orientation: "vertical", count: 1, labelKey: "layoutFixedVertical1" },
   { id: "vertical-2", orientation: "vertical", count: 2, labelKey: "layoutFixedVertical2" },
   { id: "vertical-3", orientation: "vertical", count: 3, labelKey: "layoutFixedVertical3" },
+  { id: "horizontal-1", orientation: "horizontal", count: 1, labelKey: "layoutFixedHorizontal1" },
   { id: "horizontal-2", orientation: "horizontal", count: 2, labelKey: "layoutFixedHorizontal2" },
   { id: "horizontal-3", orientation: "horizontal", count: 3, labelKey: "layoutFixedHorizontal3" },
 ];
@@ -58,8 +62,8 @@ export function FixedLayoutControls({
 }: {
   lang: Language;
   orientation: LayoutOrientation;
-  verticalColumns: 2 | 3;
-  horizontalRows: 2 | 3;
+  verticalColumns: 1 | 2 | 3;
+  horizontalRows: 1 | 2 | 3;
   onSelect: (preset: FixedLayoutPreset) => void;
 }) {
   const t = getStrings(lang);
