@@ -1,11 +1,11 @@
 # Roadmap TOP MONITOR
 
-- [x] Sei layout fissi: Verticale 1 Colonna e Orizzontale 1 Riga ripristinano i sensori della schermata del 16/12; la riga si adatta allo spazio utile del monitor. Verificati misure, persistenza, prima installazione invariata e viste a 1280/452 px; 146 test superati. Controlli desktop provati con finestre simulate, non su monitor fisici; pacchetti non ricompilati.
-- [x] Bandierine SVG: selettore personalizzato delle 50 lingue e aggiornamento della stessa skill OMNI. Verificati SVG locali, lingua di sistema in cima, selezione, tastiera, salvataggio e vista a 390 px; 136 test progetto e 22 test skill superati. Pacchetti desktop non ricompilati né provati su sistemi reali.
+- [x] Sei layout fissi: Verticale 1 Colonna e Orizzontale 1 Riga ripristinano i sensori della schermata del 16/12; la riga si adatta allo spazio utile del monitor. Verificati misure, persistenza, prima installazione invariata e viste a 1280/452 px; 146 test superati. Controlli desktop provati con finestre simulate, non su monitor fisici.
+- [x] Bandierine SVG: selettore personalizzato delle 50 lingue e aggiornamento della stessa skill OMNI. Verificati SVG locali, lingua di sistema in cima, selezione, tastiera, salvataggio e vista a 390 px; 136 test progetto e 22 test skill superati. Non provato su sistemi desktop reali.
 
 - [x] Header OMNI: ingranaggio con sei sezioni numerate; temi e lingua persistenti; layout SS1 preservato. Verificati menu a 1280 e 390 px, profilo autenticato e rifiuto di password errata. 136 test superati, build OK.
 - [x] Controlli finestra: nel browser solo Fullscreen disponibile; nei due wrapper Allarga/Ripristina con controllo del main frame. Azioni testate con finestre simulate, non su sistemi desktop reali.
-- [x] Distribuzione 1.0.11: manifest e quattro archivi Windows/macOS ARM/macOS Intel/Linux presenti. Questi archivi precedono l’header OMNI; nessun nuovo pacchetto creato in questo intervento.
+- [x] Distribuzione 1.0.12: quattro archivi Windows/macOS ARM/macOS Intel/Linux ricompilati con header OMNI, bandierine, sei layout fissi e adattamento al monitor; impronte SHA-256 verificate dopo il caricamento. Avvio non provato su sistemi desktop reali; app non firmate.
 - [ ] Pubblicazione dell’header sul sito pubblico: attende il comando di pubblicazione dell’utente.
 - [ ] Integrazione nella pagina Apprentice Technology: attende una richiesta nel suo progetto, qui accessibile solo in lettura.
 - [ ] Conferma letture hardware e scorciatoie desktop reali: attende prova dell’utente su Windows, macOS e Linux.
