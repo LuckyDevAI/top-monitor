@@ -421,7 +421,7 @@ function createWindow() {
     height: savedBounds.height,
     ...(typeof savedBounds.x === "number" ? { x: savedBounds.x } : {}),
     ...(typeof savedBounds.y === "number" ? { y: savedBounds.y } : {}),
-    minWidth: 115,
+    minWidth: 114,
     maxWidth: 1600,
     minHeight: 170,
     frame: false,
@@ -597,7 +597,9 @@ ipcMain.handle("xc:window-maximize", (event) => {
     if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return;
     const [currentWidth, height] = mainWindow.getSize();
     const requested = Number(rawWidth);
-    const width = Math.max(115, Math.min(1400, Math.round(Number.isFinite(requested) ? requested : currentWidth)));
+    const workAreaWidth = screen.getDisplayMatching(mainWindow.getBounds()).workArea.width;
+    const maxWidth = Math.max(114, Math.min(1400, workAreaWidth - 16));
+    const width = Math.max(114, Math.min(maxWidth, Math.round(Number.isFinite(requested) ? requested : currentWidth)));
     mainWindow.setSize(width, height, true);
   });
   ipcMain.handle("xc:sensors-elevate", () =>

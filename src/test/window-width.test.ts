@@ -1,0 +1,60 @@
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { describe, expect, it, vi } from "vitest";
+
+for (const path of ["electron/main.cjs", "desktop/main.js"]) {
+  describe(`${path}: width IPC`, () => {
+    function setup() {
+      const mainFrame = {};
+      const webContents = { mainFrame };
+      const display = { workArea: { width: 800, height: 600 } };
+      const win = {
+        webContents,
+        isDestroyed: () => false,
+        getSize: () => [600, 640],
+        getBounds: () => ({ x: 0, y: 0, width: 600, height: 640 }),
+        setSize: vi.fn(),
+      };
+      let handler: (event: unknown, width: unknown) => void = () => undefined;
+      const source = readFileSync(path, "utf8");
+      const start = source.indexOf('ipcMain.handle("xc:window-resize-width"');
+      const nextHandler = source.indexOf('ipcMain.handle("xc:sensors-elevate"', start);
+      const end = source.lastIndexOf("});", nextHandler) + 3;
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(nextHandler).toBeGreaterThan(start);
+      expect(end).toBeGreaterThan(start);
+      runInNewContext(source.slice(start, end), {
+        mainWindow: win,
+        screen: { getDisplayMatching: () => display },
+        ipcMain: {
+          handle: (_name: string, fn: typeof handler) => {
+            handler = fn;
+          },
+        },
+      });
+      return { handler, win, display, event: { sender: webContents, senderFrame: mainFrame } };
+    }
+
+    it("resizes the trusted main frame within the actual monitor work area", () => {
+      const { handler, win, display, event } = setup();
+      handler(event, 114);
+      expect(win.setSize).toHaveBeenLastCalledWith(114, 640, true);
+      handler(event, 2000);
+      expect(win.setSize).toHaveBeenLastCalledWith(784, 640, true);
+      handler(event, -20);
+      expect(win.setSize).toHaveBeenLastCalledWith(114, 640, true);
+      handler(event, Number.NaN);
+      expect(win.setSize).toHaveBeenLastCalledWith(600, 640, true);
+      display.workArea.width = 1920;
+      handler(event, 2000);
+      expect(win.setSize).toHaveBeenLastCalledWith(1400, 640, true);
+    });
+
+    it("rejects another window and a subframe", () => {
+      const { handler, win, event } = setup();
+      handler({ ...event, sender: {} }, 115);
+      handler({ ...event, senderFrame: {} }, 115);
+      expect(win.setSize).not.toHaveBeenCalled();
+    });
+  });
+}

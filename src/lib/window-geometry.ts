@@ -39,8 +39,10 @@ export type HorizontalRowCount = (typeof HORIZONTAL_ROW_OPTIONS)[number];
 
 /** Body padding (p-1.5 = 6px per side) plus the 1.5px window border on both sides. */
 export const WIDGET_CHROME_WIDTH = 12 + 3;
-/** Exact outer width of the one-column preset: one 100 px square plus chrome. */
-export const WIDGET_SINGLE_COLUMN_WIDTH = SQUARE_BASE_SIZE + WIDGET_CHROME_WIDTH;
+/** Rendered one-column width: Chromium rounds the 1.5 px border to one device pixel per side. */
+export const WIDGET_SINGLE_COLUMN_WIDTH = 114;
+/** Small-screen floor used only by the monitor-filling single-row preset. */
+export const SINGLE_ROW_MIN_TILE_SIZE = 24;
 
 /**
  * Window width that makes every module exactly SQUARE_BASE_SIZE wide at the
@@ -50,6 +52,11 @@ export const WIDGET_SINGLE_COLUMN_WIDTH = SQUARE_BASE_SIZE + WIDGET_CHROME_WIDTH
 export function getWindowWidthForColumns(columns: number): number {
   const cols = Math.max(1, Math.round(columns));
   return cols * SQUARE_BASE_SIZE + (cols - 1) * TILE_GAP + WIDGET_CHROME_WIDTH;
+}
+
+/** The compact preset accounts for the browser's rendered one-pixel side borders. */
+export function getVerticalPresetWidth(columns: number): number {
+  return columns === 1 ? WIDGET_SINGLE_COLUMN_WIDTH : getWindowWidthForColumns(columns);
 }
 
 /** Default window width: three 100 px squares, their gaps and the window chrome. */
@@ -167,10 +174,17 @@ export function getTileSize(
   columns: number,
   gap = TILE_GAP,
   maxTile = MAX_TILE_SIZE,
+  minTile = MIN_TILE_SIZE,
 ): number {
   const cols = Math.max(1, columns);
   const raw = Math.floor((containerWidth - gap * (cols - 1)) / cols);
-  return Math.round(clamp(raw, MIN_TILE_SIZE, Math.max(MIN_TILE_SIZE, maxTile)));
+  const minimum = Math.max(1, minTile);
+  return Math.round(clamp(raw, minimum, Math.max(minimum, maxTile)));
+}
+
+/** Fit the single-row preset to the actual monitor instead of forcing a fixed content width. */
+export function getSingleRowTileSize(containerWidth: number, columns: number): number {
+  return getTileSize(containerWidth, columns, TILE_GAP, MAX_TILE_SIZE, SINGLE_ROW_MIN_TILE_SIZE);
 }
 
 /** Proportional factor applied to a module's contents (text, gauges, spacing). */

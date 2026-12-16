@@ -43,7 +43,7 @@ use the editor.
 
 - **Time-zone city selection**: Resolve user-entered cities through Open-Meteo geocoding and store city IDs plus IANA zones and the eight-entry recent list together through `window.xc` settings; this supports DST-correct clocks and device-local persistence without a server.
 
-- **Device-local module layouts**: Persist order, ten timestamped layouts and orientation through `window.xc`; dnd-kit supports pointer, touch and keyboard. Use fixed two/three-column or row presets, matching browser/native defaults and preserving saved settings. Keep support tickets in the support center.
+- **Device-local layouts**: Persist order, ten layouts and orientation via `window.xc`; dnd-kit handles pointer/touch/keyboard. Defaults: 2×2. Single-track presets restore reference sensors and fit the monitor; others preserve modules. Tickets stay in support.
 
 - **Transparent `window.xc` desktop bridge (`src/lib/xc-bridge.ts`)**: All UI tiles talk exclusively through `getXcBridge()`, which delegates to Electron's `window.xc` when present and falls back to a stateful browser hardware simulator in web preview so both environments share identical UI code.
 - **Simulated web hardware profile & Run shortcut**: Store user-customized web preview hardware labels (`simulatedHardware`) and the `Esegui` (`win+r`) Stream Deck shortcut in widget settings; desktop wrappers map `win+r` to Windows' native Run dialog CLSID (`shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}`).

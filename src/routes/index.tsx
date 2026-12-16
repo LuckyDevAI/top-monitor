@@ -34,8 +34,10 @@ import {
   clampWindowWidthToViewport,
   getHorizontalPresetWidth,
   getModuleColSpan,
+  getSingleRowTileSize,
   getTileSize,
   getVerticalColumns,
+  getVerticalPresetWidth,
   getWindowWidthForColumns,
   WIDGET_CHROME_WIDTH,
   WIDGET_DEFAULT_WIDTH,
@@ -192,12 +194,6 @@ function TopMonitorPage() {
     if (typeof window === "undefined") return;
     const updateViewport = () => {
       setWindowPos((prev) => {
-        if (prev) {
-          return {
-            x: Math.max(8, Math.min(prev.x, Math.max(8, window.innerWidth - (widgetRef.current?.getBoundingClientRect().width ?? WIDGET_DEFAULT_WIDTH) - 12))),
-            y: Math.max(8, Math.min(prev.y, Math.max(8, window.innerHeight - 100))),
-          };
-        }
         let savedW = getWindowWidthForColumns(2);
         let savedH: number | null = null;
         let savedMinWidth = WIDGET_MIN_WIDTH;
@@ -207,7 +203,7 @@ function TopMonitorPage() {
             const parsed = JSON.parse(raw) as { width?: number; height?: number | null; minWidth?: number };
             if (parsed.minWidth === WIDGET_SINGLE_COLUMN_WIDTH) savedMinWidth = WIDGET_SINGLE_COLUMN_WIDTH;
             if (typeof parsed.width === "number" && parsed.width >= savedMinWidth) {
-              savedW = Math.min(parsed.width, window.innerWidth - 24);
+              savedW = Math.min(parsed.width, window.innerWidth - 16);
             }
             if (typeof parsed.height === "number" && parsed.height >= WIDGET_MIN_HEIGHT) {
               savedH = Math.min(parsed.height, window.innerHeight - 24);
@@ -220,8 +216,11 @@ function TopMonitorPage() {
         setWindowWidth(width);
         if (savedH !== null) setWindowHeight(savedH);
         return {
-          x: Math.max(12, Math.round((window.innerWidth - width) / 2)),
-          y: 20,
+          x: Math.max(8, Math.min(
+            prev ? prev.x : Math.max(12, Math.round((window.innerWidth - width) / 2)),
+            Math.max(8, window.innerWidth - width - 12),
+          )),
+          y: Math.max(8, Math.min(prev?.y ?? 20, Math.max(8, window.innerHeight - 100))),
         };
       });
     };
@@ -363,7 +362,10 @@ function TopMonitorPage() {
   const verticalTileSize = getTileSize(containerWidth, verticalColumns);
   const verticalLayout = getExpandedVerticalLayout(activeModules, verticalColumns, settings.expandedModules ?? []);
   const horizontalLayout = getExpandedHorizontalLayout(activeModules, horizontalRowLimit, settings.expandedModules ?? []);
-  const horizontalTileSize = getTileSize(containerWidth, horizontalLayout.columns);
+  const horizontalTileSize = horizontalRowLimit === 1
+    ? getSingleRowTileSize(containerWidth, horizontalLayout.columns)
+    : getTileSize(containerWidth, horizontalLayout.columns);
+  const isSingleColumnLayout = !isHorizontal && verticalColumnLimit === 1;
 
   const updateSettings = async (patch: Partial<WidgetSettings>) => {
     const updated = await getXcBridge().saveSettings({
@@ -436,7 +438,11 @@ function TopMonitorPage() {
     }
     void updateSettings(patch);
     applyWindowSize(
-      vertical ? getWindowWidthForColumns(count) : getHorizontalPresetWidth(nextActiveModules, count),
+      vertical
+        ? getVerticalPresetWidth(count)
+        : preset === "horizontal-1"
+          ? WIDGET_MAX_WIDTH
+          : getHorizontalPresetWidth(nextActiveModules, count),
       vertical && count === 1 ? WIDGET_SINGLE_COLUMN_WIDTH : WIDGET_MIN_WIDTH,
     );
   };
@@ -558,7 +564,11 @@ function TopMonitorPage() {
         {isElectron && <div className="app-no-drag h-1 w-full shrink-0" />}
 
         <header
-          className="app-drag grid shrink-0 select-none grid-cols-[minmax(0,1fr)_auto] items-center gap-1 border-b border-border/80 bg-card/90 px-2.5 py-1.5"
+          className={`app-drag grid shrink-0 select-none items-center border-b border-border/80 bg-card/90 ${
+            isSingleColumnLayout
+              ? "grid-cols-1 gap-0.5 px-1.5 py-1"
+              : "grid-cols-[minmax(0,1fr)_auto] gap-1 px-2.5 py-1.5"
+          }`}
           onPointerDown={(e) => {
             if (isElectron || (e.target as HTMLElement).closest("button")) return;
             const r = widgetRef.current?.getBoundingClientRect();
@@ -570,7 +580,7 @@ function TopMonitorPage() {
             };
           }}
         >
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div className={`flex min-w-0 items-center gap-1.5 ${isSingleColumnLayout ? "justify-center" : ""}`}>
             <span
               className={`size-2 shrink-0 rounded-full ${sensorDotClass}`}
               title={sensorTooltip}
@@ -586,7 +596,7 @@ function TopMonitorPage() {
             )}
           </div>
 
-          <div className="app-no-drag flex items-center justify-end">
+          <div className={`app-no-drag flex items-center ${isSingleColumnLayout ? "justify-center" : "justify-end"}`}>
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
                 <button
@@ -927,7 +937,7 @@ function TopMonitorPage() {
               e.preventDefault();
               void getXcBridge().openExternal("https://apprentice.technology");
             }}
-            className="apprentice-footer-link flex flex-col items-center justify-center px-0 py-0.5 text-center font-mono text-[9px] font-medium leading-tight transition-colors"
+            className={`apprentice-footer-link flex flex-col items-center justify-center px-0 py-0.5 text-center font-mono ${isSingleColumnLayout ? "text-[7px]" : "text-[9px]"} font-medium leading-tight transition-colors`}
           >
             <span>{t.footerLeft}</span>
             <span>{t.footerRight}</span>

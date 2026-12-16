@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, net, shell } = require("electron");
+const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, net, screen, shell } = require("electron");
 const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
@@ -438,7 +438,7 @@ function createWindow() {
     // Default window: two 100 px squares, gap and chrome.
     width: 221,
     height: 640,
-    minWidth: 115,
+    minWidth: 114,
     minHeight: 170,
     frame: false,
     resizable: true,
@@ -588,7 +588,9 @@ ipcMain.handle("xc:window-resize-width", (event, rawWidth) => {
   if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return;
   const [currentWidth, height] = mainWindow.getSize();
   const requested = Number(rawWidth);
-  const width = Math.max(115, Math.min(1400, Math.round(Number.isFinite(requested) ? requested : currentWidth)));
+  const workAreaWidth = screen.getDisplayMatching(mainWindow.getBounds()).workArea.width;
+  const maxWidth = Math.max(114, Math.min(1400, workAreaWidth - 16));
+  const width = Math.max(114, Math.min(maxWidth, Math.round(Number.isFinite(requested) ? requested : currentWidth)));
   mainWindow.setSize(width, height, true);
 });
 ipcMain.handle("xc:sensors-elevate", () => ({ ok: false, status: "basic" }));
