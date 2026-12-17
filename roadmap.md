@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Rete 1×1: storico a barre verticali e misurazioni dentro il grafico. Verificati 100×100 px nel default e nella colonna singola, proporzioni nella riga singola a 1280/501 px; 159 test superati. Pacchetti desktop non ricompilati per questa modifica.
+
 - [x] Desktop 1.0.14: Windows senza pulsante taskbar e avvio automatico alla prima esecuzione, rispettando le scelte salvate. 158 test superati; quattro pacchetti ricompilati, contenuto e SHA-256 verificati dopo il caricamento; download e versione verificati in anteprima. Disponibilità pubblica attende pubblicazione; avvio nativo attende prova sui sistemi reali.
 - [ ] Installer Windows .exe con avvio al login: attende un ambiente di packaging Windows compatibile; qui vengono prodotti archivi portabili, non installer.
 

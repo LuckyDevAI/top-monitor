@@ -69,7 +69,7 @@ export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   cpu: 1,
   gpu: 1,
   ram: 1,
-  network: 2,
+  network: 1,
   thermals: 1,
   diskIo: 1,
   calendar: 2,
@@ -192,9 +192,9 @@ export function getModuleScale(tileSize: number): number {
   return tileSize / SQUARE_BASE_SIZE;
 }
 
-/** Rete and Calendario stand one square wide and two tall. */
+/** Calendario stands one square wide and two tall; Rete is a single square. */
 export function getModuleRowSpan(moduleId: ModuleId): number {
-  return moduleId === "disks" || moduleId === "calendar" || moduleId === "network" ? 2 : 1;
+  return moduleId === "disks" || moduleId === "calendar" ? 2 : 1;
 }
 
 export function getModuleDimensions(moduleId: ModuleId, tileSize = SQUARE_BASE_SIZE) {
@@ -234,7 +234,7 @@ function findFreeCell(
  * Vertical packing: modules keep the saved order and each one takes the first
  * free cell, so a 2x2 module does not leave an empty square in the middle of
  * the group. A final pass pulls every module up into any hole left above it by
- * a taller neighbour (Rete and Calendario are 1x2), so only the last row can
+ * a taller neighbour (Calendario is 1x2), so only the last row can
  * end short.
  */
 export function getVerticalLayout(ids: ModuleId[], columns: number): HorizontalLayout {

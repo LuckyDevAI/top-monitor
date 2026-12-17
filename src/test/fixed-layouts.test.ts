@@ -74,10 +74,10 @@ describe("single-track fixed layouts", () => {
     expect(getWindowWidthForColumns(1)).toBe(115);
     expect(getTileSize(WIDGET_SINGLE_COLUMN_WIDTH - 14, 1)).toBe(100);
     expect(layout.columns).toBe(1);
-    expect(layout.rows).toBe(11);
-    expect(layout.placements.get("network")).toMatchObject({ row: 7, col: 1, rowSpan: 2 });
-    expect(layout.placements.get("thermals")).toMatchObject({ row: 9, col: 1, rowSpan: 1 });
-    expect(layout.placements.get("calendar")).toMatchObject({ row: 10, col: 1, rowSpan: 2 });
+    expect(layout.rows).toBe(10);
+    expect(layout.placements.get("network")).toMatchObject({ row: 7, col: 1, rowSpan: 1 });
+    expect(layout.placements.get("thermals")).toMatchObject({ row: 8, col: 1, rowSpan: 1 });
+    expect(layout.placements.get("calendar")).toMatchObject({ row: 9, col: 1, rowSpan: 2 });
   });
 
   it("places every screenshot sensor in one horizontal row without overlap", () => {
@@ -90,7 +90,7 @@ describe("single-track fixed layouts", () => {
     active.forEach((id, index) => {
       expect(layout.placements.get(id)).toEqual({ row: 1, col: index + 1, span: 1, rowSpan: 1 });
     });
-    expect(getModuleDimensions("network")).toEqual({ width: 100, height: 200 });
+    expect(getModuleDimensions("network")).toEqual({ width: 100, height: 100 });
     expect(getModuleDimensions("calendar")).toEqual({ width: 100, height: 200 });
   });
 

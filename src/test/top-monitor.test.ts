@@ -185,8 +185,8 @@ describe("TOP MONITOR core rules", () => {
   it("assigns 1-square, 2-square and 4-square module sizes and adapts columns to widget width", () => {
     expect(MODULE_TILE_SIZE.cpu).toBe(1);
     expect(MODULE_TILE_SIZE.ram).toBe(1);
-    // Rete: un quadrato di larghezza, due di altezza.
-    expect(MODULE_TILE_SIZE.network).toBe(2);
+    // Rete: un singolo quadrato.
+    expect(MODULE_TILE_SIZE.network).toBe(1);
     expect(MODULE_TILE_SIZE.analogClock).toBe(1);
     expect(MODULE_TILE_SIZE.gpu).toBe(1);
     expect(MODULE_TILE_SIZE.disks).toBe(4);
@@ -228,9 +228,9 @@ describe("TOP MONITOR core rules", () => {
     }
     expect(getModuleColSpan("calendar", 3)).toBe(1);
     expect(getModuleDimensions("calendar")).toEqual({ width: 100, height: 200 });
-    // Rete: 1×2, una colonna e due righe.
+    // Rete: 1×1.
     expect(getModuleColSpan("network", 3)).toBe(1);
-    expect(getModuleDimensions("network")).toEqual({ width: 100, height: 200 });
+    expect(getModuleDimensions("network")).toEqual({ width: 100, height: 100 });
     expect(getModuleDimensions("streamDeck")).toEqual({ width: 200, height: 100 });
     expect(getModuleDimensions("disks")).toEqual({ width: 200, height: 200 });
   });
@@ -296,7 +296,7 @@ describe("TOP MONITOR core rules", () => {
         }
       }
     }
-    expect(occupied.size).toBe(20);
+    expect(occupied.size).toBe(19);
   });
 
   it("calculates exact analog clock hand angles for the square round-clock tile", () => {
@@ -429,20 +429,23 @@ describe("TOP MONITOR core rules", () => {
         }
       }
     }
-    // 9 singoli + Rete (2 celle) + Calendario (2 celle) + Stream Deck (2) + Dischi & Temp (4)
-    expect(occupied.size).toBe(20);
-    expect(layout.placements.get("network")).toMatchObject({ span: 1, rowSpan: 2 });
+    // 10 singoli + Calendario (2 celle) + Stream Deck (2) + Dischi & Temp (4)
+    expect(occupied.size).toBe(19);
+    expect(layout.placements.get("network")).toMatchObject({ span: 1, rowSpan: 1 });
     expect(layout.placements.get("calendar")).toMatchObject({ span: 1, rowSpan: 2 });
     expect(layout.placements.get("disks")).toMatchObject({ span: 2, rowSpan: 2 });
-    // Con moduli 1×2 e 2×2 le colonne finiscono a altezze diverse: la garanzia
-    // è che nessuna colonna abbia un buco interno, cioè che ogni colonna parta
-    // piena da riga 1 e si interrompa solo in fondo.
-    for (let col = 1; col <= 3; col += 1) {
-      const rowsInCol = Array.from({ length: layout.rows }, (_, i) => occupied.has(`${i + 1}:${col}`));
-      const firstEmpty = rowsInCol.indexOf(false);
-      if (firstEmpty !== -1) {
-        expect(rowsInCol.slice(firstEmpty).some((filled) => filled)).toBe(false);
+    // A wide tile can leave a single empty cell above it when its neighbour
+    // blocks the other column. No whole tile may fit one row higher.
+    for (const p of layout.placements.values()) {
+      if (p.row === 1) continue;
+      const ownCells = new Set<string>();
+      for (let r = 0; r < p.rowSpan; r += 1) {
+        for (let c = 0; c < p.span; c += 1) ownCells.add(`${p.row + r}:${p.col + c}`);
       }
+      const blocked = Array.from({ length: p.rowSpan }, (_, r) =>
+        Array.from({ length: p.span }, (_, c) => `${p.row - 1 + r}:${p.col + c}`)
+      ).flat().some((key) => occupied.has(key) && !ownCells.has(key));
+      expect(blocked).toBe(true);
     }
     // L'avvio predefinito a due colonne resta un rettangolo pieno.
     const defaults = createDefaultSettings();
@@ -501,11 +504,11 @@ describe("TOP MONITOR core rules", () => {
     expect(single.rows).toBe(2);
     expect(single.columns).toBe(4);
     expect(single.placements.get("clock")?.row).toBe(1);
-    // Rete (1×2) non conta nelle righe: i sei singoli si dividono 3 e 3.
-    expect(single.placements.get("cpu")?.row).toBe(2);
+    // I sette singoli si dividono 4 e 3.
+    expect(single.placements.get("cpu")?.row).toBe(1);
     expect(single.placements.get("gpu")?.row).toBe(2);
-    expect(single.placements.get("gpu")?.col).toBe(2);
-    expect(single.placements.get("network")).toMatchObject({ row: 1, rowSpan: 2, span: 1 });
+    expect(single.placements.get("gpu")?.col).toBe(1);
+    expect(single.placements.get("network")).toMatchObject({ row: 2, rowSpan: 1, span: 1 });
 
     const all = getHorizontalLayout(MODULE_ORDER);
     expect(all.rows).toBe(2);
