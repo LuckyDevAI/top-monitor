@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Menu «Altri sensori» verso l’alto: apertura, frecce alternate, chiusura, riattivazione e scomparsa verificati a 1280/433 px e nei due preset singoli. 148 test superati. Quattro pacchetti 1.0.13 ricompilati, contenuto e SHA-256 verificati dopo il caricamento; disponibilità pubblica attende pubblicazione, avvio nativo attende prova sui sistemi reali.
+
 - [x] Sei layout fissi: Verticale 1 Colonna e Orizzontale 1 Riga ripristinano i sensori della schermata del 16/12; la riga si adatta allo spazio utile del monitor. Verificati misure, persistenza, prima installazione invariata e viste a 1280/452 px; 146 test superati. Controlli desktop provati con finestre simulate, non su monitor fisici.
 - [x] Bandierine SVG: selettore personalizzato delle 50 lingue e aggiornamento della stessa skill OMNI. Verificati SVG locali, lingua di sistema in cima, selezione, tastiera, salvataggio e vista a 390 px; 136 test progetto e 22 test skill superati. Non provato su sistemi desktop reali.
 
