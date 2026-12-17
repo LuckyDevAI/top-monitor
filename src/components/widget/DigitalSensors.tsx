@@ -108,6 +108,20 @@ export function ArcGauge({
   );
 }
 
+export function HistoryBarsBackdrop({ history, percent, warningPercent }: { history: number[]; percent: number; warningPercent: number }) {
+  const samples = (history.length ? history : [percent]).slice(-24);
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
+      {[25, 50, 75].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="var(--border)" strokeOpacity="0.5" strokeWidth="0.5" />)}
+      {samples.map((value, index) => {
+        const pct = clampPct(value);
+        const tone = pct >= 90 ? "crit" : pct >= warningPercent ? "warn" : "ok";
+        return <rect key={index} data-history-bar={tone} x={(24 - samples.length + index) * (100 / 24)} y={100 - pct} width="3.1" height={pct} fill={`var(--compute-bar-${tone})`} fillOpacity="0.8" />;
+      })}
+    </svg>
+  );
+}
+
 export function WaveFillBackdrop({ percent, tone = "ok" }: { percent: number; tone?: SensorTone }) {
   const gradId = useId();
   const pct = clampPct(percent);

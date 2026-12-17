@@ -1,8 +1,29 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
+import { HistoryBarsBackdrop } from "@/components/widget/DigitalSensors";
 import { CpuTile, GpuTile, RamTile } from "@/components/widget/ComputeTiles";
 
 afterEach(cleanup);
+
+it.each([
+  ["CPU", 75, [74, 75, 89, 90]],
+  ["GPU", 80, [79, 80, 89, 90]],
+  ["RAM", 80, [79, 80, 89, 90]],
+] as const)("keeps each %s history sample green, orange or red at its own load", (_name, warningPercent, samples) => {
+  const { container } = render(<HistoryBarsBackdrop history={[...samples]} percent={0} warningPercent={warningPercent} />);
+  const bars = [...container.querySelectorAll("rect")];
+  expect(bars.map((bar) => bar.getAttribute("data-history-bar"))).toEqual(["ok", "warn", "warn", "crit"]);
+  expect(bars.map((bar) => bar.getAttribute("height"))).toEqual(samples.map(String));
+  expect(bars.map((bar) => bar.getAttribute("fill"))).toEqual(["var(--compute-bar-ok)", "var(--compute-bar-warn)", "var(--compute-bar-warn)", "var(--compute-bar-crit)"]);
+});
+
+it("keeps the latest 24 samples without repeating the current reading", () => {
+  const { container } = render(<HistoryBarsBackdrop history={Array.from({ length: 30 }, (_, i) => i)} percent={99} warningPercent={80} />);
+  const bars = [...container.querySelectorAll("rect")];
+  expect(bars).toHaveLength(24);
+  expect(bars[0]).toHaveAttribute("height", "6");
+  expect(bars[23]).toHaveAttribute("height", "29");
+});
 
 const cpu = { name: "CPU test", loadPercent: 36, clockGhz: 3.5, cores: 8, threads: 16 };
 const gpu = { name: "GPU test", loadPercent: 79, clockGhz: 2.475, vramUsedGb: 8, vramTotalGb: 12, tempC: 68 };

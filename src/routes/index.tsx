@@ -112,6 +112,7 @@ function TopMonitorPage() {
   const [isElectron, setIsElectron] = useState(false);
   const [dlHist, setDlHist] = useState<number[]>([]);
   const [ulHist, setUlHist] = useState<number[]>([]);
+  const [computeHist, setComputeHist] = useState<{ cpu: number[]; gpu: number[]; ram: number[] }>({ cpu: [], gpu: [], ram: [] });
   const [events, setEvents] = useState<CalendarEventItem[]>([]);
   const [calOffline, setCalOffline] = useState(false);
   const [fullscreenAvailable, setFullscreenAvailable] = useState(false);
@@ -154,6 +155,11 @@ function TopMonitorPage() {
       setTelemetry(snap);
       setDlHist((prev) => [...prev.slice(-(HISTORY_LIMIT - 1)), snap.network.downloadKbPerSec]);
       setUlHist((prev) => [...prev.slice(-(HISTORY_LIMIT - 1)), snap.network.uploadKbPerSec]);
+      setComputeHist((prev) => ({
+        cpu: [...prev.cpu.slice(-23), snap.cpu.loadPercent],
+        gpu: [...prev.gpu.slice(-23), snap.gpu.loadPercent],
+        ram: [...prev.ram.slice(-23), snap.ram.usedPercent],
+      }));
     });
     return () => unsub?.();
   }, []);
@@ -799,15 +805,15 @@ function TopMonitorPage() {
                       );
                     } else if (id === "cpu" && telemetry) {
                       content = (
-                        <CpuTile lang={settings.language} cpu={telemetry.cpu} isElectron={isElectron} onCollapse={() => toggleModule("cpu", false)} />
+                        <CpuTile lang={settings.language} cpu={telemetry.cpu} history={computeHist.cpu} isElectron={isElectron} onCollapse={() => toggleModule("cpu", false)} />
                       );
                     } else if (id === "gpu" && telemetry) {
                       content = (
-                        <GpuTile lang={settings.language} gpu={telemetry.gpu} isElectron={isElectron} onCollapse={() => toggleModule("gpu", false)} />
+                        <GpuTile lang={settings.language} gpu={telemetry.gpu} history={computeHist.gpu} isElectron={isElectron} onCollapse={() => toggleModule("gpu", false)} />
                       );
                     } else if (id === "ram" && telemetry) {
                       content = (
-                        <RamTile lang={settings.language} ram={telemetry.ram} isElectron={isElectron} onCollapse={() => toggleModule("ram", false)} />
+                        <RamTile lang={settings.language} ram={telemetry.ram} history={computeHist.ram} isElectron={isElectron} onCollapse={() => toggleModule("ram", false)} />
                       );
                     } else if (id === "network" && telemetry) {
                       content = (
