@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Desktop 1.0.14: Windows senza pulsante taskbar e avvio automatico alla prima esecuzione, rispettando le scelte salvate. 158 test superati; quattro pacchetti ricompilati, contenuto e SHA-256 verificati dopo il caricamento; download e versione verificati in anteprima. Disponibilità pubblica attende pubblicazione; avvio nativo attende prova sui sistemi reali.
+- [ ] Installer Windows .exe con avvio al login: attende un ambiente di packaging Windows compatibile; qui vengono prodotti archivi portabili, non installer.
+
 - [x] Menu «Altri sensori» verso l’alto: apertura, frecce alternate, chiusura, riattivazione e scomparsa verificati a 1280/433 px e nei due preset singoli. 148 test superati. Quattro pacchetti 1.0.13 ricompilati, contenuto e SHA-256 verificati dopo il caricamento; disponibilità pubblica attende pubblicazione, avvio nativo attende prova sui sistemi reali.
 
 - [x] Sei layout fissi: Verticale 1 Colonna e Orizzontale 1 Riga ripristinano i sensori della schermata del 16/12; la riga si adatta allo spazio utile del monitor. Verificati misure, persistenza, prima installazione invariata e viste a 1280/452 px; 146 test superati. Controlli desktop provati con finestre simulate, non su monitor fisici.

@@ -57,7 +57,7 @@ const DEFAULT_SETTINGS = {
   smartEnabled: true,
   includeRemovableDisks: false,
   diskIoEnabled: true,
-  autoStartWindows: false,
+  autoStartWindows: true,
   minimizeToTray: true,
   weatherMode: "auto",
   weatherCity: "Milano",
@@ -442,6 +442,7 @@ function createWindow() {
     minHeight: 170,
     frame: false,
     resizable: true,
+    skipTaskbar: process.platform === "win32",
     backgroundColor: "#12151e",
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -632,6 +633,13 @@ app.on("window-all-closed", () => {
 app.whenReady().then(async () => {
   startupLog.info(`Starting TOP MONITOR v${app.getVersion()} on ${process.platform} ${os.release()} (server=${SERVER ? "yes" : "no"})`);
   loadSettings();
+  if (process.platform === "win32") {
+    try {
+      app.setLoginItemSettings({ openAtLogin: Boolean(settings.autoStartWindows) });
+    } catch (error) {
+      startupLog.error("Could not configure Windows startup", error);
+    }
+  }
   await ensureHardwareReady();
   setupTray();
   server.once("error", (error) => {

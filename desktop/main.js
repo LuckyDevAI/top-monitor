@@ -428,7 +428,7 @@ function createWindow() {
     transparent: false,
     backgroundColor: "#14161c",
     resizable: true,
-    skipTaskbar: false,
+    skipTaskbar: process.platform === "win32",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -635,6 +635,13 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     registerIpc();
+    if (process.platform === "win32") {
+      try {
+        app.setLoginItemSettings({ openAtLogin: Boolean(store.get("autoStartWindows")) });
+      } catch (error) {
+        console.error("Could not configure Windows startup", error);
+      }
+    }
     if (store.get("advancedSensors")) {
       void sensors.startSidecar({
         preferScheduledTask: Boolean(store.get("sensorsWithoutUac")),
