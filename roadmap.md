@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Desktop 1.0.15: quattro pacchetti compilati con barre semaforo CPU/GPU/RAM e barre rosse Rete; 164 test superati, contenuto e download verificati con confronto integrale e SHA-256. Grafici provati anche dal bundle desktop nel browser. Download permanenti attendono pubblicazione; avvio nativo sui sistemi reali non verificato.
+
 - [x] Rete 1×1: storico a barre verticali e misurazioni dentro il grafico. Verificati 100×100 px nel default e nella colonna singola, proporzioni nella riga singola a 1280/501 px; 159 test superati. Pacchetti desktop non ricompilati per questa modifica.
 
 - [x] Desktop 1.0.14: Windows senza pulsante taskbar e avvio automatico alla prima esecuzione, rispettando le scelte salvate. 158 test superati; quattro pacchetti ricompilati, contenuto e SHA-256 verificati dopo il caricamento; download e versione verificati in anteprima. Disponibilità pubblica attende pubblicazione; avvio nativo attende prova sui sistemi reali.
