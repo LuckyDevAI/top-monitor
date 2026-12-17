@@ -9,12 +9,12 @@ const SCALES = [
   { maxKbPerSec: 10e9 / BITS_PER_KB, label: "10 Gb/s" },
 ];
 
-export function formatNetworkBitRate(kbPerSec: number, lang: "it" | "en" = "it"): string {
+export function formatNetworkBitRate(kbPerSec: number, lang: "it" | "en" = "it", compact = false): string {
   const bits = Number.isFinite(kbPerSec) ? Math.max(0, kbPerSec) * BITS_PER_KB : 0;
   const gigabit = bits >= 1e9;
   const value = bits / (gigabit ? 1e9 : 1e6);
-  const number = value.toLocaleString(lang, { maximumFractionDigits: 1 });
-  return `${number} ${gigabit ? "Gb/s" : "Mb/s"}`;
+  const number = value.toLocaleString(lang, { maximumFractionDigits: compact ? 0 : 1 });
+  return `${number} ${gigabit ? "Gb" : "Mb"}${compact ? "" : "/s"}`;
 }
 
 export function getNetworkScale(download: number[], upload: number[]): { maxKbPerSec: number; label: string } {

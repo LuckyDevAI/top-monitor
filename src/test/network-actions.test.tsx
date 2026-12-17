@@ -21,8 +21,8 @@ it("opens the external speed test through the desktop/browser bridge", async () 
 it("keeps chronological download/upload bars and current measurements inside the graph", () => {
   const { container, rerender } = render(<NetworkTile lang="it" network={{ interfaceName: "Ethernet", localIp: "", downloadKbPerSec: 300, uploadKbPerSec: 150 }} dlHistory={[100, 200, 300]} ulHistory={[50, 100, 150]} isElectron={false} onCollapse={() => {}} />);
   const meter = screen.getByRole("meter", { name: "Traffico di rete" });
-  expect(meter).toContainElement(screen.getByText("↓ 2,5 Mb/s"));
-  expect(meter).toContainElement(screen.getByText("↑ 1,2 Mb/s"));
+  expect(meter).toContainElement(screen.getByText("↓ 2 Mb"));
+  expect(meter).toContainElement(screen.getByText("↑ 1 Mb"));
   const bars = container.querySelectorAll('[data-network-direction="download"]');
   expect(bars).toHaveLength(3);
   expect(Number(bars[0]?.getAttribute("height"))).toBeCloseTo(8.192);

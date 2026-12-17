@@ -2,7 +2,6 @@ import { Gauge, Network } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getStrings } from "@/lib/i18n";
-import { shortenInterfaceLabel } from "@/lib/network-label";
 import { formatNetworkBitRate, getNetworkScale, getNetworkWavePercent } from "@/lib/network-scale";
 import type { Language, TelemetrySnapshot } from "@/lib/top-monitor-types";
 import { getXcBridge } from "@/lib/xc-bridge";
@@ -21,9 +20,9 @@ interface NetworkTileProps {
 export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, onCollapse }: NetworkTileProps) {
   const t = getStrings(lang);
   const scale = getNetworkScale([...dlHistory, network.downloadKbPerSec], [...ulHistory, network.uploadKbPerSec]);
-  const download = formatNetworkBitRate(network.downloadKbPerSec, lang);
-  const upload = formatNetworkBitRate(network.uploadKbPerSec, lang);
-  const interfaceLabel = shortenInterfaceLabel(network.interfaceName);
+  const download = formatNetworkBitRate(network.downloadKbPerSec, lang, true);
+  const upload = formatNetworkBitRate(network.uploadKbPerSec, lang, true);
+  const scaleLabel = scale.label === "2,5 Gb/s" ? "2500 Mb" : scale.label.replace("/s", "");
   const wavePercent = getNetworkWavePercent(network.downloadKbPerSec, network.uploadKbPerSec, scale.maxKbPerSec);
   // The page already includes the current sample; never plot it twice.
   const downloads = dlHistory.slice(-24);
@@ -46,7 +45,7 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
         <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.network} onClick={onCollapse} />
       </div>
 
-      <div className="network-history-frame relative min-h-0 w-full flex-1 overflow-hidden rounded-sm" role="meter" aria-label={lang === "it" ? "Traffico di rete" : "Network traffic"} aria-valuenow={Math.round(wavePercent)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`DL ${download}, UL ${upload}, 0–${scale.label}`} title={lang === "it" ? "Storico: download e upload sullo stesso fondoscala" : "History: download and upload on a shared scale"}>
+      <div className="network-history-frame relative min-h-0 w-full flex-1 overflow-hidden rounded-sm" role="meter" aria-label={lang === "it" ? "Traffico di rete" : "Network traffic"} aria-valuenow={Math.round(wavePercent)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`DL ${download}, UL ${upload}, 0–${scaleLabel}`} title={lang === "it" ? "Storico: download e upload sullo stesso fondoscala" : "History: download and upload on a shared scale"}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
           <path d="M0 25H100 M0 50H100 M0 75H100 M25 0V100 M50 0V100 M75 0V100" fill="none" stroke="var(--network-grid)" strokeWidth="0.5" />
           {Array.from({ length: count }, (_, index) => {
@@ -54,12 +53,12 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
             const ul = barHeight(uploads[index - (count - uploads.length)] ?? 0);
             const x = 100 - (count - index) * (100 / 24);
             return <g key={index}>
-              <rect data-network-direction="download" x={x} y={100 - dl} width="1.7" height={dl} fill="var(--network-trace)" />
-              <rect data-network-direction="upload" x={x + 1.9} y={100 - ul} width="1.7" height={ul} fill="var(--widget-accent)" opacity="0.7" />
+              <rect data-network-direction="download" x={x} y={100 - dl} width="1.7" height={dl} fill="var(--network-bar)" />
+              <rect data-network-direction="upload" x={x + 1.9} y={100 - ul} width="1.7" height={ul} fill="var(--network-bar)" opacity="0.7" />
             </g>;
           })}
         </svg>
-        <span className="network-scale-label absolute left-0.5 top-0.5 rounded-sm px-0.5 text-[8px] leading-[11px]">0–{lang === "en" ? scale.label.replace(",", ".") : scale.label}</span>
+        <span className="network-scale-label absolute left-0.5 top-0.5 rounded-sm px-0.5 text-[8px] leading-[11px]">0–{scaleLabel}</span>
         <div className="network-scale-label absolute bottom-0.5 left-0.5 rounded-sm px-0.5 text-[10px] font-semibold leading-[12px] tabular-nums-mono">
           <span className="block whitespace-nowrap" title={`Download ${download}`}>↓ {download}</span>
           <span className="block whitespace-nowrap" title={`Upload ${upload}`}>↑ {upload}</span>
@@ -67,7 +66,6 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
       </div>
 
       <div className="min-w-0">
-        <div className="truncate text-[8px] leading-[10px] text-foreground" title={network.interfaceName}>{interfaceLabel}</div>
         <div className="flex min-w-0 items-center justify-between gap-0.5">
           <span className="text-[7px] leading-none text-muted-foreground">{isElectron ? t.networkNative : t.networkSimulated}</span>
           <Button
