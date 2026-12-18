@@ -3,9 +3,10 @@ import { Link } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { AccountSelfServiceBar } from "@/components/support/SupportAuthGate";
-import { orderedLanguages, OMNI_THEMES, type Lang, type OmniTheme } from "@/lib/omni-header";
+import { orderedLanguages, type Lang, type OmniTheme } from "@/lib/omni-header";
 import type { WidgetSettings } from "@/lib/top-monitor-types";
 import { OmniLanguagePicker } from "./OmniLanguagePicker";
+import { OmniThemePicker } from "./OmniThemePicker";
 
 export function OmniMenuSections({ settings, onUpdate, isElectron }: {
  settings: WidgetSettings; onUpdate: (patch: Partial<WidgetSettings>) => Promise<void>; isElectron: boolean;
@@ -41,7 +42,7 @@ export function OmniMenuSections({ settings, onUpdate, isElectron }: {
   </section>
   <section className="omni-section" aria-labelledby="omni-themes-heading">
    <h2 id="omni-themes-heading" className="omni-section-heading">{it ? "3. Temi" : "3. Themes"}</h2>
-   <div className="grid grid-cols-2 gap-1 pt-2">{OMNI_THEMES.map(([id, name]) => <button key={id} type="button" aria-pressed={(settings.omniTheme ?? "dark") === id} data-theme-preview={id} className="omni-action omni-theme-option" onClick={() => void onUpdate({ omniTheme: id as OmniTheme })}><span className="omni-theme-swatch" aria-hidden="true" /><span className="min-w-0">{name}</span><span className="omni-theme-check" aria-hidden="true">{(settings.omniTheme ?? "dark") === id ? "✓" : ""}</span></button>)}</div>
+   <div className="pt-2"><OmniThemePicker label={it ? "Tema" : "Theme"} value={settings.omniTheme ?? "dark"} onChange={(omniTheme: OmniTheme) => void onUpdate({ omniTheme })} /></div>
   </section>
  </>;
 }

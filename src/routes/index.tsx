@@ -6,7 +6,7 @@ import { createScreenshotSensorLayout, isSingleTrackPreset } from "@/lib/fixed-l
 import { SensorStatusTile } from "@/components/widget/SensorStatusTile";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Download, Layers, RefreshCw, LifeBuoy, MessageCircle, Minus, Monitor, Maximize, Settings, X } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Download, Layers, RefreshCw, LifeBuoy, MessageCircle, Minus, Monitor, Maximize, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -118,6 +118,7 @@ function TopMonitorPage() {
   const [fullscreenAvailable, setFullscreenAvailable] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
@@ -709,20 +710,27 @@ function TopMonitorPage() {
                 </Link>
 
                 </div></section>
-                <section className="omni-section" aria-labelledby="omni-layout-heading"><h2 id="omni-layout-heading" className="omni-section-heading">{settings.language === "it" ? "5. Disposizione & Layout" : "5. Arrangement & Layout"}</h2>
-                <div className="pt-2.5">
-                  <FixedLayoutControls
-                    lang={settings.language}
-                    orientation={layoutOrientation}
-                    verticalColumns={verticalColumnLimit}
-                    horizontalRows={horizontalRowLimit}
-                    onSelect={applyFixedLayout}
-                  />
-                </div>
-
-                <div className="border-t border-border/70 pt-2.5">
-                  <LayoutControls history={layoutHistory} lang={settings.language} onSelect={selectLayout} />
-                </div>
+                <section className="omni-section" aria-labelledby="omni-layout-heading">
+                  <h2 id="omni-layout-heading" className="omni-section-heading">
+                    <button type="button" className="omni-layout-toggle" aria-expanded={layoutMenuOpen} aria-controls="omni-layout-options" onClick={() => setLayoutMenuOpen((open) => !open)}>
+                      <span>{settings.language === "it" ? "5. Disposizione & Layout" : "5. Arrangement & Layout"}</span>
+                      {layoutMenuOpen ? <ChevronUp className="size-4 shrink-0" /> : <ChevronDown className="size-4 shrink-0" />}
+                    </button>
+                  </h2>
+                  {layoutMenuOpen && <div id="omni-layout-options">
+                    <div className="pt-2.5">
+                      <FixedLayoutControls
+                        lang={settings.language}
+                        orientation={layoutOrientation}
+                        verticalColumns={verticalColumnLimit}
+                        horizontalRows={horizontalRowLimit}
+                        onSelect={applyFixedLayout}
+                      />
+                    </div>
+                    <div className="border-t border-border/70 pt-2.5">
+                      <LayoutControls history={layoutHistory} lang={settings.language} onSelect={selectLayout} />
+                    </div>
+                  </div>}
                 </section>
                 <section className="omni-section"><button type="button" className="omni-action w-full" onClick={() => void getXcBridge().openExternal("https://apprentice.technology")}>6. Apprentice Technology ↗</button></section>
               </PopoverContent>
