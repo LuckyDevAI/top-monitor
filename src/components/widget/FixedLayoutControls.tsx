@@ -77,7 +77,7 @@ export function FixedLayoutControls({
       <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {t.layoutFixedTitle}
       </div>
-      <div className="grid grid-cols-2 gap-1.5">
+      <div className="flex flex-col gap-1.5">
         {OPTIONS.map((option) => {
           const active = isActive(option);
           return (
@@ -86,14 +86,14 @@ export function FixedLayoutControls({
               type="button"
               aria-pressed={active}
               onClick={() => onSelect(option.id)}
-              className={`flex min-w-0 flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-[10px] font-medium transition-colors ${
+              className={`flex min-w-0 items-center gap-1 rounded-md border px-1 py-1.5 text-[10px] font-medium transition-colors ${
                 active
                   ? "border-primary/80 bg-primary/15 text-foreground"
                   : "border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
               <LayoutGlyph orientation={option.orientation} count={option.count} />
-              <span className="w-full text-center leading-tight">{t[option.labelKey]}</span>
+              <span className="w-full text-left leading-tight">{t[option.labelKey]}</span>
             </button>
           );
         })}

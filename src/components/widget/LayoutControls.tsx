@@ -25,7 +25,7 @@ export function LayoutControls({ history, lang, onSelect }: {
             disabled={history.index === history.entries.length - 1} onClick={() => onSelect(history.index + 1)}><ChevronRight /></Button>
         </div>
       </div>
-      <div className="max-h-40 space-y-1 overflow-y-auto pr-0.5" role="listbox" aria-label={lang === "it" ? "Ultimi 10 layout" : "Last 10 layouts"}>
+      <div className="space-y-1" role="listbox" aria-label={lang === "it" ? "Ultimi 10 layout" : "Last 10 layouts"}>
         {items.map(({ entry, index }) => {
           const active = index === history.index;
           return (

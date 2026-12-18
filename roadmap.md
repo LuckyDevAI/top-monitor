@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Menu: temi e layout aperti, una voce per riga; verificati a 1280/501 px, selezione tema persistente e fondo raggiungibile.
+- [x] Desktop 1.0.16: quattro archivi ricompilati con il menu aggiornato; contenuto, versioni e SHA-256 dei download verificati, 164 test superati. Download permanenti aggiornati, disponibilità pubblica attende pubblicazione; avvio nativo non verificato.
+
 - [x] Impostazioni in un unico pannello scorrevole: sei sezioni sempre aperte, senza fisarmoniche e separate da linee orizzontali. Verificate a 1280/434 px, con 13 temi, fondo raggiungibile e nessuno scorrimento orizzontale; 11 test OMNI superati. Pacchetti desktop non ricompilati per questa modifica.
 
 - [x] Desktop 1.0.15: quattro pacchetti compilati con barre semaforo CPU/GPU/RAM e barre rosse Rete; 164 test superati, contenuto e download verificati con confronto integrale e SHA-256. Grafici provati anche dal bundle desktop nel browser. Download permanenti attendono pubblicazione; avvio nativo sui sistemi reali non verificato.
