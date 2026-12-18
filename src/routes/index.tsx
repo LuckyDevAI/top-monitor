@@ -614,9 +614,9 @@ function TopMonitorPage() {
                   <Settings className="size-4" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="omni-menu max-h-[80dvh] w-[min(340px,calc(100vw-24px))] space-y-2 overflow-y-auto p-3">
+              <PopoverContent align="end" aria-label={t.settings} className="omni-menu max-h-[80dvh] w-[min(340px,calc(100vw-24px))] space-y-2 overflow-y-auto p-3">
                 <OmniMenuSections settings={settings} onUpdate={updateSettings} isElectron={isElectron} />
-                <details className="omni-section"><summary>{settings.language === "it" ? "4. Sistema & Assistenza" : "4. System & Support"}</summary><div className="space-y-3 pt-2">
+                <section className="omni-section" aria-labelledby="omni-system-heading"><h2 id="omni-system-heading" className="omni-section-heading">{settings.language === "it" ? "4. Sistema & Assistenza" : "4. System & Support"}</h2><div className="space-y-3 pt-2">
                 {isElectron && getXcBridge().platform !== "linux" && <button type="button" role="switch" aria-checked={settings.autoStartWindows} className="omni-action" onClick={() => void updateSettings({ autoStartWindows: !settings.autoStartWindows })}>{settings.language === "it" ? "Avvio con il sistema" : "Start with system"}: {settings.autoStartWindows ? "✓" : "—"}</button>}
 
                 <button
@@ -708,8 +708,8 @@ function TopMonitorPage() {
                   <span>{settings.language === "it" ? "Scarica desktop" : "Download desktop"}</span>
                 </Link>
 
-                </div></details>
-                <details className="omni-section"><summary>{settings.language === "it" ? "5. Disposizione & Layout" : "5. Arrangement & Layout"}</summary>
+                </div></section>
+                <section className="omni-section" aria-labelledby="omni-layout-heading"><h2 id="omni-layout-heading" className="omni-section-heading">{settings.language === "it" ? "5. Disposizione & Layout" : "5. Arrangement & Layout"}</h2>
                 <div className="pt-2.5">
                   <FixedLayoutControls
                     lang={settings.language}
@@ -723,8 +723,8 @@ function TopMonitorPage() {
                 <div className="border-t border-border/70 pt-2.5">
                   <LayoutControls history={layoutHistory} lang={settings.language} onSelect={selectLayout} />
                 </div>
-                </details>
-                <button type="button" className="omni-action w-full" onClick={() => void getXcBridge().openExternal("https://apprentice.technology")}>6. Apprentice Technology ↗</button>
+                </section>
+                <section className="omni-section"><button type="button" className="omni-action w-full" onClick={() => void getXcBridge().openExternal("https://apprentice.technology")}>6. Apprentice Technology ↗</button></section>
               </PopoverContent>
             </Popover>
 

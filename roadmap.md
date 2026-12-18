@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Impostazioni in un unico pannello scorrevole: sei sezioni sempre aperte, senza fisarmoniche e separate da linee orizzontali. Verificate a 1280/434 px, con 13 temi, fondo raggiungibile e nessuno scorrimento orizzontale; 11 test OMNI superati. Pacchetti desktop non ricompilati per questa modifica.
+
 - [x] Desktop 1.0.15: quattro pacchetti compilati con barre semaforo CPU/GPU/RAM e barre rosse Rete; 164 test superati, contenuto e download verificati con confronto integrale e SHA-256. Grafici provati anche dal bundle desktop nel browser. Download permanenti attendono pubblicazione; avvio nativo sui sistemi reali non verificato.
 
 - [x] Rete 1×1: storico a barre verticali e misurazioni dentro il grafico. Verificati 100×100 px nel default e nella colonna singola, proporzioni nella riga singola a 1280/501 px; 159 test superati. Pacchetti desktop non ricompilati per questa modifica.
