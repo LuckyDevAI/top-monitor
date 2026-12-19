@@ -1,3 +1,4 @@
+import { MonthCalendarTile } from "@/components/widget/MonthCalendarTile";
 import { OmniMenuSections } from "@/components/widget/OmniMenuSections";
 import { resolveLocale, contentLanguage, directionFor, themeAccents } from "@/lib/omni-header";
 import { calendarUrlIssue, isCalendarContent, readCalendarCache } from "@/lib/calendar-source";
@@ -119,6 +120,20 @@ function TopMonitorPage() {
   const [maximized, setMaximized] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsOriginalWidth = useRef<number | null>(null);
+  useEffect(() => {
+    if (!isElectron) return;
+    if (menuOpen || settingsOpen) {
+      if (settingsOriginalWidth.current === null && window.innerWidth < 340) {
+        settingsOriginalWidth.current = window.innerWidth;
+        void getXcBridge().resizeWidth?.(364);
+      }
+    } else if (settingsOriginalWidth.current !== null) {
+      const width = settingsOriginalWidth.current;
+      settingsOriginalWidth.current = null;
+      void getXcBridge().resizeWidth?.(width);
+    }
+  }, [menuOpen, settingsOpen, isElectron]);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
   const [collapsed, setCollapsed] = useState(false);
@@ -408,6 +423,7 @@ function TopMonitorPage() {
   const applyWindowSize = (targetWidth: number, minWidth = WIDGET_MIN_WIDTH) => {
     if (typeof window === "undefined") return;
     if (isElectron) {
+      settingsOriginalWidth.current = null;
       void getXcBridge().resizeWidth?.(targetWidth);
       return;
     }
@@ -851,6 +867,8 @@ function TopMonitorPage() {
                           onCollapse={() => toggleModule("diskIo", false)}
                         />
                       );
+                    } else if (id === "monthCalendar") {
+                      content = <MonthCalendarTile language={settings.omniLocale ?? settings.language} onCollapse={() => toggleModule("monthCalendar", false)} />;
                     } else if (id === "calendar") {
                       content = (
                         <CalendarTile

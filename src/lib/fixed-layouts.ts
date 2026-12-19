@@ -17,6 +17,7 @@ export const SCREENSHOT_MODULE_ORDER: ModuleId[] = [
   "streamDeck",
   "virtualDesktops",
   "sensorStatus",
+  "monthCalendar",
 ];
 
 const SCREENSHOT_OPEN_MODULES: ReadonlySet<ModuleId> = new Set([

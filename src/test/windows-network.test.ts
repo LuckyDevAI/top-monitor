@@ -8,8 +8,8 @@ for (const file of ["desktop/main.js", "electron/main.cjs"]) {
     it("uses the same adapter for identity and counters and resets on adapter changes", async () => {
       const source = readFileSync(file, "utf8");
       const start = source.indexOf("let previousWindowsNetwork = null;");
-      const end = source.indexOf("\nasync function collectTelemetry", start) > 0
-        ? source.indexOf("\nasync function collectTelemetry", start)
+      const end = source.indexOf("\nasync function queryStaticHardware", start) > 0
+        ? source.indexOf("\nasync function queryStaticHardware", start)
         : source.indexOf("\nfunction sampleLinuxNetKb", start);
       expect(start).toBeGreaterThan(0);
       expect(end).toBeGreaterThan(start);

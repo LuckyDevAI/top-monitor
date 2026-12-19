@@ -2,6 +2,21 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 
+it("an intentional preset width supersedes temporary settings expansion", () => {
+ const source = readFileSync("src/routes/index.tsx", "utf8");
+ const start = source.indexOf("  const applyWindowSize =");
+ const end = source.indexOf("  /** Six fixed layouts", start);
+ const original = { current: 221 as number | null };
+ const resizeWidth = vi.fn();
+ const apply = runInNewContext(`${source.slice(start, end).replace(/: number/g, "")}; applyWindowSize`, {
+  window: {}, isElectron: true, settingsOriginalWidth: original,
+  WIDGET_MIN_WIDTH: 221, getXcBridge: () => ({ resizeWidth }),
+ }) as (width: number) => void;
+ apply(327);
+ expect(original.current).toBeNull();
+ expect(resizeWidth).toHaveBeenCalledWith(327);
+});
+
 for (const path of ["electron/main.cjs", "desktop/main.js"]) {
   describe(`${path}: width IPC`, () => {
     function setup() {

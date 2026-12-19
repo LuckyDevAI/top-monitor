@@ -14,6 +14,7 @@ const {
   queryWindowsLiveMetrics,
 } = require("./windows-telemetry.cjs");
 
+const { createSlowSensorCache } = require("./slow-sensors.cjs");
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
 const { createHardwareStartup } = require("./hardware-startup.cjs");
 const { createLaunchTargetHandler } = require("./launch-target.cjs");
@@ -31,7 +32,7 @@ process.on("unhandledRejection", (reason) => startupLog.error("unhandledRejectio
 
 const DEFAULT_SETTINGS = {
   expandedModules: [],
-  layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck"], savedAt: null }], index: 0 },
+  layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "monthCalendar"], savedAt: null }], index: 0 },
   language: "it",
   accentColor: "#EAB308",
   verticalColumns: 2,
@@ -48,6 +49,7 @@ const DEFAULT_SETTINGS = {
     disks: false,
     diskIo: false,
     calendar: true,
+      monthCalendar: false,
     streamDeck: false,
     virtualDesktops: true,
     sensorStatus: true,
@@ -303,6 +305,17 @@ function queryDisks() {
   });
 }
 
+const fastWindowsNetwork = createSlowSensorCache(queryWindowsNetwork, 1000);
+const slowWindowsSensors = createSlowSensorCache(async () => {
+ const nvidiaGpu = await queryNvidiaSmi();
+ const liveMetrics = await queryWindowsLiveMetrics({
+  includeDiskIo: Boolean(settings.diskIoEnabled), includeGpuFallback: !nvidiaGpu,
+  diskLabelsByLetter: Object.fromEntries(latestDisks.map(d => [d.letter, d.label])),
+  diskIoTracker: windowsDiskIoTracker,
+ });
+ return { nvidiaGpu, liveMetrics };
+});
+const slowDiskScan = createSlowSensorCache(queryDisks);
 async function buildTelemetry() {
   const cpu = sampleCpuPercent();
   const totalMemGb = Number((os.totalmem() / 1073741824).toFixed(1));
@@ -326,16 +339,8 @@ async function buildTelemetry() {
     if (!staticWindowsHw) {
       staticWindowsHw = await queryWindowsStaticHardware();
     }
-    const diskLabelsByLetter = Object.fromEntries(latestDisks.map((d) => [d.letter, d.label]));
-    const nvidiaGpu = await queryNvidiaSmi();
-    const [winNet, liveMetrics] = await Promise.all([
-      queryWindowsNetwork(),
-      queryWindowsLiveMetrics({
-        includeDiskIo: Boolean(settings.diskIoEnabled),
-        includeGpuFallback: !nvidiaGpu,
-        diskLabelsByLetter,
-        diskIoTracker: windowsDiskIoTracker,
-      }),
+    const [winNet, { nvidiaGpu, liveMetrics }] = await Promise.all([
+      fastWindowsNetwork.get(), slowWindowsSensors.get(),
     ]);
     cpu.name = staticWindowsHw?.cpu?.name || cpu.name;
     cpu.cores = staticWindowsHw?.cpu?.cores || cpu.cores;
@@ -478,7 +483,7 @@ function createWindow() {
     try {
       pollTickCount += 1;
       if (pollTickCount % DISK_REFRESH_TICKS === 0) {
-        void queryDisks();
+        void slowDiskScan.get().catch(() => {});
       }
       const snapshot = latestTelemetry = await buildTelemetry();
       if (mainWindow && !mainWindow.isDestroyed()) {
@@ -505,7 +510,7 @@ const ensureHardwareReady = createHardwareStartup({
     if (process.platform === "win32") staticWindowsHw = await queryWindowsStaticHardware();
   },
   scanDisks: queryDisks,
-  primeNetwork: () => process.platform === "win32" ? queryWindowsNetwork() : Promise.resolve(),
+  primeNetwork: () => process.platform === "win32" ? fastWindowsNetwork.get() : Promise.resolve(),
   collectTelemetry: async () => latestTelemetry = await buildTelemetry(),
 });
 

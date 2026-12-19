@@ -20,6 +20,7 @@ import { Route as ApiPublicDownloadLinuxRouteImport } from './routes/api/public/
 import { Route as ApiPublicDownloadMacosArm64RouteImport } from './routes/api/public/download/macos-arm64'
 import { Route as ApiPublicDownloadMacosX64RouteImport } from './routes/api/public/download/macos-x64'
 import { Route as ApiPublicDownloadWindowsRouteImport } from './routes/api/public/download/windows'
+import { Route as ApiPublicDownloadWindowsSetupRouteImport } from './routes/api/public/download/windows-setup'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -79,6 +80,12 @@ const ApiPublicDownloadWindowsRoute =
     path: '/api/public/download/windows',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicDownloadWindowsSetupRoute =
+  ApiPublicDownloadWindowsSetupRouteImport.update({
+    id: '/api/public/download/windows-setup',
+    path: '/api/public/download/windows-setup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/api/public/download/macos-arm64': typeof ApiPublicDownloadMacosArm64Route
   '/api/public/download/macos-x64': typeof ApiPublicDownloadMacosX64Route
   '/api/public/download/windows': typeof ApiPublicDownloadWindowsRoute
+  '/api/public/download/windows-setup': typeof ApiPublicDownloadWindowsSetupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -104,6 +112,7 @@ export interface FileRoutesByTo {
   '/api/public/download/macos-arm64': typeof ApiPublicDownloadMacosArm64Route
   '/api/public/download/macos-x64': typeof ApiPublicDownloadMacosX64Route
   '/api/public/download/windows': typeof ApiPublicDownloadWindowsRoute
+  '/api/public/download/windows-setup': typeof ApiPublicDownloadWindowsSetupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -118,6 +127,7 @@ export interface FileRoutesById {
   '/api/public/download/macos-arm64': typeof ApiPublicDownloadMacosArm64Route
   '/api/public/download/macos-x64': typeof ApiPublicDownloadMacosX64Route
   '/api/public/download/windows': typeof ApiPublicDownloadWindowsRoute
+  '/api/public/download/windows-setup': typeof ApiPublicDownloadWindowsSetupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/api/public/download/macos-arm64'
     | '/api/public/download/macos-x64'
     | '/api/public/download/windows'
+    | '/api/public/download/windows-setup'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
     | '/api/public/download/macos-arm64'
     | '/api/public/download/macos-x64'
     | '/api/public/download/windows'
+    | '/api/public/download/windows-setup'
   id:
     | '__root__'
     | '/'
@@ -158,6 +170,7 @@ export interface FileRouteTypes {
     | '/api/public/download/macos-arm64'
     | '/api/public/download/macos-x64'
     | '/api/public/download/windows'
+    | '/api/public/download/windows-setup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -170,6 +183,7 @@ export interface RootRouteChildren {
   ApiPublicDownloadMacosArm64Route: typeof ApiPublicDownloadMacosArm64Route
   ApiPublicDownloadMacosX64Route: typeof ApiPublicDownloadMacosX64Route
   ApiPublicDownloadWindowsRoute: typeof ApiPublicDownloadWindowsRoute
+  ApiPublicDownloadWindowsSetupRoute: typeof ApiPublicDownloadWindowsSetupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -251,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDownloadWindowsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/download/windows-setup': {
+      id: '/api/public/download/windows-setup'
+      path: '/api/public/download/windows-setup'
+      fullPath: '/api/public/download/windows-setup'
+      preLoaderRoute: typeof ApiPublicDownloadWindowsSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -277,6 +298,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDownloadMacosArm64Route: ApiPublicDownloadMacosArm64Route,
   ApiPublicDownloadMacosX64Route: ApiPublicDownloadMacosX64Route,
   ApiPublicDownloadWindowsRoute: ApiPublicDownloadWindowsRoute,
+  ApiPublicDownloadWindowsSetupRoute: ApiPublicDownloadWindowsSetupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

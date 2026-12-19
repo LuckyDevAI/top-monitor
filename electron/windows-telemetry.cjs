@@ -1,8 +1,8 @@
 const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 
-const TELEMETRY_POLL_MS = 5000;
-const DISK_REFRESH_TICKS = 6;
+const TELEMETRY_POLL_MS = 1000;
+const DISK_REFRESH_TICKS = 5;
 
 function runPowerShell(script, timeout = 5000) {
   return new Promise((resolve) => {

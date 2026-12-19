@@ -15,6 +15,7 @@ const Store = require("electron-store");
 const si = require("systeminformation");
 const ical = require("node-ical");
 const sensors = require("./sensors");
+const { createSlowSensorCache } = require("./slow-sensors.cjs");
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
 const { createHardwareStartup } = require("./hardware-startup.cjs");
 const { createLaunchTargetHandler } = require("./launch-target.cjs");
@@ -23,7 +24,7 @@ const store = new Store({
   name: "top-monitor-settings",
   defaults: {
     expandedModules: [],
-    layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck"], savedAt: null }], index: 0 },
+    layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "monthCalendar"], savedAt: null }], index: 0 },
     language: "it",
     accentColor: "#EAB308",
     verticalColumns: 2,
@@ -40,6 +41,7 @@ const store = new Store({
       disks: false,
       diskIo: false,
       calendar: true,
+      monthCalendar: false,
       streamDeck: false,
       virtualDesktops: true,
       sensorStatus: true,
@@ -289,7 +291,7 @@ async function queryStaticHardware() {
   if (!cachedStaticInfo) {
     const [cpuInfo, gpuInfo] = await Promise.all([
       si.cpu(),
-      si.graphics(),
+      slowGraphics.get(),
     ]);
     const primaryGpu = gpuInfo.controllers?.[0];
     cachedStaticInfo = {
@@ -302,22 +304,9 @@ async function queryStaticHardware() {
   }
 }
 
-async function collectTelemetry() {
-  await queryStaticHardware();
-
-  const activeIface = process.platform === "win32" ? null : await si.networkInterfaceDefault();
-  const [load, speed, mem, network, graphics, netIfaces] = await Promise.all([
-    si.currentLoad(),
-    si.cpuCurrentSpeed(),
-    si.mem(),
-    process.platform === "win32" ? queryWindowsNetwork() : si.networkStats(activeIface),
-    si.graphics(),
-    process.platform === "win32" ? Promise.resolve([]) : si.networkInterfaces(),
-  ]);
-
-  const primaryGpu = graphics.controllers?.[0];
-  const net = Array.isArray(network) ? network[0] : null;
-  const adapter = netIfaces.find((n) => n.iface === activeIface);
+const fastWindowsNetwork = createSlowSensorCache(queryWindowsNetwork, 1000);
+const slowGraphics = createSlowSensorCache(() => si.graphics());
+const slowSidecar = createSlowSensorCache(async () => {
   let sidecarSensors = null;
   let sidecarAudio = { volume: 50, muted: false, playing: false, trackLabel: "Windows Audio" };
   let sensorStatus = store.get("advancedSensors") ? "basic" : "offline";
@@ -331,7 +320,7 @@ async function collectTelemetry() {
         sidecarAudio = { ...sidecarAudio, volume: vol.volume, muted: Boolean(vol.muted) };
       }
       smartCounter += 1;
-      if (store.get("smartEnabled") && (smartCounter >= 5 || latestSmart.length === 0)) {
+      if (store.get("smartEnabled") && (smartCounter >= 1 || latestSmart.length === 0)) {
         smartCounter = 0;
         const smartRes = await sensors.getSmart();
         if (Array.isArray(smartRes.drives)) latestSmart = smartRes.drives;
@@ -340,6 +329,27 @@ async function collectTelemetry() {
       sensorStatus = "basic";
     }
   }
+
+  return { sidecarSensors, sidecarAudio, sensorStatus };
+});
+
+async function collectTelemetry() {
+  await queryStaticHardware();
+
+  const activeIface = process.platform === "win32" ? null : await si.networkInterfaceDefault();
+  const [load, speed, mem, network, graphics, netIfaces] = await Promise.all([
+    si.currentLoad(),
+    si.cpuCurrentSpeed(),
+    si.mem(),
+    process.platform === "win32" ? fastWindowsNetwork.get() : si.networkStats(activeIface),
+    slowGraphics.get(),
+    process.platform === "win32" ? Promise.resolve([]) : si.networkInterfaces(),
+  ]);
+
+  const primaryGpu = graphics.controllers?.[0];
+  const net = Array.isArray(network) ? network[0] : null;
+  const adapter = netIfaces.find((n) => n.iface === activeIface);
+  const { sidecarSensors, sidecarAudio, sensorStatus } = await slowSidecar.get();
 
   const usedGb = Number(((mem.total - mem.available) / 1073741824).toFixed(1));
   const totalGb = Number((mem.total / 1073741824).toFixed(1));
@@ -399,7 +409,7 @@ async function collectTelemetry() {
 
 function schedulePolling() {
   if (pollTimer) clearInterval(pollTimer);
-  const intervalMs = isWindowVisible ? 5000 : 10000;
+  const intervalMs = 1000;
   pollTimer = setInterval(async () => {
     if (pollInFlight || !mainWindow || mainWindow.isDestroyed()) return;
     pollInFlight = true;
@@ -510,7 +520,7 @@ function createTray() {
 const ensureHardwareReady = createHardwareStartup({
   scanHardware: queryStaticHardware,
   scanDisks: queryWindowsDisks,
-  primeNetwork: () => process.platform === "win32" ? queryWindowsNetwork() : Promise.resolve(),
+  primeNetwork: () => process.platform === "win32" ? fastWindowsNetwork.get() : Promise.resolve(),
   collectTelemetry: async () => latestTelemetry = await collectTelemetry(),
 });
 
@@ -650,7 +660,8 @@ if (!app.requestSingleInstanceLock()) {
     await ensureHardwareReady();
     createWindow();
     createTray();
-    setInterval(() => void queryWindowsDisks(), 30000);
+    const slowDisks = createSlowSensorCache(queryWindowsDisks);
+    setInterval(() => void slowDisks.get().catch(() => {}), 5000);
     if (store.get("diskIoEnabled")) startDiskIoWorker();
     schedulePolling();
   });

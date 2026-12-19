@@ -48,8 +48,8 @@ describe("Windows native telemetry (electron/windows-telemetry.cjs)", () => {
     for (const value of [null, undefined, 0, -1, "[N/A]"]) expect(winTelemetry.mhzToGhz(value)).toBeNull();
   });
 
-  it("polls telemetry every 5 seconds (5000 ms)", () => {
-    expect(winTelemetry.TELEMETRY_POLL_MS).toBe(5000);
+  it("polls fast telemetry every second (1000 ms)", () => {
+    expect(winTelemetry.TELEMETRY_POLL_MS).toBe(1000);
   });
 
   it("parses nvidia-smi CSV and selects the discrete GPU with largest VRAM", () => {

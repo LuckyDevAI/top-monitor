@@ -1,6 +1,7 @@
 export const MONITOR_WEB_URL = "https://monitor.apprentice.technology";
 export const WINDOWS_DOWNLOAD_PATH = "/api/public/download/windows";
 export const WINDOWS_DOWNLOAD_URL = `${MONITOR_WEB_URL}${WINDOWS_DOWNLOAD_PATH}`;
+export const WINDOWS_SETUP_URL = `${MONITOR_WEB_URL}/api/public/download/windows-setup`;
 
 export interface DesktopRelease {
   version: string;

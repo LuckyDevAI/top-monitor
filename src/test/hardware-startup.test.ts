@@ -16,11 +16,13 @@ const { createHardwareStartup } = require("../../electron/hardware-startup.cjs")
 describe("native first startup", () => {
   it("the Windows wrapper replaces a saved demo profile with current native readings", async () => {
     const source = readFileSync("electron/main.cjs", "utf8");
-    const start = source.indexOf("async function buildTelemetry()");
+    const start = source.indexOf("const fastWindowsNetwork =");
     const end = source.indexOf("\nconst server = http.createServer", start);
     const settings: Record<string, unknown> = { hardwareAutoDetected: true, advancedSensors: true, diskIoEnabled: true };
     const collect = runInNewContext(`${source.slice(start, end)}; buildTelemetry`, {
       process: { platform: "win32" }, Date,
+      createSlowSensorCache: require("../../electron/slow-sensors.cjs").createSlowSensorCache,
+      queryDisks: async () => [],
       settings, saveSettings: (patch: object) => Object.assign(settings, patch),
       os: { totalmem: () => 32 * 1073741824, freemem: () => 12 * 1073741824 },
       sampleCpuPercent: () => ({ name: "OS CPU", cores: 8, threads: 16, loadPercent: 5 }),
@@ -45,6 +47,8 @@ describe("native first startup", () => {
     const saved: Record<string, unknown> = {};
     const collect = runInNewContext(`let cachedStaticInfo = null; ${source.slice(start, end)}; collectTelemetry`, {
       process: { platform: "win32" }, Date,
+      createSlowSensorCache: require("../../electron/slow-sensors.cjs").createSlowSensorCache,
+      queryDisks: async () => [],
       store: { get: () => false, set: (key: string, value: unknown) => { saved[key] = value; } },
       si: {
         cpu: async () => ({ manufacturer: "Native", brand: "CPU", physicalCores: 6, cores: 12 }),

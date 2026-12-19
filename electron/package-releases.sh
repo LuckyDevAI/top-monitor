@@ -11,6 +11,7 @@ mkdir -p "$STAGE/app" "$RELEASE" "$ARCHIVES"
 
 bunx vite build --config electron/build.config.ts
 cp electron/main.cjs electron/preload.cjs electron/loopback-server.cjs electron/windows-telemetry.cjs electron/windows-shortcuts.cjs electron/hardware-startup.cjs electron/launch-target.cjs electron/package.json "$STAGE/app/"
+cp electron/slow-sensors.cjs "$STAGE/app/"
 cp -r dist "$STAGE/app/dist"
 [ ! -d electron/assets ] || cp -r electron/assets "$STAGE/app/assets"
 printf '{"type":"module"}\n' > "$STAGE/app/dist/package.json"
@@ -74,6 +75,13 @@ unzip -t "$ARCHIVES/TOP-MONITOR-Windows-v${VERSION}.zip" >/dev/null
 unzip -t "$ARCHIVES/TOP-MONITOR-macOS-Apple-Silicon-v${VERSION}.zip" >/dev/null
 unzip -t "$ARCHIVES/TOP-MONITOR-macOS-Intel-v${VERSION}.zip" >/dev/null
 tar -tzf "$ARCHIVES/TOP-MONITOR-Linux-v${VERSION}.tar.gz" >/dev/null
+
+python3 electron/installer-manifest.py "$RELEASE/TOP-MONITOR-win32-x64" > "$STAGE/uninstall-files.nsh"
+nix shell nixpkgs#nsis -c makensis -DVERSION="$VERSION" \
+  -DUNINSTALL_MANIFEST="$STAGE/uninstall-files.nsh" \
+  -DAPPDIR="$RELEASE/TOP-MONITOR-win32-x64" \
+  -DOUTPUT="$ARCHIVES/TOP-MONITOR-Windows-Setup-v${VERSION}.exe" electron/installer.nsi
+test -s "$ARCHIVES/TOP-MONITOR-Windows-Setup-v${VERSION}.exe"
 
 (
   cd "$ARCHIVES"

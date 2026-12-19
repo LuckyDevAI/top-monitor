@@ -9,6 +9,7 @@ export type ModuleId =
   | "thermals"
   | "disks"
   | "diskIo"
+  | "monthCalendar"
   | "calendar"
   | "streamDeck"
   | "virtualDesktops"

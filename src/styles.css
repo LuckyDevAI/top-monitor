@@ -286,7 +286,12 @@
 :root[data-omni-theme="rainbow"] .omni-menu { background-image: linear-gradient(135deg, color-mix(in oklab, var(--primary) 15%, transparent), transparent, color-mix(in oklab, var(--network-upload) 12%, transparent)); }
 .omni-section { padding: 10px 0; font-size: 12px; }
 .omni-section + .omni-section { border-top: 1px solid var(--border); }
-.omni-section-heading { font-size: 12px; line-height: 1.5; font-weight: 600; }
+.omni-section-heading { font-size: 14px; line-height: 1.5; font-weight: 600; }
+.omni-menu { font-size: 13px; line-height: 1.5; overflow-wrap: normal; }
+.month-calendar-date { text-align: center; font-size: 6.5px; text-transform: capitalize; white-space: nowrap; }
+.month-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 6.5px; line-height: 8px; }
+.month-calendar-grid [data-outside="true"] { opacity: .35; }
+.month-calendar-grid [data-today="true"] { background: var(--status-warn); color: var(--background); border-radius: 2px; font-weight: 700; }
 .omni-action { display: flex; align-items: center; min-height: 44px; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--secondary); text-align: start; }
 .omni-action[aria-pressed="true"] { border-color: var(--primary); }
 .omni-action:hover { background: var(--accent); }

@@ -63,6 +63,7 @@ export function createDefaultSettings(): WidgetSettings {
       disks: false,
       diskIo: false,
       calendar: true,
+      monthCalendar: false,
       streamDeck: false,
       virtualDesktops: true,
       sensorStatus: true,
@@ -211,6 +212,8 @@ function createBrowserSimulator(): XcApi {
     return forcedStatus ?? getSensorStatus();
   }
 
+  let lastSlowSnapshot: TelemetrySnapshot | null = null;
+  let slowAt = -Infinity;
   function buildSnapshot(): TelemetrySnapshot {
     const status = currentStatus();
     const elevated = status === "elevated";
@@ -224,7 +227,7 @@ function createBrowserSimulator(): XcApi {
     const readD = settings.diskIoEnabled ? Number((Math.random() * 16 + 0.4).toFixed(2)) : 0;
     const writeD = settings.diskIoEnabled ? Number((Math.random() * 9 + 0.2).toFixed(2)) : 0;
 
-    return {
+    const snapshot: TelemetrySnapshot = {
       timestamp: Date.now(),
       sensorStatus: status,
       cpu: {
@@ -279,6 +282,16 @@ function createBrowserSimulator(): XcApi {
       },
       audio: { ...audioState },
     };
+    if (!lastSlowSnapshot || Date.now() - slowAt >= 5000) {
+      slowAt = Date.now(); lastSlowSnapshot = snapshot;
+    } else {
+      snapshot.thermals = status === "offline" ? { cpuTempC: null, gpuTempC: null, fans: [] } : lastSlowSnapshot.thermals;
+      snapshot.gpu.tempC = snapshot.thermals.gpuTempC;
+      snapshot.disks = lastSlowSnapshot.disks;
+      snapshot.smart = settings.smartEnabled ? lastSlowSnapshot.smart : [];
+      snapshot.diskIo = settings.diskIoEnabled ? lastSlowSnapshot.diskIo : { active: false, totalReadMbPerSec: 0, totalWriteMbPerSec: 0, drives: [] };
+    }
+    return snapshot;
   }
 
   function tick() {
