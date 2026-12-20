@@ -150,48 +150,46 @@ export function DisksTile({
 
   return (
     <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col justify-start gap-1.5 overflow-hidden p-1.5">
-      <div className="flex shrink-0 items-center justify-between gap-1">
-        <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1 gap-y-0.5">
+        <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <HardDrive className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="whitespace-nowrap" title={t.modules.disks}>{t.tileTitles.disks}</span>
+          <span className="truncate" title={t.modules.disks}>{t.tileTitles.disks}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <label className="flex cursor-pointer items-center gap-0.5 text-[9px] text-muted-foreground" title={t.includeRemovable}>
-            <Usb className="size-2" />
-            <span className="flex h-3.5 w-6 shrink-0 items-center overflow-hidden">
-              <Switch
-                checked={includeRemovable}
-                onCheckedChange={onToggleRemovable}
-                aria-label={t.includeRemovable}
-                className="h-5 w-9 origin-left scale-[0.65]"
-              />
-            </span>
-          </label>
-          <label className="flex cursor-pointer items-center gap-0.5 text-[9px] text-muted-foreground" title={t.smartEnabled}>
-            <Thermometer className="size-2" />
-            <span className="flex h-3.5 w-6 shrink-0 items-center overflow-hidden">
-              <Switch
-                checked={smartEnabled}
-                onCheckedChange={onToggleSmart}
-                aria-label={t.smartEnabled}
-                className="h-5 w-9 origin-left scale-[0.65]"
-              />
-            </span>
-          </label>
+        <ModuleCollapseButton
+          label={t.collapseModule}
+          moduleName={t.modules.disks}
+          onClick={onCollapse}
+        />
+        <div className="col-span-2 flex min-w-0 items-center justify-end gap-1">
+          <button
+            type="button"
+            onClick={() => onToggleRemovable(!includeRemovable)}
+            aria-pressed={includeRemovable}
+            aria-label={t.includeRemovable}
+            title={t.includeRemovable}
+            className="flex size-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-secondary aria-pressed:bg-secondary aria-pressed:text-[var(--widget-accent)]"
+          >
+            <Usb className="size-2.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggleSmart(!smartEnabled)}
+            aria-pressed={smartEnabled}
+            aria-label={t.smartEnabled}
+            title={t.smartEnabled}
+            className="flex size-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-secondary aria-pressed:bg-secondary aria-pressed:text-[var(--widget-accent)]"
+          >
+            <Thermometer className="size-2.5" />
+          </button>
           <button
             type="button"
             onClick={onRefresh}
-            className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="flex size-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             title={t.refresh}
             aria-label={t.refresh}
           >
             <RefreshCw className="size-2.5" />
           </button>
-          <ModuleCollapseButton
-            label={t.collapseModule}
-            moduleName={t.modules.disks}
-            onClick={onCollapse}
-          />
         </div>
       </div>
 
