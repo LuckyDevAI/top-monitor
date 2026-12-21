@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 
-it("temporarily expands narrow desktop settings to 180px and restores the previous width", () => {
+it("temporarily expands narrow desktop settings to 200px for the 190px menu and restores the previous width", () => {
  const source = readFileSync("src/routes/index.tsx", "utf8");
  const start = source.indexOf("  useEffect(() => {", source.indexOf("const settingsOriginalWidth"));
  const end = source.indexOf("  const [wizardOpen", start);
@@ -10,13 +10,13 @@ it("temporarily expands narrow desktop settings to 180px and restores the previo
  const resizeWidth = vi.fn();
  const run = (width: number, open: boolean) => runInNewContext(source.slice(start, end), {
   useEffect: (effect: () => void) => effect(), isElectron: true,
-  menuOpen: open, settingsOpen: false, window: { innerWidth: width },
+  menuOpen: open, settingsOpen: false, sensorsMenuOpen: false, window: { innerWidth: width },
   settingsOriginalWidth: original, getXcBridge: () => ({ resizeWidth }),
  });
  run(114, true);
- expect(resizeWidth).toHaveBeenLastCalledWith(180);
+ expect(resizeWidth).toHaveBeenLastCalledWith(200);
  expect(original.current).toBe(114);
- run(180, false);
+ run(200, false);
  expect(resizeWidth).toHaveBeenLastCalledWith(114);
  expect(original.current).toBeNull();
  resizeWidth.mockClear();

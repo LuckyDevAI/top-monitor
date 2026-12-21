@@ -249,10 +249,10 @@ describe("TOP MONITOR core rules", () => {
     expect(getModuleDimensions("streamDeck", 159)).toEqual({ width: 318, height: 159 });
     expect(getModuleDimensions("disks", 159)).toEqual({ width: 318, height: 318 });
 
-    // Orizzontale: sempre 2 righe, stesse proporzioni sulle 10 colonne dei 14 moduli.
+    // Orizzontale: 2 righe; il nuovo quadrato privacy aggiunge una colonna a moduli tutti aperti.
     const columns = getHorizontalLayout(MODULE_ORDER).columns;
-    expect(columns).toBe(10);
-    expect(getTileSize(1085, columns)).toBe(103);
+    expect(columns).toBe(11);
+    expect(getTileSize(1085, columns)).toBe(93);
 
     // Finestra più stretta: si riduce tutto, senza scendere sotto il minimo.
     expect(getTileSize(200, 3)).toBe(62);
@@ -296,7 +296,7 @@ describe("TOP MONITOR core rules", () => {
         }
       }
     }
-    expect(occupied.size).toBe(20);
+    expect(occupied.size).toBe(21);
   });
 
   it("calculates exact analog clock hand angles for the square round-clock tile", () => {
@@ -314,7 +314,7 @@ describe("TOP MONITOR core rules", () => {
     expect(MODULE_ORDER).toContain("gpu");
     expect(MODULE_ORDER).toContain("ram");
     expect(MODULE_ORDER).toContain("analogClock");
-    expect(MODULE_ORDER).toHaveLength(15);
+    expect(MODULE_ORDER).toHaveLength(16);
   });
 
   it("pairs SMART drive type and temperature inline with each fixed disk and skips removable USB drives", () => {
@@ -405,7 +405,7 @@ describe("TOP MONITOR core rules", () => {
 
   it("starts with the screenshot modules open in two vertical columns", () => {
     const defaults = createDefaultSettings();
-    expect(Object.keys(defaults.enabledModules)).toHaveLength(15);
+    expect(Object.keys(defaults.enabledModules)).toHaveLength(16);
     expect(defaults.verticalColumns).toBe(2);
     expect(Object.entries(defaults.enabledModules).filter(([, on]) => on).map(([id]) => id).sort()).toEqual(
       ["clock", "analogClock", "weather", "cpu", "gpu", "ram", "network", "calendar", "sensorStatus", "virtualDesktops"].sort(),
@@ -429,8 +429,8 @@ describe("TOP MONITOR core rules", () => {
         }
       }
     }
-    // 10 singoli + Calendario (2 celle) + Stream Deck (2) + Dischi & Temp (4)
-    expect(occupied.size).toBe(20);
+    // 13 singoli + Agenda (2 celle) + Stream Deck (2) + Dischi & Temp (4)
+    expect(occupied.size).toBe(21);
     expect(layout.placements.get("network")).toMatchObject({ span: 1, rowSpan: 1 });
     expect(layout.placements.get("calendar")).toMatchObject({ span: 1, rowSpan: 2 });
     expect(layout.placements.get("disks")).toMatchObject({ span: 2, rowSpan: 2 });
@@ -512,13 +512,13 @@ describe("TOP MONITOR core rules", () => {
 
     const all = getHorizontalLayout(MODULE_ORDER);
     expect(all.rows).toBe(2);
-    expect(all.columns).toBe(10);
+    expect(all.columns).toBe(11);
     expect(all.placements.get("clock")?.row).toBe(1);
     expect(all.placements.get("disks")?.span).toBe(2);
     expect(all.placements.get("disks")?.row).toBe(1)
     expect(all.placements.get("disks")?.rowSpan).toBe(2);
     expect(all.placements.get("streamDeck")?.row).toBe(2);
-    expect(new Set(all.placements.keys()).size).toBe(15);
+    expect(new Set(all.placements.keys()).size).toBe(16);
     const occupied = new Set<string>();
     for (const placement of all.placements.values()) {
       for (let r = 0; r < placement.rowSpan; r += 1) {

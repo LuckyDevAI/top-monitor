@@ -15,6 +15,7 @@ const Store = require("electron-store");
 const si = require("systeminformation");
 const ical = require("node-ical");
 const sensors = require("./sensors");
+const { createPrivacyScanHandler } = require("./hardware-privacy.cjs");
 const { createSlowSensorCache } = require("./slow-sensors.cjs");
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
 const { createHardwareStartup } = require("./hardware-startup.cjs");
@@ -24,7 +25,7 @@ const store = new Store({
   name: "top-monitor-settings",
   defaults: {
     expandedModules: [],
-    layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "monthCalendar"], savedAt: null }], index: 0 },
+    layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "monthCalendar", "privacy"], savedAt: null }], index: 0 },
     language: "it",
     accentColor: "#EAB308",
     verticalColumns: 2,
@@ -42,6 +43,7 @@ const store = new Store({
       diskIo: false,
       calendar: true,
       monthCalendar: false,
+      privacy: false,
       streamDeck: false,
       virtualDesktops: true,
       sensorStatus: true,
@@ -525,7 +527,8 @@ const ensureHardwareReady = createHardwareStartup({
 });
 
 function registerIpc() {
-  ipcMain.handle("xc:get-settings", async () => {
+  ipcMain.handle("xc:privacy-scan", createPrivacyScanHandler(() => mainWindow, isTrustedLaunchUrl));
+ipcMain.handle("xc:get-settings", async () => {
     await ensureHardwareReady();
     return store.store;
   });

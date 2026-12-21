@@ -13,7 +13,8 @@ export type ModuleId =
   | "calendar"
   | "streamDeck"
   | "virtualDesktops"
-  | "sensorStatus";
+  | "sensorStatus"
+  | "privacy";
 
 export type Language = "it" | "en";
 export type SensorStatus = "elevated" | "basic" | "offline";
@@ -188,6 +189,7 @@ export interface CalendarEventItem {
 
 export interface XcApi {
   isElectron: boolean;
+  scanHardwarePrivacy?: () => Promise<import("./hardware-privacy").PrivacyReport>;
   getSettings: () => Promise<WidgetSettings>;
   saveSettings: (patch: Partial<WidgetSettings>) => Promise<WidgetSettings>;
   getTelemetry: () => Promise<TelemetrySnapshot>;

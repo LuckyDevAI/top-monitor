@@ -322,3 +322,5 @@
 .omni-window-control { min-width: 22px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--muted-foreground); }
 .omni-window-control:hover { background: var(--secondary); }
 .omni-section :focus-visible, .omni-window-control:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+:root { --privacy-warn: #ffd600; }

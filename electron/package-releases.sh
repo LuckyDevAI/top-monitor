@@ -11,7 +11,7 @@ mkdir -p "$STAGE/app" "$RELEASE" "$ARCHIVES"
 
 bunx vite build --config electron/build.config.ts
 cp electron/main.cjs electron/preload.cjs electron/loopback-server.cjs electron/windows-telemetry.cjs electron/windows-shortcuts.cjs electron/hardware-startup.cjs electron/launch-target.cjs electron/package.json "$STAGE/app/"
-cp electron/slow-sensors.cjs "$STAGE/app/"
+cp electron/hardware-privacy.cjs electron/slow-sensors.cjs "$STAGE/app/"
 cp -r dist "$STAGE/app/dist"
 [ ! -d electron/assets ] || cp -r electron/assets "$STAGE/app/assets"
 printf '{"type":"module"}\n' > "$STAGE/app/dist/package.json"

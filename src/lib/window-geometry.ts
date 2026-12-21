@@ -74,6 +74,7 @@ export const MODULE_TILE_SIZE: Record<ModuleId, ModuleSize> = {
   diskIo: 1,
   calendar: 2,
   monthCalendar: 1,
+  privacy: 1,
   disks: 4,
   streamDeck: 2,
   virtualDesktops: 1,

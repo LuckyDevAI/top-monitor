@@ -2,7 +2,7 @@ import type { Language, ModuleId } from "./top-monitor-types";
 
 export const MODULE_ORDER: ModuleId[] = [
   "clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus",
-  "thermals", "diskIo", "disks", "streamDeck", "monthCalendar",
+  "thermals", "diskIo", "disks", "streamDeck", "monthCalendar", "privacy",
 ];
 
 export const TRANSLATIONS = {
@@ -154,12 +154,13 @@ export const TRANSLATIONS = {
       disks: "Dischi & Temp",
       diskIo: "I/O Dischi",
       calendar: "Agenda",
+      privacy: "Controlla Privacy",
       monthCalendar: "Calendario mensile",
       streamDeck: "Controlli Stream Deck",
       virtualDesktops: "Desktop Virtuali",
       sensorStatus: "Stato Sensori",
     } as Record<ModuleId, string>,
-    tileTitles: { clock: "ORA", analogClock: "OROLOGIO", weather: "METEO", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "RETE", thermals: "TEMP", disks: "DISCHI", diskIo: "I/O", calendar: "AGENDA", monthCalendar: "CALENDARIO", streamDeck: "DECK", virtualDesktops: "DESKTOP\nVIRTUALI", sensorStatus: "STATO" } as Record<ModuleId, string>,
+    tileTitles: { privacy: "Privacy", clock: "ORA", analogClock: "OROLOGIO", weather: "METEO", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "RETE", thermals: "TEMP", disks: "DISCHI", diskIo: "I/O", calendar: "AGENDA", monthCalendar: "CALENDARIO", streamDeck: "DECK", virtualDesktops: "DESKTOP\nVIRTUALI", sensorStatus: "STATO" } as Record<ModuleId, string>,
   },
   en: {
     appTitle: "TOP MONITOR",
@@ -309,12 +310,13 @@ export const TRANSLATIONS = {
       disks: "Disks & Temps",
       diskIo: "Disk I/O",
       calendar: "Agenda",
+      privacy: "Check Privacy",
       monthCalendar: "Monthly calendar",
       streamDeck: "Stream Deck Controls",
       virtualDesktops: "Virtual Desktops",
       sensorStatus: "Sensor Status",
     } as Record<ModuleId, string>,
-    tileTitles: { clock: "TIME", analogClock: "CLOCK", weather: "WEATHER", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "NETWORK", thermals: "TEMPS", disks: "DISKS", diskIo: "I/O", calendar: "AGENDA", monthCalendar: "CALENDAR", streamDeck: "DECK", virtualDesktops: "VIRTUAL\nDESKTOPS", sensorStatus: "STATUS" } as Record<ModuleId, string>,
+    tileTitles: { privacy: "Privacy", clock: "TIME", analogClock: "CLOCK", weather: "WEATHER", cpu: "CPU", gpu: "GPU", ram: "RAM", network: "NETWORK", thermals: "TEMPS", disks: "DISKS", diskIo: "I/O", calendar: "AGENDA", monthCalendar: "CALENDAR", streamDeck: "DECK", virtualDesktops: "VIRTUAL\nDESKTOPS", sensorStatus: "STATUS" } as Record<ModuleId, string>,
   },
 } as const;
 

@@ -14,6 +14,7 @@ const {
   queryWindowsLiveMetrics,
 } = require("./windows-telemetry.cjs");
 
+const { createPrivacyScanHandler } = require("./hardware-privacy.cjs");
 const { createSlowSensorCache } = require("./slow-sensors.cjs");
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
 const { createHardwareStartup } = require("./hardware-startup.cjs");
@@ -32,7 +33,7 @@ process.on("unhandledRejection", (reason) => startupLog.error("unhandledRejectio
 
 const DEFAULT_SETTINGS = {
   expandedModules: [],
-  layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "monthCalendar"], savedAt: null }], index: 0 },
+  layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "monthCalendar", "privacy"], savedAt: null }], index: 0 },
   language: "it",
   accentColor: "#EAB308",
   verticalColumns: 2,
@@ -50,6 +51,7 @@ const DEFAULT_SETTINGS = {
     diskIo: false,
     calendar: true,
       monthCalendar: false,
+      privacy: false,
     streamDeck: false,
     virtualDesktops: true,
     sensorStatus: true,
@@ -514,6 +516,7 @@ const ensureHardwareReady = createHardwareStartup({
   collectTelemetry: async () => latestTelemetry = await buildTelemetry(),
 });
 
+ipcMain.handle("xc:privacy-scan", createPrivacyScanHandler(() => mainWindow, isTrustedLaunchUrl));
 ipcMain.handle("xc:get-settings", async () => {
   await ensureHardwareReady();
   return settings;

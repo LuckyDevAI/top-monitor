@@ -1,6 +1,10 @@
 # Roadmap TOP MONITOR
 
-- [x] Impostazioni a 170 px e Last layout con cinque date/ore senza numerazione: provati in anteprima a 1280, 594 e 180 px; selezione della cronologia e temi verificati.
+- [x] Menu Impostazioni e Altri sensori entrambi a 190 px: misure e apertura verso l’alto provate a 1280, 539 e 200 px; allargamento temporaneo desktop a 200 px con ripristino.
+- [x] Modulo Controlla Privacy 100×100, attivabile da Altri sensori: rapporto su richiesta, limiti browser e semaforo provati; stati nativi protetti da verifica della finestra e origine, senza invio al cloud o modifica dei permessi.
+- [ ] Scansione privacy sui PC reali: attende sistemi Windows/macOS/Linux dell’utente; stati non disponibili restano gialli. I pacchetti già distribuiti non sono stati ricompilati con queste modifiche.
+
+- [x] Last layout con cinque date/ore senza numerazione: selezione della cronologia e temi verificati.
 - [x] Temi a tendina compatta con 13 anteprime e persistenza; impostazioni leggibili a colonna singola, allargamento e ripristino provati con finestra nativa simulata.
 - [x] Calendario mensile indipendente 100×100 con data, settimana ISO e cambio mese. Attivabile da Altri sensori; Agenda e ordine iniziale preservati.
 - [x] Sensori: CPU/RAM/Rete ogni secondo, temperature/dischi ogni 5 secondi; Stato ogni 60 secondi. Scansioni lente e rete non bloccano i campioni successivi; 175 test superati, hardware reale da verificare.

@@ -32,12 +32,14 @@ interface CollapsedModulesDockProps {
   lang: Language;
   closedIds: ModuleId[];
   onExpand: (id: ModuleId) => void;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function CollapsedModulesDock({
   lang,
   closedIds,
   onExpand,
+  onOpenChange,
 }: CollapsedModulesDockProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -45,9 +47,9 @@ export function CollapsedModulesDock({
   const updatePlacement = () => {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const width = Math.min(280, window.innerWidth - 16);
+    const width = Math.min(190, window.innerWidth - 10);
     const left = rect.left;
-    const clampedLeft = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+    const clampedLeft = Math.max(5, Math.min(left, window.innerWidth - width - 5));
     setPlacement({ offset: clampedLeft - left, height: Math.max(0, rect.top - 12) });
   };
   useEffect(() => {
@@ -64,6 +66,7 @@ export function CollapsedModulesDock({
   useEffect(() => {
     if (closedIds.length === 0) setOpen(false);
   }, [closedIds.length]);
+  useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
   if (closedIds.length === 0) return null;
   const t = getStrings(lang);
 
@@ -93,7 +96,7 @@ export function CollapsedModulesDock({
           alignOffset={placement.offset}
           aria-label={t.otherSensors}
           style={{ animation: "none", maxHeight: Math.min(placement.height, 600) }}
-          className="w-[min(280px,calc(100vw-16px))] max-h-[min(60dvh,var(--radix-popover-content-available-height))] overflow-y-auto border-border p-2 motion-reduce:animate-none"
+          className="w-[min(190px,calc(100vw-10px))] max-h-[min(60dvh,var(--radix-popover-content-available-height))] overflow-y-auto border-border p-2 motion-reduce:animate-none"
         >
           <div className="flex flex-col gap-1">
         {closedIds.map((id) => {

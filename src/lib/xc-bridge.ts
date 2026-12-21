@@ -7,6 +7,7 @@ import type {
   XcApi,
 } from "./top-monitor-types";
 import { calendarUrlIssue, isCalendarContent } from "./calendar-source";
+import { unavailablePrivacyReport } from "./hardware-privacy";
 import { detectBrowserHardwareProfile } from "./hardware-detect";
 
 const SETTINGS_STORAGE_KEY = "top-monitor-settings-v1";
@@ -64,6 +65,7 @@ export function createDefaultSettings(): WidgetSettings {
       diskIo: false,
       calendar: true,
       monthCalendar: false,
+      privacy: false,
       streamDeck: false,
       virtualDesktops: true,
       sensorStatus: true,
@@ -329,6 +331,7 @@ function createBrowserSimulator(): XcApi {
 
   return {
     isElectron: false,
+    async scanHardwarePrivacy() { return unavailablePrivacyReport("browser"); },
     async getSettings() {
       return settings;
     },

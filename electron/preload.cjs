@@ -14,6 +14,7 @@ document.addEventListener("click", (event) => {
 
 contextBridge.exposeInMainWorld("xc", {
   isElectron: true,
+  scanHardwarePrivacy: () => ipcRenderer.invoke("xc:privacy-scan"),
   platform: process.platform,
   toggleMaximize: () => ipcRenderer.invoke("xc:window-maximize"),
   getSettings: () => ipcRenderer.invoke("xc:get-settings"),

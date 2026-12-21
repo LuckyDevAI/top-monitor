@@ -18,6 +18,7 @@ export const SCREENSHOT_MODULE_ORDER: ModuleId[] = [
   "virtualDesktops",
   "sensorStatus",
   "monthCalendar",
+  "privacy",
 ];
 
 const SCREENSHOT_OPEN_MODULES: ReadonlySet<ModuleId> = new Set([
