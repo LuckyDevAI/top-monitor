@@ -2,6 +2,28 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 
+it("temporarily expands narrow desktop settings to 180px and restores the previous width", () => {
+ const source = readFileSync("src/routes/index.tsx", "utf8");
+ const start = source.indexOf("  useEffect(() => {", source.indexOf("const settingsOriginalWidth"));
+ const end = source.indexOf("  const [wizardOpen", start);
+ const original = { current: null as number | null };
+ const resizeWidth = vi.fn();
+ const run = (width: number, open: boolean) => runInNewContext(source.slice(start, end), {
+  useEffect: (effect: () => void) => effect(), isElectron: true,
+  menuOpen: open, settingsOpen: false, window: { innerWidth: width },
+  settingsOriginalWidth: original, getXcBridge: () => ({ resizeWidth }),
+ });
+ run(114, true);
+ expect(resizeWidth).toHaveBeenLastCalledWith(180);
+ expect(original.current).toBe(114);
+ run(180, false);
+ expect(resizeWidth).toHaveBeenLastCalledWith(114);
+ expect(original.current).toBeNull();
+ resizeWidth.mockClear();
+ run(221, true);
+ expect(resizeWidth).not.toHaveBeenCalled();
+});
+
 it("an intentional preset width supersedes temporary settings expansion", () => {
  const source = readFileSync("src/routes/index.tsx", "utf8");
  const start = source.indexOf("  const applyWindowSize =");

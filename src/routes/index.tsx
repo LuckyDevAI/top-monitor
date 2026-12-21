@@ -124,9 +124,9 @@ function TopMonitorPage() {
   useEffect(() => {
     if (!isElectron) return;
     if (menuOpen || settingsOpen) {
-      if (settingsOriginalWidth.current === null && window.innerWidth < 340) {
+      if (settingsOriginalWidth.current === null && window.innerWidth < 180) {
         settingsOriginalWidth.current = window.innerWidth;
-        void getXcBridge().resizeWidth?.(364);
+        void getXcBridge().resizeWidth?.(180);
       }
     } else if (settingsOriginalWidth.current !== null) {
       const width = settingsOriginalWidth.current;
@@ -630,7 +630,7 @@ function TopMonitorPage() {
                   <Settings className="size-4" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" aria-label={t.settings} className="omni-menu max-h-[80dvh] w-[min(340px,calc(100vw-24px))] space-y-2 overflow-y-auto p-3">
+              <PopoverContent align="end" collisionPadding={5} aria-label={t.settings} className="omni-menu max-h-[80dvh] w-[min(170px,calc(100vw-10px))] space-y-2 overflow-y-auto p-1.5">
                 <OmniMenuSections settings={settings} onUpdate={updateSettings} isElectron={isElectron} />
                 <section className="omni-section" aria-labelledby="omni-system-heading"><h2 id="omni-system-heading" className="omni-section-heading">{settings.language === "it" ? "4. Sistema & Assistenza" : "4. System & Support"}</h2><div className="space-y-3 pt-2">
                 {isElectron && getXcBridge().platform !== "linux" && <button type="button" role="switch" aria-checked={settings.autoStartWindows} className="omni-action" onClick={() => void updateSettings({ autoStartWindows: !settings.autoStartWindows })}>{settings.language === "it" ? "Avvio con il sistema" : "Start with system"}: {settings.autoStartWindows ? "✓" : "—"}</button>}

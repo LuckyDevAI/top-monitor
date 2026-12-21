@@ -1,5 +1,6 @@
 # Roadmap TOP MONITOR
 
+- [x] Impostazioni a 170 px e Last layout con cinque date/ore senza numerazione: provati in anteprima a 1280, 594 e 180 px; selezione della cronologia e temi verificati.
 - [x] Temi a tendina compatta con 13 anteprime e persistenza; impostazioni leggibili a colonna singola, allargamento e ripristino provati con finestra nativa simulata.
 - [x] Calendario mensile indipendente 100×100 con data, settimana ISO e cambio mese. Attivabile da Altri sensori; Agenda e ordine iniziale preservati.
 - [x] Sensori: CPU/RAM/Rete ogni secondo, temperature/dischi ogni 5 secondi; Stato ogni 60 secondi. Scansioni lente e rete non bloccano i campioni successivi; 175 test superati, hardware reale da verificare.

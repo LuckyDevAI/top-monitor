@@ -288,6 +288,9 @@
 .omni-section + .omni-section { border-top: 1px solid var(--border); }
 .omni-section-heading { font-size: 14px; line-height: 1.5; font-weight: 600; }
 .omni-menu { font-size: 13px; line-height: 1.5; overflow-wrap: normal; }
+.omni-menu .omni-section-heading { font-size: 12px; }
+.omni-menu .omni-action { min-width: 0; padding: 6px; }
+.omni-menu > .omni-section { min-width: 0; }
 .month-calendar-date { text-align: center; font-size: 6.5px; text-transform: capitalize; white-space: nowrap; }
 .month-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 6.5px; line-height: 8px; }
 .month-calendar-grid [data-outside="true"] { opacity: .35; }
