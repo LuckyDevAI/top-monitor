@@ -19,10 +19,10 @@ const { createSlowSensorCache } = require("./slow-sensors.cjs");
 const { runDesktopShortcut } = require("./windows-shortcuts.cjs");
 const { createHardwareStartup } = require("./hardware-startup.cjs");
 const { createLaunchTargetHandler } = require("./launch-target.cjs");
-const { createStartupLogger, createLoopbackHandler } = require("./loopback-server.cjs");
+const { createStartupLogger, createLoopbackHandler, listenLoopback } = require("./loopback-server.cjs");
 
-const PORT = 20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
-const HOST = `127.0.0.1:${PORT}`;
+let PORT = 20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
+let HOST = `127.0.0.1:${PORT}`;
 const DIST = path.join(__dirname, "dist");
 const SERVER = ["index.mjs", "index.js"].map((f) => path.join(DIST, "server", f)).find((f) => fs.existsSync(f));
 const CLIENT = SERVER ? path.join(DIST, "client") : DIST;
@@ -411,7 +411,7 @@ async function buildTelemetry() {
 
 const server = http.createServer(
   createLoopbackHandler({
-    host: HOST,
+    host: () => HOST,
     clientDir: CLIENT,
     serverEntry: SERVER,
     logger: startupLog,
@@ -652,13 +652,14 @@ app.whenReady().then(async () => {
   }
   void ensureHardwareReady();
   setupTray();
-  server.once("error", (error) => {
-    startupLog.error(`Loopback server error on port ${PORT}`, error);
-    dialog.showErrorBox(app.getName(), `Could not start: port ${PORT} is in use (${error.code}).`);
-    app.quit();
-  });
-  server.listen(PORT, "127.0.0.1", () => {
+  try {
+    PORT = await listenLoopback(server, PORT, startupLog);
+    HOST = `127.0.0.1:${PORT}`;
     startupLog.info(`Loopback server listening on http://${HOST}/`);
     createWindow();
-  });
+  } catch (error) {
+    startupLog.error("Could not bind local server", error);
+    dialog.showErrorBox(app.getName(), "Impossibile avviare il servizio locale. Chiudi TOP MONITOR e riprova. Il dettaglio è nel registro di avvio.");
+    app.quit();
+  }
 });

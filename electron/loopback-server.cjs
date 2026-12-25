@@ -118,6 +118,28 @@ function isDocumentRequest(req, url) {
   return dest === "document" || accept.includes("text/html") || url.pathname === "/";
 }
 
+// Bind only to loopback. Keep the preferred origin when available; otherwise
+// let the OS atomically reserve a free port, never navigate to its occupant.
+async function listenLoopback(server, preferredPort, logger) {
+  const bind = (port) => new Promise((resolve, reject) => {
+    const failed = (error) => { server.removeListener("listening", listening); reject(error); };
+    const listening = () => {
+      server.removeListener("error", failed);
+      resolve(server.address().port);
+    };
+    server.once("error", failed);
+    server.once("listening", listening);
+    server.listen(port, "127.0.0.1");
+  });
+  try {
+    return await bind(preferredPort);
+  } catch (error) {
+    if (error.code !== "EADDRINUSE") throw error;
+    logger?.warn(`Preferred loopback port ${preferredPort} occupied; reserving a free port`);
+    return await bind(0);
+  }
+}
+
 function createLoopbackHandler({ host, clientDir, serverEntry, logger, loadServer, localHome = false }) {
   const resolvedClient = path.resolve(clientDir);
   let cachedServer = null;
@@ -132,14 +154,15 @@ function createLoopbackHandler({ host, clientDir, serverEntry, logger, loadServe
   };
 
   return async (req, res) => {
+    const currentHost = typeof host === "function" ? host() : host;
     const site = req.headers["sec-fetch-site"];
     const navigation = req.method === "GET" && req.headers["sec-fetch-mode"] === "navigate" && req.headers["sec-fetch-dest"] === "document";
-    if (req.headers.host !== host || (site && site !== "same-origin" && site !== "none" && !navigation)) {
+    if (req.headers.host !== currentHost || (site && site !== "same-origin" && site !== "none" && !navigation)) {
       res.writeHead(403).end();
       return;
     }
 
-    const url = new URL(req.url || "/", `http://${host}`);
+    const url = new URL(req.url || "/", `http://${currentHost}`);
     if (url.pathname === "/support" || url.pathname.startsWith("/support/")) {
       res.writeHead(302, { location: `https://monitor.apprentice.technology${url.pathname}${url.search}` }).end();
       return;
@@ -235,4 +258,5 @@ module.exports = {
   findClientEntryAssets,
   buildClientFallbackHtml,
   createLoopbackHandler,
+  listenLoopback,
 };

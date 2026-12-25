@@ -152,3 +152,59 @@ describe("packaged desktop home", () => {
     } finally { server.close(); }
   });
 });
+
+describe("loopback port collision", () => {
+  it("keeps the preferred port when it is available", async () => {
+    const server = http.createServer((_req, res) => res.end("TOP MONITOR"));
+    try {
+      const port = await loopback.listenLoopback(server, 0);
+      expect(port).toBeGreaterThan(0);
+      expect((server.address() as { address: string }).address).toBe("127.0.0.1");
+      expect(await (await fetch(`http://127.0.0.1:${port}/`)).text()).toBe("TOP MONITOR");
+    } finally { server.close(); }
+  });
+
+  it("reserves another port without disturbing the occupant, validating the actual host and trusted IPC", async () => {
+    const occupied = await listenHandler((_req, res) => res.end("OTHER PROGRAM"));
+    const clientDir = makeClientFixture();
+    const hostRef = { value: `127.0.0.1:${occupied.port}` };
+    const server = http.createServer(createLoopbackHandler({ host: () => hostRef.value, clientDir, localHome: true }));
+    try {
+      const port = await loopback.listenLoopback(server, occupied.port);
+      expect(port).not.toBe(occupied.port);
+      hostRef.value = `127.0.0.1:${port}`;
+      const response = await fetch(`http://${hostRef.value}/`);
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain("TOP MONITOR");
+      expect(await (await fetch(`http://127.0.0.1:${occupied.port}/`)).text()).toBe("OTHER PROGRAM");
+      const wrongHostStatus = await new Promise<number | undefined>((resolve, reject) => {
+        const request = http.get(`http://${hostRef.value}/`, { headers: { host: `127.0.0.1:${occupied.port}` } }, (response) => {
+          response.resume();
+          resolve(response.statusCode);
+        });
+        request.on("error", reject);
+      });
+      expect(wrongHostStatus).toBe(403);
+      const source = fs.readFileSync("electron/main.cjs", "utf8");
+      const start = source.indexOf("function isTrustedLaunchUrl");
+      const end = source.indexOf("\nipcMain", start);
+      const { runInNewContext } = await import("node:vm");
+      const trusted = runInNewContext(`${source.slice(start, end)}; isTrustedLaunchUrl`, { URL, PORT: port }) as (url: string) => boolean;
+      expect(trusted(`http://${hostRef.value}/`)).toBe(true);
+      expect(trusted(`http://127.0.0.1:${occupied.port}/`)).toBe(false);
+      expect(trusted(`http://localhost:${port}/`)).toBe(false);
+    } finally { server.close(); occupied.server.close(); }
+  });
+});
+
+it("does not disguise unrelated bind failures as a port conflict", async () => {
+  const { EventEmitter } = await import("node:events");
+  const fake = new EventEmitter() as InstanceType<typeof EventEmitter> & { listen: (port: number) => void };
+  const ports: number[] = [];
+  fake.listen = (port) => {
+    ports.push(port);
+    queueMicrotask(() => fake.emit("error", Object.assign(new Error("Access denied"), { code: "EACCES" })));
+  };
+  await expect(loopback.listenLoopback(fake, 25359)).rejects.toMatchObject({ code: "EACCES" });
+  expect(ports).toEqual([25359]);
+});

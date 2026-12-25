@@ -1,7 +1,9 @@
 # Roadmap TOP MONITOR
 
+- [x] Windows 1.0.20: porta occupata recuperata su loopback senza toccare l’altro processo; Host e IPC seguono la porta reale. 195 test superati, monitor e ricaricamento provati con 25359 occupata. Installer e ZIP verificati, caricati e riscaricati con SHA-256 identici; pagina e redirect verificati.
+
 - [x] Ripristino avvio Windows 1.0.19: pagina locale sulla stessa origine, sensori non bloccanti e recupero letture; 192 test superati. Bundle provato con server SSR guasto e ricaricamento; installer e ZIP caricati, riscaricati e SHA-256 identici; pagina e redirect verificati.
-- [ ] Conferma avvio Windows 1.0.19 sul PC dell’utente: attende nuova installazione; pacchetti non firmati.
+- [ ] Conferma avvio Windows 1.0.20 sul PC dell’utente: attende nuovo pacchetto; pacchetti non firmati.
 
 - [x] Menu Impostazioni e Altri sensori entrambi a 190 px: misure e apertura verso l’alto provate a 1280, 539 e 200 px; allargamento temporaneo desktop a 200 px con ripristino.
 - [x] Modulo Controlla Privacy 100×100, attivabile da Altri sensori: rapporto su richiesta, limiti browser e semaforo provati; stati nativi protetti da verifica della finestra e origine, senza invio al cloud o modifica dei permessi.

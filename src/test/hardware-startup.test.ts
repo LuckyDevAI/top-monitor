@@ -118,7 +118,7 @@ it("opens the loopback window even while the initial hardware scan is pending", 
     startupLog: { info: vi.fn(), error: vi.fn() },
     process: { platform: "linux" }, os: { release: () => "test" }, SERVER: true, PORT: 22000, HOST: "127.0.0.1:22000",
     loadSettings: vi.fn(), ensureHardwareReady, setupTray: vi.fn(), createWindow,
-    server: { once: vi.fn(), listen: (_port: number, _host: string, callback: () => void) => callback() },
+    server: {}, listenLoopback: vi.fn(async () => 22000),
   });
   await startup;
   expect(ensureHardwareReady).toHaveBeenCalledOnce();
