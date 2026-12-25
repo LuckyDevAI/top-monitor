@@ -95,3 +95,32 @@ describe("native first startup", () => {
     expect(await ready()).toEqual({ cpuTempC: null, disks: ["C:"], ramTotalGb: 32 });
   });
 });
+it("both startup coordinators recover a failed final sample and retry without fabricated readings", async () => {
+  for (const folder of ["electron", "desktop"]) {
+    const { createHardwareStartup: create } = require(`../../${folder}/hardware-startup.cjs`);
+    const onError = vi.fn();
+    const collectTelemetry = vi.fn().mockRejectedValueOnce(new Error("Unavailable")).mockResolvedValueOnce({ cpuTempC: null });
+    const ready = create({ scanHardware: async () => {}, scanDisks: async () => {}, primeNetwork: async () => {}, collectTelemetry, onError });
+    expect(await ready()).toBeUndefined();
+    expect(onError).toHaveBeenCalledOnce();
+    expect(await ready()).toEqual({ cpuTempC: null });
+    expect(collectTelemetry).toHaveBeenCalledTimes(2);
+  }
+});
+
+it("opens the loopback window even while the initial hardware scan is pending", async () => {
+  const source = readFileSync("electron/main.cjs", "utf8");
+  const createWindow = vi.fn();
+  const ensureHardwareReady = vi.fn(() => new Promise(() => {}));
+  let startup!: Promise<void>;
+  runInNewContext(source.slice(source.indexOf("app.whenReady().then")), {
+    app: { whenReady: () => ({ then: (callback: () => Promise<void>) => { startup = callback(); } }), getVersion: () => "test" },
+    startupLog: { info: vi.fn(), error: vi.fn() },
+    process: { platform: "linux" }, os: { release: () => "test" }, SERVER: true, PORT: 22000, HOST: "127.0.0.1:22000",
+    loadSettings: vi.fn(), ensureHardwareReady, setupTray: vi.fn(), createWindow,
+    server: { once: vi.fn(), listen: (_port: number, _host: string, callback: () => void) => callback() },
+  });
+  await startup;
+  expect(ensureHardwareReady).toHaveBeenCalledOnce();
+  expect(createWindow).toHaveBeenCalledOnce();
+});

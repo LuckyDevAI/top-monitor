@@ -415,6 +415,7 @@ const server = http.createServer(
     clientDir: CLIENT,
     serverEntry: SERVER,
     logger: startupLog,
+    localHome: true,
   }),
 );
 
@@ -514,6 +515,7 @@ const ensureHardwareReady = createHardwareStartup({
   scanDisks: queryDisks,
   primeNetwork: () => process.platform === "win32" ? fastWindowsNetwork.get() : Promise.resolve(),
   collectTelemetry: async () => latestTelemetry = await buildTelemetry(),
+  onError: (error) => startupLog.error("Initial telemetry unavailable; polling will retry", error),
 });
 
 ipcMain.handle("xc:privacy-scan", createPrivacyScanHandler(() => mainWindow, isTrustedLaunchUrl));
@@ -648,7 +650,7 @@ app.whenReady().then(async () => {
       startupLog.error("Could not configure Windows startup", error);
     }
   }
-  await ensureHardwareReady();
+  void ensureHardwareReady();
   setupTray();
   server.once("error", (error) => {
     startupLog.error(`Loopback server error on port ${PORT}`, error);

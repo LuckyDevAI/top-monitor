@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Ripristino avvio Windows 1.0.19: pagina locale sulla stessa origine, sensori non bloccanti e recupero letture; 192 test superati. Bundle provato con server SSR guasto e ricaricamento; installer e ZIP caricati, riscaricati e SHA-256 identici; pagina e redirect verificati.
+- [ ] Conferma avvio Windows 1.0.19 sul PC dell’utente: attende nuova installazione; pacchetti non firmati.
+
 - [x] Menu Impostazioni e Altri sensori entrambi a 190 px: misure e apertura verso l’alto provate a 1280, 539 e 200 px; allargamento temporaneo desktop a 200 px con ripristino.
 - [x] Modulo Controlla Privacy 100×100, attivabile da Altri sensori: rapporto su richiesta, limiti browser e semaforo provati; stati nativi protetti da verifica della finestra e origine, senza invio al cloud o modifica dei permessi.
 - [ ] Scansione privacy sui PC reali: attende sistemi Windows/macOS/Linux dell’utente; stati non disponibili restano gialli.

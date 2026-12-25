@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+TARGET="${1:-all}"
+[[ "$TARGET" == all || "$TARGET" == windows ]] || exit 2
 VERSION="$(node -p 'require("./electron/package.json").version')"
 STAGE="/tmp/topmonitor-desktop-v${VERSION}"
 RELEASE="$STAGE/release"
@@ -9,10 +11,10 @@ ARCHIVES="$STAGE/archives"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/app" "$RELEASE" "$ARCHIVES"
 
-bunx vite build --config electron/build.config.ts
+bunx vite build --config electron/build.config.ts --outDir "$STAGE/dist"
 cp electron/main.cjs electron/preload.cjs electron/loopback-server.cjs electron/windows-telemetry.cjs electron/windows-shortcuts.cjs electron/hardware-startup.cjs electron/launch-target.cjs electron/package.json "$STAGE/app/"
 cp electron/hardware-privacy.cjs electron/slow-sensors.cjs "$STAGE/app/"
-cp -r dist "$STAGE/app/dist"
+cp -r "$STAGE/dist" "$STAGE/app/dist"
 [ ! -d electron/assets ] || cp -r electron/assets "$STAGE/app/assets"
 printf '{"type":"module"}\n' > "$STAGE/app/dist/package.json"
 printf 'export { default } from "./server.js";\n' > "$STAGE/app/dist/server/index.mjs"
@@ -46,9 +48,11 @@ package_target() {
 }
 
 package_target win32 x64
-package_target darwin arm64
-package_target darwin x64
-package_target linux x64
+if [ "$TARGET" = all ]; then
+  package_target darwin arm64
+  package_target darwin x64
+  package_target linux x64
+fi
 
 verify_app() {
   local packaged_app="$1"
@@ -59,22 +63,28 @@ verify_app() {
 }
 
 verify_app "$RELEASE/TOP-MONITOR-win32-x64/resources/app"
+if [ "$TARGET" = all ]; then
 verify_app "$RELEASE/TOP-MONITOR-darwin-arm64/TOP-MONITOR.app/Contents/Resources/app"
 verify_app "$RELEASE/TOP-MONITOR-darwin-x64/TOP-MONITOR.app/Contents/Resources/app"
 verify_app "$RELEASE/TOP-MONITOR-linux-x64/resources/app"
+fi
 
 (
   cd "$RELEASE"
   zip -qry "$ARCHIVES/TOP-MONITOR-Windows-v${VERSION}.zip" TOP-MONITOR-win32-x64
+  if [ "$TARGET" = all ]; then
   zip -qry "$ARCHIVES/TOP-MONITOR-macOS-Apple-Silicon-v${VERSION}.zip" TOP-MONITOR-darwin-arm64
   zip -qry "$ARCHIVES/TOP-MONITOR-macOS-Intel-v${VERSION}.zip" TOP-MONITOR-darwin-x64
   tar -czf "$ARCHIVES/TOP-MONITOR-Linux-v${VERSION}.tar.gz" TOP-MONITOR-linux-x64
+  fi
 )
 
 unzip -t "$ARCHIVES/TOP-MONITOR-Windows-v${VERSION}.zip" >/dev/null
+if [ "$TARGET" = all ]; then
 unzip -t "$ARCHIVES/TOP-MONITOR-macOS-Apple-Silicon-v${VERSION}.zip" >/dev/null
 unzip -t "$ARCHIVES/TOP-MONITOR-macOS-Intel-v${VERSION}.zip" >/dev/null
 tar -tzf "$ARCHIVES/TOP-MONITOR-Linux-v${VERSION}.tar.gz" >/dev/null
+fi
 
 python3 electron/installer-manifest.py "$RELEASE/TOP-MONITOR-win32-x64" > "$STAGE/uninstall-files.nsh"
 nix shell nixpkgs#nsis -c makensis -DVERSION="$VERSION" \

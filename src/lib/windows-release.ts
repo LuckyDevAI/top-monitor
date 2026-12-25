@@ -1,21 +1,21 @@
 import type { DesktopRelease } from "./desktop-release";
-import archive from "@/assets/windows-v1.0.18.zip.asset.json";
-import setup from "@/assets/windows-setup-v1.0.18.exe.asset.json";
+import archive from "@/assets/windows-v1.0.19.zip.asset.json";
+import setup from "@/assets/windows-setup-v1.0.19.exe.asset.json";
 import macArm from "@/assets/macos-apple-silicon-v1.0.18.zip.asset.json";
 import macIntel from "@/assets/macos-intel-v1.0.18.zip.asset.json";
 import linux from "@/assets/linux-v1.0.18.tar.gz.asset.json";
 
 // Updated only after packaging, integrity checks and a successful asset upload.
-const release = (a: { url: string; original_filename: string; size: number }, sha256: string): DesktopRelease => ({
-  version: "1.0.18",
+const release = (a: { url: string; original_filename: string; size: number }, sha256: string, version = "1.0.18"): DesktopRelease => ({
+  version,
   assetUrl: a.url,
   filename: a.original_filename,
   sizeBytes: a.size,
   sha256,
 });
 
-export const WINDOWS_RELEASE = release(archive, "c40b5bae3dcafb24508811f3207f457872a3aa8e376df5f3cc7614ca9ecc0a5b");
-export const WINDOWS_SETUP_RELEASE = release(setup, "58c58358cd2f1ca7ecd0d4fa1266a0cb0965c17575e623a4bdd276267afa5687");
+export const WINDOWS_RELEASE = release(archive, "d59b8510af2a5d838d7da4b77a7c5d1505a6a0773f278aa880877228af7b74c7", "1.0.19");
+export const WINDOWS_SETUP_RELEASE = release(setup, "b3d70317df98d800b314d1b5f41a0d787f17fb88c4c756dbab49e6df8025b3b0", "1.0.19");
 export const DESKTOP_RELEASES = {
   windows: WINDOWS_RELEASE,
   "windows-setup": WINDOWS_SETUP_RELEASE,

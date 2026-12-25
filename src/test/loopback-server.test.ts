@@ -105,3 +105,50 @@ describe("electron loopback server", () => {
     }
   });
 });
+describe("packaged desktop home", () => {
+  it("serves packaged HTML without loading a broken or hanging runtime server, including reloads", async () => {
+    const clientDir = makeClientFixture();
+    const html = '<!doctype html><html><body>TOP MONITOR<script type="module" src="/assets/main-abc123.js"></script></body></html>';
+    fs.writeFileSync(path.join(clientDir, "index.html"), html);
+    const hostRef = { value: "" };
+    let serverLoads = 0;
+    const { server, port } = await listenHandler((req, res) => createLoopbackHandler({
+      host: hostRef.value, clientDir, localHome: true,
+      loadServer: async () => { serverLoads++; throw new Error("Windows SSR unavailable"); },
+    })(req, res));
+    hostRef.value = `127.0.0.1:${port}`;
+    try {
+      for (const suffix of ["/", "/?retry=1"]) {
+        const response = await fetch(`http://${hostRef.value}${suffix}`);
+        expect(response.status).toBe(200);
+        expect(response.headers.get("cache-control")).toBe("no-store");
+        expect(await response.text()).toBe(html);
+      }
+      expect(serverLoads).toBe(0);
+      const support = await fetch(`http://${hostRef.value}/support`, { redirect: "manual" });
+      expect(support.status).toBe(302);
+      const api = await fetch(`http://${hostRef.value}/api/test`);
+      expect(api.status).toBe(500);
+      expect(serverLoads).toBe(1);
+      const denied = await fetch(`http://${hostRef.value}/`, { headers: { "sec-fetch-site": "cross-site" } });
+      expect(denied.status).toBe(403);
+    } finally { server.close(); }
+  });
+
+  it("provides Italian recovery when the package has no local page or entry", async () => {
+    const clientDir = makeClientFixture();
+    fs.rmSync(path.join(clientDir, "assets"), { recursive: true });
+    const hostRef = { value: "" };
+    const { server, port } = await listenHandler((req, res) => createLoopbackHandler({
+      host: hostRef.value, clientDir, localHome: true,
+    })(req, res));
+    hostRef.value = `127.0.0.1:${port}`;
+    try {
+      const response = await fetch(`http://${hostRef.value}/`);
+      expect(response.status).toBe(503);
+      const html = await response.text();
+      expect(html).toContain("Estrai di nuovo il pacchetto completo");
+      expect(html).toContain("Riprova");
+    } finally { server.close(); }
+  });
+});

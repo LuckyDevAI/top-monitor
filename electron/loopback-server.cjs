@@ -118,7 +118,7 @@ function isDocumentRequest(req, url) {
   return dest === "document" || accept.includes("text/html") || url.pathname === "/";
 }
 
-function createLoopbackHandler({ host, clientDir, serverEntry, logger, loadServer }) {
+function createLoopbackHandler({ host, clientDir, serverEntry, logger, loadServer, localHome = false }) {
   const resolvedClient = path.resolve(clientDir);
   let cachedServer = null;
   const getServer = async () => {
@@ -142,6 +142,19 @@ function createLoopbackHandler({ host, clientDir, serverEntry, logger, loadServe
     const url = new URL(req.url || "/", `http://${host}`);
     if (url.pathname === "/support" || url.pathname.startsWith("/support/")) {
       res.writeHead(302, { location: `https://monitor.apprentice.technology${url.pathname}${url.search}` }).end();
+      return;
+    }
+
+    // The desktop home is build-time HTML on the SAME loopback origin. Never
+    // invoke runtime SSR for it: platform-specific server failures cannot block it.
+    if (localHome && req.method === "GET" && url.pathname === "/") {
+      const html = buildClientFallbackHtml(resolvedClient);
+      res.writeHead(html ? 200 : 503, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "x-topmonitor-fallback": "local-home",
+      });
+      res.end(html || '<!doctype html><html lang="it"><meta charset="utf-8"><title>Ripristino TOP MONITOR</title><body><h1>Impossibile avviare TOP MONITOR</h1><p>I file locali non sono disponibili. Estrai di nuovo il pacchetto completo.</p><a href="/">Riprova</a></body></html>');
       return;
     }
 
