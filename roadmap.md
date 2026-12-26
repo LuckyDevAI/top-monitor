@@ -1,6 +1,8 @@
 # Roadmap TOP MONITOR
 
-- [x] Configurazione iniziale foto 26/12: una colonna con Meteo, CPU, GPU, RAM, Rete, Calendario mensile e Ora; altri sensori inattivi. Allineati browser e due wrapper; primo avvio, ricaricamento e scelte salvate provati. Preset a traccia singola precedenti conservati. Pacchetti pubblici 1.0.23 non ricompilati per questa modifica.
+- [x] Desktop 1.0.24: Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati con il nuovo avvio a una colonna e chiusura automatica di Altri sensori. Contenuto dei quattro bundle, primo avvio, ricaricamento e scelte salvate verificati; cinque download riscaricati con dimensioni e SHA-256 identici, catalogo e redirect senza cache provati. 200 test e due test installer superati. Attende pubblicazione e prove sui computer reali; sottodominio conservato.
+
+- [x] Configurazione iniziale foto 26/12: una colonna con Meteo, CPU, GPU, RAM, Rete, Calendario mensile e Ora; altri sensori inattivi. Allineati browser e due wrapper; primo avvio, ricaricamento e scelte salvate provati. Preset a traccia singola precedenti conservati. Inclusa nei pacchetti 1.0.24.
 
 - [x] Desktop 1.0.23: quattro simboli ripristinati anche nell’anteprima; azioni provate nel browser e nel bundle compilato, barra verificata a 114/221/327 px. Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati; contenuto e cinque download riscaricati con SHA-256 identici, catalogo e redirect verificati. 196 test e due test installer superati. Attende pubblicazione e prove sui computer reali.
 
