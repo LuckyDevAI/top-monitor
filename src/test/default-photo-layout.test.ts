@@ -12,6 +12,12 @@ const check = (settings: WidgetSettings, order: string[]) => {
   expect(settings.horizontalRows).toBe(2);
   expect(order.filter((id) => settings.enabledModules[id as keyof WidgetSettings["enabledModules"]])).toEqual(active);
   expect(Object.values(settings.enabledModules).filter(Boolean)).toHaveLength(7);
+  expect(settings.timeZones).toEqual([
+    { id: "tz-utc", label: "UTC", timeZone: "UTC" },
+    { id: "tz-sf", label: "San Francisco", timeZone: "America/Los_Angeles" },
+    { id: "tz-macao", label: "Macao", timeZone: "Asia/Macau" },
+    { id: "tz-ny", label: "New York", timeZone: "America/New_York" },
+  ]);
 };
 it("starts the browser with the exact seven photo modules in order", () => {
   check(createDefaultSettings(), normalizeLayoutHistory(undefined).entries[0]?.order ?? []);

@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Desktop 1.0.25: UTC, San Francisco, Macao e New York predefiniti in ordine 2×2 in browser e nei due wrapper, senza sovrascrivere fusi salvati. Orari della foto, primo avvio e ricaricamento provati anche nell’interfaccia compilata; quattro bundle e cinque download riscaricati con dimensioni e SHA-256 identici, catalogo e redirect verificati. 200 test e due test installer superati. Windows installer/ZIP, macOS Apple Silicon/Intel e Linux pronti; attendono pubblicazione, firma e prove sui computer reali.
+
 - [x] Desktop 1.0.24: Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati con il nuovo avvio a una colonna e chiusura automatica di Altri sensori. Contenuto dei quattro bundle, primo avvio, ricaricamento e scelte salvate verificati; cinque download riscaricati con dimensioni e SHA-256 identici, catalogo e redirect senza cache provati. 200 test e due test installer superati. Attende pubblicazione e prove sui computer reali; sottodominio conservato.
 
 - [x] Configurazione iniziale foto 26/12: una colonna con Meteo, CPU, GPU, RAM, Rete, Calendario mensile e Ora; altri sensori inattivi. Allineati browser e due wrapper; primo avvio, ricaricamento e scelte salvate provati. Preset a traccia singola precedenti conservati. Inclusa nei pacchetti 1.0.24.

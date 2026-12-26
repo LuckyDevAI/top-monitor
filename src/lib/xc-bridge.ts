@@ -81,6 +81,8 @@ export function createDefaultSettings(): WidgetSettings {
     weatherCity: "Milano",
     timeZones: [
       { id: "tz-utc", label: "UTC", timeZone: "UTC" },
+      { id: "tz-sf", label: "San Francisco", timeZone: "America/Los_Angeles" },
+      { id: "tz-macao", label: "Macao", timeZone: "Asia/Macau" },
       { id: "tz-ny", label: "New York", timeZone: "America/New_York" },
     ],
     calendarMode: "none",
