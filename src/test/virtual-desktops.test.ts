@@ -10,7 +10,7 @@ describe("Desktop Virtuali", () => {
   it("provides all nine distinct reference commands in a single square reduced by default", () => {
     expect(DESKTOP_ACTIONS.map((a) => a.id)).toEqual(["task-view", "new", "settings", "previous", "switch-window", "next", "snap-left", "snap-layouts", "snap-right"]);
     expect(MODULE_TILE_SIZE.virtualDesktops).toBe(1);
-    expect(createDefaultSettings().enabledModules.virtualDesktops).toBe(true);
+    expect(createDefaultSettings().enabledModules.virtualDesktops).toBe(false);
   });
   it("adds the module to old layouts without losing order or timestamps", () => {
     const history = normalizeLayoutHistory({ entries: [{ order: ["weather", "clock"], savedAt: 1000 }], index: 0 });

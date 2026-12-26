@@ -33,14 +33,14 @@ process.on("unhandledRejection", (reason) => startupLog.error("unhandledRejectio
 
 const DEFAULT_SETTINGS = {
   expandedModules: [],
-  layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "monthCalendar", "privacy"], savedAt: null }], index: 0 },
+  layoutHistory: { entries: [{ order: ["weather", "cpu", "gpu", "ram", "network", "monthCalendar", "clock", "analogClock", "calendar", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "privacy"], savedAt: null }], index: 0 },
   language: "it",
   accentColor: "#EAB308",
-  verticalColumns: 2,
+  verticalColumns: 1,
   horizontalRows: 2,
   enabledModules: {
     clock: true,
-    analogClock: true,
+    analogClock: false,
     weather: true,
     cpu: true,
     gpu: true,
@@ -49,12 +49,12 @@ const DEFAULT_SETTINGS = {
     thermals: false,
     disks: false,
     diskIo: false,
-    calendar: true,
-      monthCalendar: false,
-      privacy: false,
+    calendar: false,
+    monthCalendar: true,
+    privacy: false,
     streamDeck: false,
-    virtualDesktops: true,
-    sensorStatus: true,
+    virtualDesktops: false,
+    sensorStatus: false,
   },
   advancedSensors: true,
   sensorsWithoutUac: false,
@@ -443,8 +443,8 @@ function setupTray() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    // Default window: two 100 px squares, gap and chrome.
-    width: 221,
+    // Compact first run; keep the previous launch width for saved multi-column layouts.
+    width: settings.verticalColumns === 1 ? 114 : 221,
     height: 640,
     minWidth: 114,
     minHeight: 170,

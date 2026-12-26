@@ -1,8 +1,8 @@
 import type { Language, ModuleId } from "./top-monitor-types";
 
 export const MODULE_ORDER: ModuleId[] = [
-  "clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus",
-  "thermals", "diskIo", "disks", "streamDeck", "monthCalendar", "privacy",
+  "weather", "cpu", "gpu", "ram", "network", "monthCalendar", "clock",
+  "analogClock", "calendar", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "privacy",
 ];
 
 export const TRANSLATIONS = {

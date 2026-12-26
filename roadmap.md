@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Configurazione iniziale foto 26/12: una colonna con Meteo, CPU, GPU, RAM, Rete, Calendario mensile e Ora; altri sensori inattivi. Allineati browser e due wrapper; primo avvio, ricaricamento e scelte salvate provati. Preset a traccia singola precedenti conservati. Pacchetti pubblici 1.0.23 non ricompilati per questa modifica.
+
 - [x] Desktop 1.0.23: quattro simboli ripristinati anche nell’anteprima; azioni provate nel browser e nel bundle compilato, barra verificata a 114/221/327 px. Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati; contenuto e cinque download riscaricati con SHA-256 identici, catalogo e redirect verificati. 196 test e due test installer superati. Attende pubblicazione e prove sui computer reali.
 
 - [x] Desktop 1.0.22: barra compatta, quattro comandi 18×22 px con tratto spesso; titolo intero e menu provati a 114/221/327 px e dal bundle compilato. 196 test e due test installer superati; quattro bundle e cinque download riscaricati con SHA-256 identici, catalogo e redirect verificati. Attende pubblicazione e prove sui computer reali.

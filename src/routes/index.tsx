@@ -141,7 +141,7 @@ function TopMonitorPage() {
   const [collapsed, setCollapsed] = useState(false);
   const [inTray, setInTray] = useState(false);
   const [windowPos, setWindowPos] = useState<{ x: number; y: number } | null>(null);
-  const [windowWidth, setWindowWidth] = useState(getWindowWidthForColumns(2));
+  const [windowWidth, setWindowWidth] = useState(WIDGET_SINGLE_COLUMN_WIDTH);
   const [windowHeight, setWindowHeight] = useState<number | null>(null);
   const [containerWidth, setContainerWidth] = useState(WIDGET_DEFAULT_WIDTH - WIDGET_CHROME_WIDTH);
   const sensors = useSensors(
@@ -217,14 +217,14 @@ function TopMonitorPage() {
     if (typeof window === "undefined") return;
     const updateViewport = () => {
       setWindowPos((prev) => {
-        let savedW = getWindowWidthForColumns(2);
+        let savedW = WIDGET_SINGLE_COLUMN_WIDTH;
         let savedH: number | null = null;
-        let savedMinWidth = WIDGET_MIN_WIDTH;
+        let savedMinWidth = WIDGET_SINGLE_COLUMN_WIDTH;
         try {
           const raw = window.localStorage.getItem(WINDOW_RECT_KEY);
           if (raw) {
             const parsed = JSON.parse(raw) as { width?: number; height?: number | null; minWidth?: number };
-            if (parsed.minWidth === WIDGET_SINGLE_COLUMN_WIDTH) savedMinWidth = WIDGET_SINGLE_COLUMN_WIDTH;
+            savedMinWidth = parsed.minWidth === WIDGET_SINGLE_COLUMN_WIDTH ? WIDGET_SINGLE_COLUMN_WIDTH : WIDGET_MIN_WIDTH;
             if (typeof parsed.width === "number" && parsed.width >= savedMinWidth) {
               savedW = Math.min(parsed.width, window.innerWidth - 16);
             }

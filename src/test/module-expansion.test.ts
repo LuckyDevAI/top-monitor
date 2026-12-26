@@ -4,8 +4,8 @@ import { MODULE_ORDER } from '@/lib/i18n';
 import type { ModuleId } from '@/lib/top-monitor-types';
 
 describe('module reopening', () => {
-  it('keeps SS1 left/right groups on fresh settings', () => {
-    const ids = MODULE_ORDER.slice(0, 10);
+  it('keeps the previous saved SS1 left/right groups', () => {
+    const ids: ModuleId[] = ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus"];
     const layout = getExpandedVerticalLayout(ids, 2, []);
     for (const id of ['clock', 'analogClock', 'weather', 'calendar', 'virtualDesktops'] as ModuleId[]) expect(layout.placements.get(id)?.col).toBe(1);
     for (const id of ['cpu', 'ram', 'gpu', 'network', 'sensorStatus'] as ModuleId[]) expect(layout.placements.get(id)?.col).toBe(2);

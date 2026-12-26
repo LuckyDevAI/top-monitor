@@ -55,13 +55,14 @@ describe("single-track fixed layouts", () => {
     }
   });
 
-  it("keeps the initial two-column and two-row defaults unchanged", () => {
+  it("starts with the seven screenshot modules in one column while keeping two horizontal rows", () => {
     const defaults = createDefaultSettings();
-    expect(defaults.verticalColumns).toBe(2);
+    expect(defaults.verticalColumns).toBe(1);
     expect(defaults.horizontalRows).toBe(2);
     expect(defaults.enabledModules.thermals).toBe(false);
-    expect(defaults.enabledModules.virtualDesktops).toBe(true);
-    expect(defaults.enabledModules.sensorStatus).toBe(true);
+    expect(defaults.enabledModules.virtualDesktops).toBe(false);
+    expect(defaults.enabledModules.sensorStatus).toBe(false);
+    expect(Object.keys(defaults.enabledModules).filter((id) => defaults.enabledModules[id as ModuleId]).sort()).toEqual(["weather", "cpu", "gpu", "ram", "network", "monthCalendar", "clock"].sort());
   });
 
   it("uses a compact 114 px window and exact 100 px modules in one vertical column", () => {

@@ -25,14 +25,14 @@ const store = new Store({
   name: "top-monitor-settings",
   defaults: {
     expandedModules: [],
-    layoutHistory: { entries: [{ order: ["clock", "cpu", "analogClock", "gpu", "weather", "ram", "calendar", "network", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "monthCalendar", "privacy"], savedAt: null }], index: 0 },
+    layoutHistory: { entries: [{ order: ["weather", "cpu", "gpu", "ram", "network", "monthCalendar", "clock", "analogClock", "calendar", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "privacy"], savedAt: null }], index: 0 },
     language: "it",
     accentColor: "#EAB308",
-    verticalColumns: 2,
+    verticalColumns: 1,
     horizontalRows: 2,
     enabledModules: {
       clock: true,
-      analogClock: true,
+      analogClock: false,
       weather: true,
       cpu: true,
       gpu: true,
@@ -41,12 +41,12 @@ const store = new Store({
       thermals: false,
       disks: false,
       diskIo: false,
-      calendar: true,
-      monthCalendar: false,
+      calendar: false,
+      monthCalendar: true,
       privacy: false,
       streamDeck: false,
-      virtualDesktops: true,
-      sensorStatus: true,
+      virtualDesktops: false,
+      sensorStatus: false,
     },
     advancedSensors: true,
     sensorsWithoutUac: false,
@@ -76,7 +76,7 @@ const store = new Store({
       { id: "sd-run", label: "Esegui", kind: "app", target: "win+r" },
     ],
     wizardCompleted: false,
-    bounds: { width: 221, height: 740 },
+    bounds: { width: 114, height: 740 },
   },
 });
 
@@ -427,7 +427,7 @@ function schedulePolling() {
 }
 
 function createWindow() {
-  const savedBounds = store.get("bounds") || { width: 221, height: 740 };
+  const savedBounds = store.get("bounds") || { width: 114, height: 740 };
   mainWindow = new BrowserWindow({
     width: savedBounds.width,
     height: savedBounds.height,

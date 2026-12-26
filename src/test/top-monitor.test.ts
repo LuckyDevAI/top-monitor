@@ -403,12 +403,12 @@ describe("TOP MONITOR core rules", () => {
     expect(cleanWebGlRenderer("")).toBeNull();
   });
 
-  it("starts with the screenshot modules open in two vertical columns", () => {
+  it("starts with the seven screenshot modules open in one vertical column", () => {
     const defaults = createDefaultSettings();
     expect(Object.keys(defaults.enabledModules)).toHaveLength(16);
-    expect(defaults.verticalColumns).toBe(2);
+    expect(defaults.verticalColumns).toBe(1);
     expect(Object.entries(defaults.enabledModules).filter(([, on]) => on).map(([id]) => id).sort()).toEqual(
-      ["clock", "analogClock", "weather", "cpu", "gpu", "ram", "network", "calendar", "sensorStatus", "virtualDesktops"].sort(),
+      ["weather", "cpu", "gpu", "ram", "network", "monthCalendar", "clock"].sort(),
     );
     for (const id of ["thermals", "disks", "diskIo", "streamDeck"] as const) {
       expect(defaults.enabledModules[id]).toBe(false);
@@ -447,10 +447,10 @@ describe("TOP MONITOR core rules", () => {
       ).flat().some((key) => occupied.has(key) && !ownCells.has(key));
       expect(blocked).toBe(true);
     }
-    // L'avvio predefinito a due colonne resta un rettangolo pieno.
+    // L'avvio predefinito della foto contiene sette quadrati in una colonna.
     const defaults = createDefaultSettings();
     const defaultOrder = MODULE_ORDER.filter((id) => defaults.enabledModules[id]);
-    const two = getVerticalLayout(defaultOrder, 2);
+    const two = getVerticalLayout(defaultOrder, defaults.verticalColumns ?? 1);
     expect(two.rows).toBeGreaterThan(1);
     const defaultCells = new Set<string>();
     for (const p of two.placements.values()) {
@@ -458,9 +458,9 @@ describe("TOP MONITOR core rules", () => {
         for (let c = 0; c < p.span; c += 1) defaultCells.add(`${p.row + r}:${p.col + c}`);
       }
     }
-    // Nell'avvio predefinito a due colonne solo l'ultima riga può essere corta.
+    // Ogni riga predefinita contiene un singolo modulo.
     for (let row = 1; row < two.rows; row += 1) {
-      for (let col = 1; col <= 2; col += 1) {
+      for (let col = 1; col <= 1; col += 1) {
         expect(defaultCells.has(`${row}:${col}`), `cella ${row}:${col} vuota nell'avvio predefinito`).toBe(true);
       }
     }
