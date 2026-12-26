@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Desktop 1.0.21: Aggiorna apre Apprentice, controllo versioni su host permanente; 196 test e due test installer superati. Quattro bundle e cinque download verificati e riscaricati con SHA-256 identici senza sottodominio; azione aggiornamento provata dal bundle compilato. Attende pubblicazione per aggiornare il catalogo pubblico.
+- [ ] Download Apprentice senza sottodominio: la pagina pubblicata usa ancora monitor.apprentice.technology; il codice Apprentice usa topmonitor.lovable.app, che reindirizza al sottodominio. Attende modifica e pubblicazione nel progetto Apprentice. Anche i collegamenti di assistenza dei desktop usano ancora il sottodominio; mantenerlo finché questi percorsi non saranno migrati e verificati.
+
 - [x] Windows 1.0.20: porta occupata recuperata su loopback senza toccare l’altro processo; Host e IPC seguono la porta reale. 195 test superati, monitor e ricaricamento provati con 25359 occupata. Installer e ZIP verificati, caricati e riscaricati con SHA-256 identici; pagina e redirect verificati.
 
 - [x] Ripristino avvio Windows 1.0.19: pagina locale sulla stessa origine, sensori non bloccanti e recupero letture; 192 test superati. Bundle provato con server SSR guasto e ricaricamento; installer e ZIP caricati, riscaricati e SHA-256 identici; pagina e redirect verificati.

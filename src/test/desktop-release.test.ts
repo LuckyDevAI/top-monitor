@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { checkDesktopUpdate, isNewerVersion, windowsDownloadResponse, type DesktopRelease } from "@/lib/desktop-release";
+import { checkDesktopUpdate, DESKTOP_UPDATE_URL, isNewerVersion, WINDOWS_DOWNLOAD_URL, windowsDownloadResponse, type DesktopRelease } from "@/lib/desktop-release";
 
 const release: DesktopRelease = { version: "1.0.3", assetUrl: "/__l5e/assets-v1/test/TOP-MONITOR.zip", filename: "TOP-MONITOR.zip", sizeBytes: 100, sha256: "test" };
 
 describe("desktop update check", () => {
+  it("opens Apprentice for updates and keeps direct downloads independent of the retired domain", () => {
+    expect(DESKTOP_UPDATE_URL).toBe("https://apprentice.technology/download/topmonitor");
+    expect(WINDOWS_DOWNLOAD_URL).toBe("https://project--e03cf778-f7dd-4016-9c71-7019b40f6101.lovable.app/api/public/download/windows");
+  });
   it("offers only versions newer than the installed app", () => {
     expect(isNewerVersion("1.0.6", "1.0.5")).toBe(true);
     expect(isNewerVersion("1.0.5", "1.0.5")).toBe(false);
@@ -12,7 +16,7 @@ describe("desktop update check", () => {
   });
   it("checks the public version without caching", async () => {
     const fetcher: typeof fetch = async (url, options) => {
-      expect(String(url)).toBe("https://monitor.apprentice.technology/api/public/version");
+      expect(String(url)).toBe("https://project--e03cf778-f7dd-4016-9c71-7019b40f6101.lovable.app/api/public/version");
       expect(options?.cache).toBe("no-store");
       return Response.json({ windows: "1.0.6" });
     };
