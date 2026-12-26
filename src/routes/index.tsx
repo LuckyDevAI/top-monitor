@@ -748,9 +748,9 @@ function TopMonitorPage() {
               </PopoverContent>
             </Popover>
 
-            {isElectron && <button type="button" onClick={handleMinimize} className="omni-window-control" title={t.minimize} aria-label={t.minimize}><Minus className="size-3.5" strokeWidth={3} /></button>}
+            <button type="button" onClick={handleMinimize} className="omni-window-control" title={t.minimize} aria-label={t.minimize}><Minus className="size-3.5" strokeWidth={3} /></button>
             {(isElectron ? !!getXcBridge().toggleMaximize : fullscreenAvailable) && <button type="button" onClick={() => void handleMaximize()} className="omni-window-control" title={maximized ? "Ripristina finestra" : isElectron ? "Allarga finestra" : "Schermo intero"} aria-label={maximized ? "Ripristina finestra" : isElectron ? "Allarga finestra" : "Schermo intero"}><Maximize className="size-3.5" strokeWidth={3} /></button>}
-            {isElectron && <button type="button" onClick={handleCloseToTray} className="omni-window-control" title={t.closeToTray} aria-label={t.closeToTray}><X className="size-3.5" strokeWidth={3} /></button>}
+            <button type="button" onClick={handleCloseToTray} className="omni-window-control" title={t.closeToTray} aria-label={t.closeToTray}><X className="size-3.5" strokeWidth={3} /></button>
           </div>
         </header>
 
