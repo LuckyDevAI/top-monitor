@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Desktop 1.0.22: barra compatta, quattro comandi 18×22 px con tratto spesso; titolo intero e menu provati a 114/221/327 px e dal bundle compilato. 196 test e due test installer superati; quattro bundle e cinque download riscaricati con SHA-256 identici, catalogo e redirect verificati. Attende pubblicazione e prove sui computer reali.
+
 - [x] Desktop 1.0.21: Aggiorna apre Apprentice, controllo versioni su host permanente; 196 test e due test installer superati. Quattro bundle e cinque download verificati e riscaricati con SHA-256 identici senza sottodominio; azione aggiornamento provata dal bundle compilato. Attende pubblicazione per aggiornare il catalogo pubblico.
 - [ ] Download Apprentice senza sottodominio: la pagina pubblicata usa ancora monitor.apprentice.technology; il codice Apprentice usa topmonitor.lovable.app, che reindirizza al sottodominio. Attende modifica e pubblicazione nel progetto Apprentice. Anche i collegamenti di assistenza dei desktop usano ancora il sottodominio; mantenerlo finché questi percorsi non saranno migrati e verificati.
 

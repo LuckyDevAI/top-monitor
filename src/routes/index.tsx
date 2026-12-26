@@ -590,8 +590,8 @@ function TopMonitorPage() {
         <header
           className={`app-drag grid shrink-0 select-none items-center border-b border-border/80 bg-card/90 ${
             isSingleColumnLayout
-              ? "grid-cols-1 gap-0.5 px-1.5 py-1"
-              : "grid-cols-[minmax(0,1fr)_auto] gap-1 px-2.5 py-1.5"
+              ? "grid-cols-1 gap-0.5 px-1 py-0.5"
+              : "grid-cols-[minmax(0,1fr)_auto] gap-0.5 px-1 py-0.5"
           }`}
           onPointerDown={(e) => {
             if (isElectron || (e.target as HTMLElement).closest("button")) return;
@@ -604,7 +604,7 @@ function TopMonitorPage() {
             };
           }}
         >
-          <div className={`flex min-w-0 items-center gap-1.5 ${isSingleColumnLayout ? "justify-center" : ""}`}>
+          <div className={`flex min-w-0 items-center gap-1 ${isSingleColumnLayout ? "justify-center" : ""}`}>
             <span
               className={`size-2 shrink-0 rounded-full ${sensorDotClass}`}
               title={sensorTooltip}
@@ -625,11 +625,11 @@ function TopMonitorPage() {
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  className="omni-window-control rounded-sm transition-colors"
                   title={t.settings}
                   aria-label={t.settings}
                 >
-                  <Settings className="size-4" />
+                  <Settings className="size-3.5" strokeWidth={3} />
                 </button>
               </PopoverTrigger>
               <PopoverContent align="end" collisionPadding={5} aria-label={t.settings} className="omni-menu max-h-[80dvh] w-[min(190px,calc(100vw-10px))] space-y-2 overflow-y-auto p-1.5">
@@ -748,9 +748,9 @@ function TopMonitorPage() {
               </PopoverContent>
             </Popover>
 
-            {isElectron && <button type="button" onClick={handleMinimize} className="omni-window-control" title={t.minimize} aria-label={t.minimize}><Minus className="size-3" /></button>}
-            {(isElectron ? !!getXcBridge().toggleMaximize : fullscreenAvailable) && <button type="button" onClick={() => void handleMaximize()} className="omni-window-control" title={maximized ? "Ripristina finestra" : isElectron ? "Allarga finestra" : "Schermo intero"} aria-label={maximized ? "Ripristina finestra" : isElectron ? "Allarga finestra" : "Schermo intero"}><Maximize className="size-3" /></button>}
-            {isElectron && <button type="button" onClick={handleCloseToTray} className="omni-window-control" title={t.closeToTray} aria-label={t.closeToTray}><X className="size-3" /></button>}
+            {isElectron && <button type="button" onClick={handleMinimize} className="omni-window-control" title={t.minimize} aria-label={t.minimize}><Minus className="size-3.5" strokeWidth={3} /></button>}
+            {(isElectron ? !!getXcBridge().toggleMaximize : fullscreenAvailable) && <button type="button" onClick={() => void handleMaximize()} className="omni-window-control" title={maximized ? "Ripristina finestra" : isElectron ? "Allarga finestra" : "Schermo intero"} aria-label={maximized ? "Ripristina finestra" : isElectron ? "Allarga finestra" : "Schermo intero"}><Maximize className="size-3.5" strokeWidth={3} /></button>}
+            {isElectron && <button type="button" onClick={handleCloseToTray} className="omni-window-control" title={t.closeToTray} aria-label={t.closeToTray}><X className="size-3.5" strokeWidth={3} /></button>}
           </div>
         </header>
 

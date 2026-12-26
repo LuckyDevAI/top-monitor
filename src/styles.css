@@ -319,7 +319,7 @@
 .omni-theme-option[data-theme-preview="coffee-break"] { --theme-preview: #bb6239; }
 .omni-theme-option[data-theme-preview="blue-topaz"] { --theme-preview: #269fff; }
 .omni-theme-option[data-theme-preview="black-white"] { --theme-preview: #b8b8b8; --theme-swatch: linear-gradient(135deg, #ffffff 50%, #141414 50%); }
-.omni-window-control { min-width: 22px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--muted-foreground); }
+.omni-window-control { width: 18px; min-width: 18px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--foreground); }
 .omni-window-control:hover { background: var(--secondary); }
 .omni-section :focus-visible, .omni-window-control:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
