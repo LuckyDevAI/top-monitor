@@ -14,7 +14,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("keeps inactive sensors hidden until the upward panel is opened", () => {
+it("opens upward and closes after selecting a sensor even when other sensors remain", () => {
   const onExpand = vi.fn();
   render(<CollapsedModulesDock lang="it" closedIds={["gpu", "ram"]} onExpand={onExpand} />);
   const trigger = screen.getByRole("button", { name: "Altri sensori" });
@@ -25,8 +25,10 @@ it("keeps inactive sensors hidden until the upward panel is opened", () => {
   expect(screen.getByRole("dialog", { name: "Altri sensori" })).toHaveAttribute("data-side", "top");
   fireEvent.click(screen.getByRole("button", { name: "Apri e attiva GPU" }));
   expect(onExpand).toHaveBeenCalledExactlyOnceWith("gpu");
-  fireEvent.click(trigger);
   expect(trigger).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("dialog", { name: "Altri sensori" })).not.toBeInTheDocument();
+  fireEvent.click(trigger);
+  expect(screen.getByRole("button", { name: "Apri e attiva RAM" })).toBeInTheDocument();
 });
 
 it("closes after the last inactive sensor is enabled and disappears when none remain", () => {

@@ -106,7 +106,7 @@ export function CollapsedModulesDock({
               key={id}
               type="button"
               onClick={() => {
-                if (closedIds.length === 1) setOpen(false);
+                setOpen(false);
                 onExpand(id);
               }}
               title={`${t.expandModule}: ${name}`}
