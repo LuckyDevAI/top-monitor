@@ -108,11 +108,11 @@ export function ArcGauge({
   );
 }
 
-export function HistoryGrid({ stroke = "var(--border)" }: { stroke?: string }) {
-  return <path d={Array.from({ length: 9 }, (_, i) => {
+export function HistoryGrid({ stroke = "var(--network-grid)" }: { stroke?: string }) {
+  return <path data-history-grid="true" d={Array.from({ length: 9 }, (_, i) => {
     const position = (i + 1) * 10;
     return `M0 ${position}H100 M${position} 0V100`;
-  }).join(" ")} fill="none" stroke={stroke} strokeOpacity="0.65" strokeWidth="0.5" />;
+  }).join(" ")} fill="none" stroke={stroke} strokeOpacity="0.72" strokeWidth="0.55" />;
 }
 
 export function historyLineTone(percent: number, warningPercent: number): "ok" | "warn" | "crit" {
@@ -122,17 +122,27 @@ export function historyLineTone(percent: number, warningPercent: number): "ok" |
 
 export function HistoryLineTrace({ samples, warningPercent, direction }: { samples: number[]; warningPercent: number; direction?: "download" | "upload" }) {
   const recent = samples.slice(-24);
+  const step = 100 / 24;
+  const segments = recent.map((value, index) => {
+    const pct = clampPct(value);
+    const tone = historyLineTone(value, warningPercent);
+    const x = 100 - (recent.length - 1 - index) * step;
+    const xPrev = x - step;
+    const previous = index > 0 ? clampPct(recent[index - 1] ?? 0) : pct;
+    return { index, tone, xPrev, x, yPrev: 100 - previous, y: 100 - pct };
+  });
   return <g data-history-trace={direction ?? "compute"}>
-    {recent.map((value, index) => {
-      const pct = clampPct(value);
-      const tone = historyLineTone(value, warningPercent);
-      const x = 100 - (recent.length - 1 - index) * (100 / 24);
-      const previous = index > 0 ? clampPct(recent[index - 1] ?? 0) : pct;
-      return <path key={index} data-history-line={tone} data-network-direction={direction} data-network-tone={direction ? tone : undefined}
-        d={`M ${x - 100 / 24} ${100 - previous} L ${x} ${100 - pct}`}
+    {direction !== "upload" && segments.map(({ index, tone, xPrev, x, yPrev, y }) => (
+      <path key={`fill-${index}`} data-history-fill={tone}
+        d={`M ${xPrev} ${yPrev} L ${x} ${y} L ${x} 100 L ${xPrev} 100 Z`}
+        fill={`var(--compute-bar-${tone})`} fillOpacity="0.22" stroke="none" />
+    ))}
+    {segments.map(({ index, tone, xPrev, x, yPrev, y }) => (
+      <path key={index} data-history-line={tone} data-network-direction={direction} data-network-tone={direction ? tone : undefined}
+        d={`M ${xPrev} ${yPrev} L ${x} ${y}`}
         fill="none" stroke={`var(--compute-bar-${tone})`} strokeWidth={direction === "upload" ? "1.3" : "2"}
-        strokeDasharray={direction === "upload" ? "3 2" : undefined} strokeLinejoin="round" strokeLinecap="round" />;
-    })}
+        strokeDasharray={direction === "upload" ? "3 2" : undefined} strokeLinejoin="round" strokeLinecap="round" />
+    ))}
   </g>;
 }
 

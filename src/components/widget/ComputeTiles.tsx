@@ -26,7 +26,7 @@ function ComputeFrame({ lang, isElectron, onCollapse, name, icon, children }: Co
 export function CpuTile({ cpu, ...props }: CommonProps & { cpu: TelemetrySnapshot["cpu"] }) {
   return (
     <ComputeFrame {...props} name="CPU" icon={<Cpu className="size-2.5 shrink-0" />}>
-      <div className="relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden rounded-sm" title={`${cpu.name} · ${cpu.cores}C/${cpu.threads}T`}>
+      <div className="relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden rounded-sm border border-[var(--network-frame)] px-1 py-0.5" title={`${cpu.name} · ${cpu.cores}C/${cpu.threads}T`}>
         <HistoryLineBackdrop history={props.history ?? []} percent={cpu.loadPercent} warningPercent={75} />
         <span className="relative z-10 text-[9px] font-semibold leading-3 tabular-nums-mono">CPU / {formatSensorClock(props.isElectron ? cpu.clockGhz : null)}</span>
         <span className="relative z-10 text-xl font-bold leading-none tabular-nums-mono">{cpu.loadPercent}%</span>
@@ -41,7 +41,7 @@ export function GpuTile({ gpu, ...props }: CommonProps & { gpu: TelemetrySnapsho
   const tempClass = gpu.tempC === null ? "text-muted-foreground" : severity === "critical" ? "text-status-crit" : severity === "warning" ? "text-status-warn" : "text-metric-ok";
   return (
     <ComputeFrame {...props} name="GPU" icon={<Gpu className="size-2.5 shrink-0" />}>
-      <div className="relative flex min-h-0 flex-1 flex-col justify-between gap-0 overflow-hidden rounded-sm" role="meter" aria-label="GPU" aria-valuenow={gpu.loadPercent} aria-valuemin={0} aria-valuemax={100}>
+      <div className="relative flex min-h-0 flex-1 flex-col justify-between gap-0 overflow-hidden rounded-sm border border-[var(--network-frame)] px-1 py-0.5" role="meter" aria-label="GPU" aria-valuenow={gpu.loadPercent} aria-valuemin={0} aria-valuemax={100}>
         <HistoryLineBackdrop history={props.history ?? []} percent={gpu.loadPercent} warningPercent={80} />
         <span className="relative z-10 text-[9px] font-semibold leading-3 tabular-nums-mono">GPU / {formatSensorClock(props.isElectron ? gpu.clockGhz : null)}</span>
         <div className="relative z-10 flex items-end justify-between tabular-nums-mono"><span className="text-xl font-bold leading-none">{gpu.loadPercent}%</span><span className={`text-[8px] ${tempClass}`}>{gpu.tempC === null ? "—°C" : `${gpu.tempC}°C`}</span></div>
@@ -55,7 +55,7 @@ export function GpuTile({ gpu, ...props }: CommonProps & { gpu: TelemetrySnapsho
 export function RamTile({ ram, ...props }: CommonProps & { ram: TelemetrySnapshot["ram"] }) {
   return (
     <ComputeFrame {...props} name="RAM" icon={<MemoryStick className="size-2.5 shrink-0" />}>
-      <div className="relative flex min-h-0 flex-1 flex-col justify-between gap-0.5 overflow-hidden rounded-sm" role="meter" aria-label="RAM" aria-valuenow={ram.usedPercent} aria-valuemin={0} aria-valuemax={100}>
+      <div className="relative flex min-h-0 flex-1 flex-col justify-between gap-0.5 overflow-hidden rounded-sm border border-[var(--network-frame)] px-1 py-0.5" role="meter" aria-label="RAM" aria-valuenow={ram.usedPercent} aria-valuemin={0} aria-valuemax={100}>
         <HistoryLineBackdrop history={props.history ?? []} percent={ram.usedPercent} warningPercent={80} />
         <span className="relative z-10 text-[8px] leading-[9px] text-muted-foreground">{props.lang === "it" ? "Memoria in uso" : "Memory in use"}</span>
         <span className="relative z-10 text-xl font-bold leading-none tabular-nums-mono">{ram.usedPercent}%</span>

@@ -15,6 +15,10 @@ it.each([
   expect(bars.map((bar) => bar.getAttribute("data-history-line"))).toEqual(["ok", "warn", "warn", "crit"]);
   expect(bars.map((bar) => Number(bar.getAttribute("d")?.split(" ").at(-1)))).toEqual(samples.map((value) => 100 - value));
   expect(bars.map((bar) => bar.getAttribute("stroke"))).toEqual(["var(--compute-bar-ok)", "var(--compute-bar-warn)", "var(--compute-bar-warn)", "var(--compute-bar-crit)"]);
+  const fills = [...container.querySelectorAll("[data-history-fill]")];
+  expect(fills.map((fill) => fill.getAttribute("data-history-fill"))).toEqual(["ok", "warn", "warn", "crit"]);
+  expect(fills.map((fill) => fill.getAttribute("fill"))).toEqual(["var(--compute-bar-ok)", "var(--compute-bar-warn)", "var(--compute-bar-warn)", "var(--compute-bar-crit)"]);
+  expect(container.querySelector("[data-history-grid]")?.getAttribute("stroke")).toBe("var(--network-grid)");
 });
 
 it("keeps the latest 24 samples without repeating the current reading", () => {

@@ -53,5 +53,8 @@ it("distinguishes the two traces even when their traffic-light colors match", ()
   expect(upload).toHaveAttribute("stroke-dasharray", "3 2");
   expect(download).toHaveAttribute("stroke-width", "2");
   expect(upload).toHaveAttribute("stroke-width", "1.3");
+  expect(container.querySelectorAll('[data-history-trace="download"] [data-history-fill]')).toHaveLength(2);
+  expect(container.querySelectorAll('[data-history-trace="upload"] [data-history-fill]')).toHaveLength(0);
+  expect(container.querySelector("[data-history-grid]")?.getAttribute("stroke")).toBe("var(--network-grid)");
   expect(screen.getByRole("meter", { name: "Traffico di rete" }).querySelectorAll("rect")).toHaveLength(0);
 });
