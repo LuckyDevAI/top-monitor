@@ -14,10 +14,10 @@ it("temporarily expands narrow desktop settings to 200px for the 190px menu and 
   settingsOriginalWidth: original, getXcBridge: () => ({ resizeWidth }),
  });
  run(114, true);
- expect(resizeWidth).toHaveBeenLastCalledWith(200);
+ expect(resizeWidth).toHaveBeenLastCalledWith(200, true);
  expect(original.current).toBe(114);
  run(200, false);
- expect(resizeWidth).toHaveBeenLastCalledWith(114);
+ expect(resizeWidth).toHaveBeenLastCalledWith(114, false);
  expect(original.current).toBeNull();
  resizeWidth.mockClear();
  run(221, true);
@@ -44,17 +44,19 @@ for (const path of ["electron/main.cjs", "desktop/main.js"]) {
     function setup() {
       const mainFrame = {};
       const webContents = { mainFrame };
-      const display = { workArea: { width: 800, height: 600 } };
+      const display = { workArea: { x: 0, y: 0, width: 800, height: 900 } };
+      let bounds = { x: 0, y: 0, width: 600, height: 640 };
       const win = {
         webContents,
         isDestroyed: () => false,
-        getSize: () => [600, 640],
-        getBounds: () => ({ x: 0, y: 0, width: 600, height: 640 }),
+        getSize: () => [bounds.width, bounds.height],
+        getBounds: () => bounds,
         setSize: vi.fn(),
+        setBounds: vi.fn((next: typeof bounds) => { bounds = next; }),
       };
-      let handler: (event: unknown, width: unknown) => void = () => undefined;
+      let handler: (event: unknown, width: unknown, temporary?: boolean) => void = () => undefined;
       const source = readFileSync(path, "utf8");
-      const start = source.indexOf('ipcMain.handle("xc:window-resize-width"');
+      const start = source.indexOf("let menuWindowBounds = null;");
       const nextHandler = source.indexOf('ipcMain.handle("xc:sensors-elevate"', start);
       const end = source.lastIndexOf("});", nextHandler) + 3;
       expect(start).toBeGreaterThanOrEqual(0);
@@ -69,7 +71,7 @@ for (const path of ["electron/main.cjs", "desktop/main.js"]) {
           },
         },
       });
-      return { handler, win, display, event: { sender: webContents, senderFrame: mainFrame } };
+      return { handler, win, display, position: (x: number) => { bounds = { ...bounds, x, width: 114 }; }, event: { sender: webContents, senderFrame: mainFrame } };
     }
 
     it("resizes the trusted main frame within the actual monitor work area", () => {
@@ -87,11 +89,34 @@ for (const path of ["electron/main.cjs", "desktop/main.js"]) {
       expect(win.setSize).toHaveBeenLastCalledWith(1400, 640, true);
     });
 
+    it("keeps a temporarily widened menu inside the right screen edge and restores position", () => {
+      const { handler, win, event, position } = setup();
+      position(681);
+      handler(event, 200, true);
+      expect(win.getBounds()).toEqual({ x: 595, y: 0, width: 200, height: 640 });
+      handler(event, 200, true); // A second menu must not overwrite the snapshot.
+      handler(event, 114, false);
+      expect(win.getBounds()).toEqual({ x: 681, y: 0, width: 114, height: 640 });
+    });
+
+    it("uses monitor coordinates and does not undo an explicit preset selection", () => {
+      const { handler, win, display, event, position } = setup();
+      display.workArea.x = -800;
+      position(-119);
+      handler(event, 200, true);
+      expect(win.getBounds().x).toBe(-205);
+      handler(event, 327);
+      win.setBounds.mockClear();
+      handler(event, 114, false);
+      expect(win.setBounds).not.toHaveBeenCalled();
+    });
+
     it("rejects another window and a subframe", () => {
       const { handler, win, event } = setup();
       handler({ ...event, sender: {} }, 115);
       handler({ ...event, senderFrame: {} }, 115);
       expect(win.setSize).not.toHaveBeenCalled();
+      expect(win.setBounds).not.toHaveBeenCalled();
     });
   });
 }

@@ -33,14 +33,14 @@ process.on("unhandledRejection", (reason) => startupLog.error("unhandledRejectio
 
 const DEFAULT_SETTINGS = {
   expandedModules: [],
-  layoutHistory: { entries: [{ order: ["weather", "cpu", "gpu", "ram", "network", "monthCalendar", "clock", "analogClock", "calendar", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "privacy"], savedAt: null }], index: 0 },
+  layoutHistory: { entries: [{ order: ["analogClock", "weather", "cpu", "gpu", "ram", "network", "calendar", "monthCalendar", "clock", "virtualDesktops", "sensorStatus", "thermals", "diskIo", "disks", "streamDeck", "privacy"], savedAt: null }], index: 0 },
   language: "it",
   accentColor: "#EAB308",
   verticalColumns: 1,
   horizontalRows: 2,
   enabledModules: {
     clock: true,
-    analogClock: false,
+    analogClock: true,
     weather: true,
     cpu: true,
     gpu: true,
@@ -49,7 +49,7 @@ const DEFAULT_SETTINGS = {
     thermals: false,
     disks: false,
     diskIo: false,
-    calendar: false,
+    calendar: true,
     monthCalendar: true,
     privacy: false,
     streamDeck: false,
@@ -597,14 +597,29 @@ ipcMain.handle("xc:window-resize-height", (_e, height) => {
   const [w] = mainWindow.getSize();
   mainWindow.setSize(w, Math.max(170, Math.min(1100, Math.round(Number(height) || 640))));
 });
-ipcMain.handle("xc:window-resize-width", (event, rawWidth) => {
+let menuWindowBounds = null;
+ipcMain.handle("xc:window-resize-width", (event, rawWidth, temporary) => {
   if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return;
+  const bounds = mainWindow.getBounds();
   const [currentWidth, height] = mainWindow.getSize();
+  const workArea = screen.getDisplayMatching(bounds).workArea;
+  if (temporary === false && menuWindowBounds) {
+    const original = menuWindowBounds;
+    menuWindowBounds = null;
+    mainWindow.setBounds({ ...original, height }, false);
+    return;
+  }
+  if (temporary === true && !menuWindowBounds) menuWindowBounds = { ...bounds };
+  if (temporary === undefined) menuWindowBounds = null; // Explicit layout choice wins.
   const requested = Number(rawWidth);
-  const workAreaWidth = screen.getDisplayMatching(mainWindow.getBounds()).workArea.width;
-  const maxWidth = Math.max(114, Math.min(1400, workAreaWidth - 16));
+  const maxWidth = Math.max(114, Math.min(1400, workArea.width - 16));
   const width = Math.max(114, Math.min(maxWidth, Math.round(Number.isFinite(requested) ? requested : currentWidth)));
-  mainWindow.setSize(width, height, true);
+  if (temporary === true) {
+    const x = Math.max(workArea.x + 5, Math.min(bounds.x, workArea.x + workArea.width - width - 5));
+    mainWindow.setBounds({ ...bounds, x, width }, false);
+  } else {
+    mainWindow.setSize(width, height, true);
+  }
 });
 ipcMain.handle("xc:sensors-elevate", () => ({ ok: false, status: "basic" }));
 ipcMain.handle("xc:sensors-task-scheduler", () => ({ ok: true }));

@@ -11,9 +11,9 @@ import {
 
 describe("module layout history", () => {
   it("moves any module while retaining all modules exactly once", () => {
-    const next = moveModule(MODULE_ORDER, "cpu", "weather");
+    const next = moveModule(MODULE_ORDER, "cpu", "analogClock");
     expect(next[0]).toBe("cpu");
-    expect(next[1]).toBe("weather");
+    expect(next[1]).toBe("analogClock");
     expect(new Set(next).size).toBe(16);
   });
 
@@ -40,7 +40,7 @@ describe("module layout history", () => {
   it("restores the selected position and timestamp after saving and reloading", () => {
     const initial = normalizeLayoutHistory(null);
     const savedAt = new Date(2026, 11, 7, 9, 45, 20).getTime();
-    const next = recordLayout(initial, moveModule(MODULE_ORDER, "cpu", "weather"), savedAt);
+    const next = recordLayout(initial, moveModule(MODULE_ORDER, "cpu", "analogClock"), savedAt);
     const restored = normalizeLayoutHistory(JSON.parse(JSON.stringify({ ...next, index: 0 })));
     expect(restored.index).toBe(0);
     expect(restored.entries[0]?.order).toEqual(MODULE_ORDER);
@@ -52,8 +52,8 @@ describe("module layout history", () => {
 
   it("discards the forward branch on a new move but does not duplicate unchanged positions", () => {
     let history = normalizeLayoutHistory(null);
-    history = recordLayout(history, moveModule(MODULE_ORDER, "cpu", "weather"), 1000);
-    history = recordLayout({ ...history, index: 0 }, moveModule(MODULE_ORDER, "network", "weather"), 2000);
+    history = recordLayout(history, moveModule(MODULE_ORDER, "cpu", "analogClock"), 1000);
+    history = recordLayout({ ...history, index: 0 }, moveModule(MODULE_ORDER, "network", "analogClock"), 2000);
     expect(history.entries).toHaveLength(2);
     expect(history.entries[1]?.order[0]).toBe("network");
     expect(history.entries[1]?.savedAt).toBe(2000);
@@ -77,7 +77,7 @@ describe("module layout history", () => {
 
   it("restores the initial module order and keeps the previous layout reachable", () => {
     let history = normalizeLayoutHistory(null);
-    history = recordLayout(history, moveModule(MODULE_ORDER, "cpu", "weather"), 1000);
+    history = recordLayout(history, moveModule(MODULE_ORDER, "cpu", "analogClock"), 1000);
     const reset = resetLayout(history, 2000);
     expect(reset.entries.at(-1)?.order).toEqual(MODULE_ORDER);
     expect(reset.entries.at(-1)?.savedAt).toBe(2000);
@@ -90,7 +90,7 @@ describe("module layout history", () => {
     expect(normalizeOrder(["cpu", "cpu", "removed"])).toHaveLength(16);
     expect(normalizeOrder(["cpu", "cpu", "removed"])[0]).toBe("cpu");
     expect(normalizeLayoutHistory({ entries: [], index: 99 }).index).toBe(0);
-    const legacy = normalizeLayoutHistory({ entries: [MODULE_ORDER, moveModule(MODULE_ORDER, "cpu", "weather")], index: 1 });
+    const legacy = normalizeLayoutHistory({ entries: [MODULE_ORDER, moveModule(MODULE_ORDER, "cpu", "analogClock")], index: 1 });
     expect(legacy.entries).toHaveLength(2);
     expect(legacy.entries[1]?.order[0]).toBe("cpu");
     expect(legacy.entries[1]?.savedAt).toBeNull();

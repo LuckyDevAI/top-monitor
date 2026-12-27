@@ -54,7 +54,7 @@ export function createDefaultSettings(): WidgetSettings {
     accentColor: "#EAB308",
     enabledModules: {
       clock: true,
-      analogClock: false,
+      analogClock: true,
       weather: true,
       cpu: true,
       gpu: true,
@@ -63,7 +63,7 @@ export function createDefaultSettings(): WidgetSettings {
       thermals: false,
       disks: false,
       diskIo: false,
-      calendar: false,
+      calendar: true,
       monthCalendar: true,
       privacy: false,
       streamDeck: false,

@@ -6,12 +6,12 @@ import { MODULE_ORDER } from "@/lib/i18n";
 import { normalizeLayoutHistory } from "@/lib/module-layout";
 import type { WidgetSettings } from "@/lib/top-monitor-types";
 
-const active = ["weather", "cpu", "gpu", "ram", "network", "monthCalendar", "clock"];
+const active = ["analogClock", "weather", "cpu", "gpu", "ram", "network", "calendar", "monthCalendar", "clock"];
 const check = (settings: WidgetSettings, order: string[]) => {
   expect(settings.verticalColumns).toBe(1);
   expect(settings.horizontalRows).toBe(2);
   expect(order.filter((id) => settings.enabledModules[id as keyof WidgetSettings["enabledModules"]])).toEqual(active);
-  expect(Object.values(settings.enabledModules).filter(Boolean)).toHaveLength(7);
+  expect(Object.values(settings.enabledModules).filter(Boolean)).toHaveLength(9);
   expect(settings.timeZones).toEqual([
     { id: "tz-utc", label: "UTC", timeZone: "UTC" },
     { id: "tz-sf", label: "San Francisco", timeZone: "America/Los_Angeles" },
@@ -19,9 +19,9 @@ const check = (settings: WidgetSettings, order: string[]) => {
     { id: "tz-ny", label: "New York", timeZone: "America/New_York" },
   ]);
 };
-it("starts the browser with the exact seven photo modules in order", () => {
+it("starts the browser with the exact nine SS1 modules in order", () => {
   check(createDefaultSettings(), normalizeLayoutHistory(undefined).entries[0]?.order ?? []);
-  expect(MODULE_ORDER.slice(0, 7)).toEqual(active);
+  expect(MODULE_ORDER.slice(0, 9)).toEqual(active);
 });
 for (const file of ["electron/main.cjs", "desktop/main.js"]) {
   it(`${file} uses the same first-run photo configuration`, () => {

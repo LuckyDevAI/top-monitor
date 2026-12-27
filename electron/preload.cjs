@@ -45,7 +45,7 @@ contextBridge.exposeInMainWorld("xc", {
   closeToTray: () => ipcRenderer.invoke("xc:window-tray"),
   setAllDesktops: (enabled) => ipcRenderer.invoke("xc:set-all-desktops", enabled === true),
   resizeHeight: (height) => ipcRenderer.invoke("xc:window-resize-height", height),
-  resizeWidth: (width) => ipcRenderer.invoke("xc:window-resize-width", width),
+  resizeWidth: (width, temporary) => ipcRenderer.invoke("xc:window-resize-width", width, temporary),
   requestSensorElevation: () => ipcRenderer.invoke("xc:sensors-elevate"),
   setTaskScheduler: (enabled) => ipcRenderer.invoke("xc:sensors-task-scheduler", enabled),
   fetchCalendarUrl: (url) => ipcRenderer.invoke("xc:calendar-fetch-url", url),

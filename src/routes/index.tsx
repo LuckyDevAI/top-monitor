@@ -128,12 +128,12 @@ function TopMonitorPage() {
     if (menuOpen || settingsOpen || sensorsMenuOpen) {
       if (settingsOriginalWidth.current === null && window.innerWidth < 200) {
         settingsOriginalWidth.current = window.innerWidth;
-        void getXcBridge().resizeWidth?.(200);
+        void getXcBridge().resizeWidth?.(200, true);
       }
     } else if (settingsOriginalWidth.current !== null) {
       const width = settingsOriginalWidth.current;
       settingsOriginalWidth.current = null;
-      void getXcBridge().resizeWidth?.(width);
+      void getXcBridge().resizeWidth?.(width, false);
     }
   }, [menuOpen, settingsOpen, sensorsMenuOpen, isElectron]);
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -634,7 +634,7 @@ function TopMonitorPage() {
                   <Settings className="size-3.5" strokeWidth={3} />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" collisionPadding={5} aria-label={t.settings} className="omni-menu max-h-[80dvh] w-[min(190px,calc(100vw-10px))] space-y-2 overflow-y-auto p-1.5">
+              <PopoverContent side="bottom" align="end" avoidCollisions sticky="always" collisionPadding={5} aria-label={t.settings} className="omni-menu max-h-[80dvh] w-[min(190px,calc(100vw-10px))] space-y-2 overflow-y-auto p-1.5">
                 <OmniMenuSections
                   settings={settings}
                   onUpdate={async (patch) => {

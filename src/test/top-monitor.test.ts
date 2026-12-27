@@ -403,12 +403,12 @@ describe("TOP MONITOR core rules", () => {
     expect(cleanWebGlRenderer("")).toBeNull();
   });
 
-  it("starts with the seven screenshot modules open in one vertical column", () => {
+  it("starts with the nine SS1 modules open in one vertical column", () => {
     const defaults = createDefaultSettings();
     expect(Object.keys(defaults.enabledModules)).toHaveLength(16);
     expect(defaults.verticalColumns).toBe(1);
     expect(Object.entries(defaults.enabledModules).filter(([, on]) => on).map(([id]) => id).sort()).toEqual(
-      ["weather", "cpu", "gpu", "ram", "network", "monthCalendar", "clock"].sort(),
+      ["analogClock", "weather", "cpu", "gpu", "ram", "network", "calendar", "monthCalendar", "clock"].sort(),
     );
     for (const id of ["thermals", "disks", "diskIo", "streamDeck"] as const) {
       expect(defaults.enabledModules[id]).toBe(false);

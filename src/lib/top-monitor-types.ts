@@ -207,7 +207,7 @@ export interface XcApi {
   closeToTray: () => Promise<void>;
   setAllDesktops?: (enabled: boolean) => Promise<{ ok: boolean; native: boolean }>;
   resizeHeight: (height: number) => Promise<void>;
-  resizeWidth?: (width: number) => Promise<void>;
+  resizeWidth?: (width: number, temporary?: boolean) => Promise<void>;
   requestSensorElevation: () => Promise<{ ok: boolean; status: SensorStatus }>;
   setTaskScheduler: (enabled: boolean) => Promise<{ ok: boolean }>;
   fetchCalendarUrl: (url: string) => Promise<{ ok: boolean; ics?: string; error?: string }>;

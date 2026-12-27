@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Impostazioni dentro la finestra: apertura controllata a 1280/457/200/114 px. Ripristino posizione e larghezza nei due desktop verificato tramite test dei comandi nativi, anche su monitor con coordinate negative; prova su PC reale e pacchetti aggiornati ancora necessari.
+- [x] Default SS1: nove moduli in una colonna, fusi UTC/San Francisco/Macao/New York conservati, nessuna sovrascrittura delle scelte salvate. Browser e due desktop allineati; primo avvio e ricaricamento verificati. Preset a traccia singola precedenti conservati.
+
 - [x] Scarica PDF di Controlla Privacy: rapporto locale dopo scansione, data, esiti e limiti, senza identificativi sensibili. Download reale e contenuto PDF verificati nel browser; 205 test superati. Desktop installati attendono ricompilazione.
 - [x] Tema chiaro: sfondo del grafico Rete bianco come CPU/GPU/RAM e titoli dei sensori neri in grassetto. Colori e peso dei titoli verificati nel browser, area esterna scura preservata. Desktop installati attendono ricompilazione.
 
