@@ -273,6 +273,10 @@
  --background: oklch(1 0 0); --foreground: oklch(0.2 0.02 240);
  --card: oklch(1 0 0); --card-foreground: var(--foreground);
  --surface-elevated: oklch(1 0 0);
+ --sensor-title: #000000;
+ --network-surface: var(--card);
+ --network-trace: #000000;
+ --network-grid: var(--border);
  /* The area around the sensors stays dark even in the light theme. */
  --monitor-surface: oklch(0.12 0.01 255);
  --popover: oklch(1 0 0); --popover-foreground: var(--foreground);
@@ -283,6 +287,7 @@
  --ring: oklch(0.5 0.15 240);
 }
 .omni-section { padding: 10px 0; font-size: 12px; }
+:root[data-omni-theme="light"] .sensor-title { color: var(--sensor-title); font-weight: 700; }
 .omni-section + .omni-section { border-top: 1px solid var(--border); }
 .omni-section-heading { font-size: 14px; line-height: 1.5; font-weight: 600; }
 .omni-menu { font-size: 13px; line-height: 1.5; overflow-wrap: normal; }

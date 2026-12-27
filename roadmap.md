@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Scarica PDF di Controlla Privacy: rapporto locale dopo scansione, data, esiti e limiti, senza identificativi sensibili. Download reale e contenuto PDF verificati nel browser; 205 test superati. Desktop installati attendono ricompilazione.
+- [x] Tema chiaro: sfondo del grafico Rete bianco come CPU/GPU/RAM e titoli dei sensori neri in grassetto. Colori e peso dei titoli verificati nel browser, area esterna scura preservata. Desktop installati attendono ricompilazione.
+
 - [x] Tema chiaro con area attorno ai sensori scura e modulo RETE coerente: barre a semaforo come CPU/GPU/RAM, pulsante Speed rimosso e grafico più alto. 203 test superati; anteprima provata nel browser in tema chiaro.
 
 - [x] Desktop 1.0.27: cinque pacchetti ricompilati con assistenza sul dominio pubblico e Scarica desktop/Aggiorna verso Apprentice. Quattro archivi verificati; cinque download riscaricati con dimensioni e SHA-256 identici. Comandi provati nel bundle compilato, 202 test e due test installer superati. Attendono pubblicazione, firma e prove sui computer reali.

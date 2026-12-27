@@ -14,7 +14,7 @@ function ComputeFrame({ lang, isElectron, onCollapse, name, icon, children }: Co
   return (
     <section aria-label={name} className="widget-tile flex h-full min-w-0 flex-col gap-0.5 overflow-hidden p-1.5">
       <div className="flex min-w-0 items-center justify-between gap-0.5">
-        <span className="flex items-center gap-0.5 text-[9px] font-medium text-muted-foreground">{icon}{name}</span>
+        <span className="sensor-title flex items-center gap-0.5 text-[9px] font-medium text-muted-foreground">{icon}{name}</span>
         <ModuleCollapseButton label={t.collapseModule} moduleName={name} onClick={onCollapse} />
       </div>
       {children}

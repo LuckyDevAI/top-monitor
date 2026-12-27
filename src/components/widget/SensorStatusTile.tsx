@@ -32,7 +32,7 @@ export function SensorStatusTile({ lang, telemetry, onCollapse }: { lang: Langua
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <ShieldCheck className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="whitespace-nowrap">{t.tileTitles.sensorStatus}</span>
+          <span className="sensor-title whitespace-nowrap">{t.tileTitles.sensorStatus}</span>
         </div>
         <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.sensorStatus} onClick={onCollapse} />
       </div>

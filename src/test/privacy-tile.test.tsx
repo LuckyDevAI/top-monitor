@@ -1,10 +1,12 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { PrivacyTile } from "@/components/widget/PrivacyTile";
 import { unavailablePrivacyReport } from "@/lib/hardware-privacy";
 const scan = vi.hoisted(() => vi.fn());
+const download = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/xc-bridge", () => ({ getXcBridge: () => ({ isElectron: false, scanHardwarePrivacy: scan }) }));
-afterEach(() => { cleanup(); scan.mockReset(); });
+vi.mock("@/lib/privacy-pdf", () => ({ downloadPrivacyPdf: download }));
+afterEach(() => { cleanup(); scan.mockReset(); download.mockReset(); });
 it("never scans automatically and shows browser limits after explicit start", async () => {
   scan.mockResolvedValue(unavailablePrivacyReport("browser"));
   render(<PrivacyTile lang="it" onCollapse={() => {}} />);
@@ -16,4 +18,17 @@ it("never scans automatically and shows browser limits after explicit start", as
   expect(await screen.findByText(/Il browser non può controllare/)).toBeVisible();
   expect(scan).toHaveBeenCalledTimes(1);
   expect(screen.queryByText("Tutto OK")).not.toBeInTheDocument();
+});
+it("downloads only the explicitly scanned report", async () => {
+  const report = unavailablePrivacyReport("browser");
+  scan.mockResolvedValue(report);
+  download.mockResolvedValue(undefined);
+  render(<PrivacyTile lang="it" onCollapse={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Apri controllo privacy" }));
+  expect(screen.getByRole("button", { name: "Scarica PDF" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Avvia scansione" }));
+  await screen.findByText(/Il browser non può controllare/);
+  expect(screen.getByRole("button", { name: "Scarica PDF" })).toBeEnabled();
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Scarica PDF" })); });
+  expect(download).toHaveBeenCalledWith(report, "it");
 });

@@ -55,7 +55,7 @@ export function ThermalsTile({
       <div className="flex items-center justify-between gap-1">
         <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Thermometer className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="whitespace-nowrap" title={t.modules.thermals}>{t.tileTitles.thermals}</span>
+          <span className="sensor-title whitespace-nowrap" title={t.modules.thermals}>{t.tileTitles.thermals}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <span className={`size-1.5 rounded-full ${dotColor}`} />
@@ -153,7 +153,7 @@ export function DisksTile({
       <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1 gap-y-0.5">
         <div className="flex min-w-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <HardDrive className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="truncate" title={t.modules.disks}>{t.tileTitles.disks}</span>
+          <span className="sensor-title truncate" title={t.modules.disks}>{t.tileTitles.disks}</span>
         </div>
         <ModuleCollapseButton
           label={t.collapseModule}
@@ -308,7 +308,7 @@ export function DiskIoTile({ lang, enabled, diskIo, onToggle, onCollapse }: Disk
       <div className="flex items-center justify-between gap-1">
         <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Activity className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="whitespace-nowrap" title={t.modules.diskIo}>{t.tileTitles.diskIo}</span>
+          <span className="sensor-title whitespace-nowrap" title={t.modules.diskIo}>{t.tileTitles.diskIo}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <span className="flex h-3.5 w-6 shrink-0 items-center overflow-hidden">

@@ -16,7 +16,7 @@ export function MonthCalendarTile({ language, onCollapse }: { language: string; 
  const locale = it ? "it-IT" : "en-GB";
  const changeMonth = (delta: number) => setMonth(current => current ? new Date(current.getFullYear(), current.getMonth() + delta, 1) : current);
  return <section aria-label={it ? "Calendario mensile" : "Monthly calendar"} className="widget-tile month-calendar h-full p-1">
-  <div className="flex items-center justify-between text-[8px] text-muted-foreground"><span>{it ? "Calendario" : "Calendar"}</span><ModuleCollapseButton label={it ? "Riduci modulo" : "Collapse module"} moduleName={it ? "Calendario mensile" : "Monthly calendar"} onClick={onCollapse} /></div>
+  <div className="flex items-center justify-between text-[8px] text-muted-foreground"><span className="sensor-title">{it ? "Calendario" : "Calendar"}</span><ModuleCollapseButton label={it ? "Riduci modulo" : "Collapse module"} moduleName={it ? "Calendario mensile" : "Monthly calendar"} onClick={onCollapse} /></div>
   {today && month && <>
    <div className="month-calendar-date">{new Intl.DateTimeFormat(locale, { weekday: "long" }).format(today)} {new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric" }).format(today)}</div>
    <div className="flex items-center justify-between text-[7px] font-semibold"><button aria-label={it ? "Mese precedente" : "Previous month"} onClick={() => changeMonth(-1)}><ChevronLeft className="size-3" /></button><span>{new Intl.DateTimeFormat(locale, { month: "short", year: "2-digit" }).format(month)}</span><button aria-label={it ? "Mese successivo" : "Next month"} onClick={() => changeMonth(1)}><ChevronRight className="size-3" /></button></div>

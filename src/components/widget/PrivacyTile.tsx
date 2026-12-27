@@ -6,6 +6,7 @@ import { privacyLabels, privacySummary, unavailablePrivacyReport, type PrivacyRe
 import { getStrings } from "@/lib/i18n";
 import type { Language } from "@/lib/top-monitor-types";
 import { ModuleCollapseButton } from "./ModuleControls";
+import { downloadPrivacyPdf } from "@/lib/privacy-pdf";
 
 const colors = { ok: "var(--metric-ok)", warn: "var(--privacy-warn)", crit: "var(--status-crit)" };
 export function PrivacyTile({ lang, onCollapse }: { lang: Language; onCollapse: () => void }) {
@@ -14,6 +15,8 @@ export function PrivacyTile({ lang, onCollapse }: { lang: Language; onCollapse: 
   const [report, setReport] = useState<PrivacyReport | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(false);
   const scanning = useRef(false);
   const level = privacySummary(report);
   async function scan() {
@@ -30,7 +33,7 @@ export function PrivacyTile({ lang, onCollapse }: { lang: Language; onCollapse: 
   return <>
     <section aria-label={t.modules.privacy} className="widget-tile flex h-full min-h-0 min-w-0 flex-col overflow-hidden p-1.5">
       <div className="flex items-start justify-between gap-1">
-        <span className="text-[10px] font-semibold leading-tight">{t.modules.privacy}</span>
+        <span className="sensor-title text-[10px] font-semibold leading-tight">{t.modules.privacy}</span>
         <ModuleCollapseButton label={t.collapseModule} moduleName={t.modules.privacy} onClick={onCollapse} />
       </div>
       <button type="button" aria-label={lang === "it" ? "Apri controllo privacy" : "Open privacy check"} onClick={() => setOpen(true)} className="flex min-h-0 flex-1 flex-col items-center justify-evenly rounded-sm focus-visible:outline-2 focus-visible:outline-ring">
@@ -47,6 +50,15 @@ export function PrivacyTile({ lang, onCollapse }: { lang: Language; onCollapse: 
         <DialogDescription className="text-xs">{lang === "it" ? "Controlli locali, solo su richiesta. Nessun dato inviato al cloud e nessuna modifica ai permessi. Non è una certificazione di sicurezza né rileva tutti gli accessi in corso." : "Local checks on request. No cloud upload or permission changes. Not a security certification or a detector of every ongoing access."}</DialogDescription>
         <p className="text-xs text-muted-foreground">{lang === "it" ? "Verde: tutto OK nei controlli disponibili. Giallo: attenzione o dati mancanti. Rosso: controlla subito una protezione disattivata." : "Green: all available checks OK. Yellow: attention or missing data. Red: check a disabled protection now."}</p>
         <button type="button" disabled={busy} onClick={() => void scan()} className="omni-action rounded-sm border border-border bg-secondary p-2 text-xs disabled:opacity-60">{busy ? (lang === "it" ? "Scansione in corso…" : "Scanning…") : (lang === "it" ? "Avvia scansione" : "Start scan")}</button>
+        <button type="button" disabled={!report || busy || exporting} onClick={async () => {
+          if (!report || busy || exporting) return;
+          setExporting(true); setExportError(false);
+          try { await downloadPrivacyPdf(report, lang); }
+          catch { setExportError(true); }
+          finally { setExporting(false); }
+        }} className="omni-action rounded-sm border border-border bg-secondary p-2 text-xs disabled:opacity-60">{exporting ? (lang === "it" ? "Preparazione PDF…" : "Preparing PDF…") : (lang === "it" ? "Scarica PDF" : "Download PDF")}</button>
+        {!report && <p className="text-[10px] text-muted-foreground">{lang === "it" ? "Avvia una scansione per scaricare il rapporto PDF." : "Start a scan to download the PDF report."}</p>}
+        {exportError && <p role="alert" className="text-xs">{lang === "it" ? "Non è stato possibile scaricare il PDF. Riprova." : "Could not download the PDF. Please try again."}</p>}
         {report && <div className="space-y-2">
           <p role="status" className="text-sm font-semibold" style={{ color: colors[level] }}>{labels[level]}</p>
           <p className="text-[10px] text-muted-foreground">{new Date(report.scannedAt).toLocaleString(lang === "it" ? "it-IT" : "en-GB")}</p>

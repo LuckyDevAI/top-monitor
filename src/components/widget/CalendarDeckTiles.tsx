@@ -87,7 +87,7 @@ export function CalendarTile({
     <section className="widget-tile flex h-full min-w-0 flex-col gap-1 p-1.5">
       <div className="flex items-center justify-between gap-1">
         <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
-          <span className="whitespace-nowrap" title={t.modules.calendar}>{t.tileTitles.calendar}</span>
+          <span className="sensor-title whitespace-nowrap" title={t.modules.calendar}>{t.tileTitles.calendar}</span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           {offline && (
@@ -228,7 +228,7 @@ export function StreamDeckTile({
       <div className="flex shrink-0 items-center justify-between gap-1">
         <div className="flex shrink-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           <Volume2 className="size-3 shrink-0" style={{ color: "var(--widget-accent)" }} />
-          <span className="whitespace-nowrap" title={t.modules.streamDeck}>{t.tileTitles.streamDeck}</span>
+          <span className="sensor-title whitespace-nowrap" title={t.modules.streamDeck}>{t.tileTitles.streamDeck}</span>
         </div>
         <div className="flex min-w-0 shrink-0 items-center gap-1">
           <span className="max-w-[70px] truncate text-[9px] text-muted-foreground">{audio.trackLabel}</span>
