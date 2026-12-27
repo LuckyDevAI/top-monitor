@@ -1,9 +1,11 @@
 # Roadmap TOP MONITOR
 
-- [x] «Scarica desktop» apre la stessa pagina Apprentice di Aggiorna e chiude il menu. Le copie desktop già scaricate attendono ricompilazione; la pagina Apprentice attende la correzione del proprio link nel relativo progetto.
+- [x] Desktop 1.0.27: cinque pacchetti ricompilati con assistenza sul dominio pubblico e Scarica desktop/Aggiorna verso Apprentice. Quattro archivi verificati; cinque download riscaricati con dimensioni e SHA-256 identici. Comandi provati nel bundle compilato, 202 test e due test installer superati. Attendono pubblicazione, firma e prove sui computer reali.
+
+- [x] «Scarica desktop» apre la stessa pagina Apprentice di Aggiorna e chiude il menu. Modifica inclusa nei pacchetti 1.0.27; la pagina Apprentice attende la correzione del proprio link nel relativo progetto.
 
 - [x] Release automatiche su GitHub: compilazione dei cinque pacchetti a ogni nuova versione o tag vX.Y.Z, senza credenziali salvate. Script di compilazione riprovato qui; la prima esecuzione su GitHub attende il collegamento del repository.
-- [x] Assistenza desktop migrata a top-monitor.lovable.app: aggiornati intercettazione dei link, redirect locali e apertura esterna. Il controllo versioni resta sull’host permanente; Aggiorna apre la pagina Apprentice. Le copie desktop già scaricate attendono ricompilazione e nuovo download.
+- [x] Assistenza desktop migrata a top-monitor.lovable.app: aggiornati intercettazione dei link, redirect locali e apertura esterna. Il controllo versioni resta sull’host permanente; Aggiorna apre la pagina Apprentice. Modifiche incluse nei pacchetti 1.0.27; le copie installate richiedono un nuovo download.
 
 - [x] Desktop 1.0.26: Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati con calendario senza «Settimana n°», giorni più grandi, menu Impostazioni a chiusura automatica, tema chiaro bianco e unico interruttore Scuro/Chiaro. Quattro bundle verificati, cinque download riscaricati senza sottodominio con dimensioni e SHA-256 identici; calendario e temi provati nel bundle compilato. 201 test e due test installer superati. Attendono pubblicazione, firma e prove sui computer reali.
 
