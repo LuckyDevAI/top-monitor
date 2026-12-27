@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] «Scarica desktop» apre la stessa pagina Apprentice di Aggiorna e chiude il menu. Le copie desktop già scaricate attendono ricompilazione; la pagina Apprentice attende la correzione del proprio link nel relativo progetto.
+
 - [x] Release automatiche su GitHub: compilazione dei cinque pacchetti a ogni nuova versione o tag vX.Y.Z, senza credenziali salvate. Script di compilazione riprovato qui; la prima esecuzione su GitHub attende il collegamento del repository.
 - [x] Assistenza desktop migrata a top-monitor.lovable.app: aggiornati intercettazione dei link, redirect locali e apertura esterna. Il controllo versioni resta sull’host permanente; Aggiorna apre la pagina Apprentice. Le copie desktop già scaricate attendono ricompilazione e nuovo download.
 

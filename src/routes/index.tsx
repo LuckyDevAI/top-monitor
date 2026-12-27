@@ -727,14 +727,17 @@ function TopMonitorPage() {
                   <span>{t.helpChat}</span>
                 </Link>
 
-                <Link
-                  to="/download"
-                  onClick={() => setMenuOpen(false)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void getXcBridge().openExternal(DESKTOP_UPDATE_URL);
+                  }}
                   className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
                 >
                   <Download className="size-3.5 shrink-0 text-primary" />
                   <span>{settings.language === "it" ? "Scarica desktop" : "Download desktop"}</span>
-                </Link>
+                </button>
 
                 </div></section>
                 <section className="omni-section" aria-labelledby="omni-layout-heading">
