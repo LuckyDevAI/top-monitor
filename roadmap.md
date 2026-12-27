@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] CPU/GPU/RAM e Rete: linee a picchi su griglia con semaforo, download continuo e upload tratteggiato, senza modificare letture o dimensioni. 211 test superati; quattro moduli 100×100 e temi chiaro/scuro verificati in anteprima. I pacchetti desktop 1.0.28 attendono ricompilazione.
+
 - [x] Aggiornamento Windows su Setup: il controllo versioni resta sull’host permanente; su Windows il pulsante Scarica della notifica apre direttamente il Setup (.exe), mentre gli altri sistemi continuano ad aprire Apprentice. Guida e chatbot aggiornati; test dedicati aggiunti. I pacchetti desktop 1.0.28 attendono ricompilazione.
 
 - [x] Desktop 1.0.28: Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati con default SS1, menu dentro il display, PDF privacy e tema chiaro aggiornato. Quattro bundle verificati, cinque download riscaricati con dimensioni e SHA-256 identici; SS1, menu a quattro larghezze, colori e download PDF provati nell’interfaccia compilata. 209 test e due test installer superati. Catalogo aggiornato; attendono pubblicazione, firma e prove sui computer reali.

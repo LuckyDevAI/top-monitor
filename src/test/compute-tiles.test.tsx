@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import { HistoryBarsBackdrop } from "@/components/widget/DigitalSensors";
+import { HistoryLineBackdrop } from "@/components/widget/DigitalSensors";
 import { CpuTile, GpuTile, RamTile } from "@/components/widget/ComputeTiles";
 
 afterEach(cleanup);
@@ -10,19 +10,19 @@ it.each([
   ["GPU", 80, [79, 80, 89, 90]],
   ["RAM", 80, [79, 80, 89, 90]],
 ] as const)("keeps each %s history sample green, orange or red at its own load", (_name, warningPercent, samples) => {
-  const { container } = render(<HistoryBarsBackdrop history={[...samples]} percent={0} warningPercent={warningPercent} />);
-  const bars = [...container.querySelectorAll("rect")];
-  expect(bars.map((bar) => bar.getAttribute("data-history-bar"))).toEqual(["ok", "warn", "warn", "crit"]);
-  expect(bars.map((bar) => bar.getAttribute("height"))).toEqual(samples.map(String));
-  expect(bars.map((bar) => bar.getAttribute("fill"))).toEqual(["var(--compute-bar-ok)", "var(--compute-bar-warn)", "var(--compute-bar-warn)", "var(--compute-bar-crit)"]);
+  const { container } = render(<HistoryLineBackdrop history={[...samples]} percent={0} warningPercent={warningPercent} />);
+  const bars = [...container.querySelectorAll("[data-history-line]")];
+  expect(bars.map((bar) => bar.getAttribute("data-history-line"))).toEqual(["ok", "warn", "warn", "crit"]);
+  expect(bars.map((bar) => Number(bar.getAttribute("d")?.split(" ").at(-1)))).toEqual(samples.map((value) => 100 - value));
+  expect(bars.map((bar) => bar.getAttribute("stroke"))).toEqual(["var(--compute-bar-ok)", "var(--compute-bar-warn)", "var(--compute-bar-warn)", "var(--compute-bar-crit)"]);
 });
 
 it("keeps the latest 24 samples without repeating the current reading", () => {
-  const { container } = render(<HistoryBarsBackdrop history={Array.from({ length: 30 }, (_, i) => i)} percent={99} warningPercent={80} />);
-  const bars = [...container.querySelectorAll("rect")];
+  const { container } = render(<HistoryLineBackdrop history={Array.from({ length: 30 }, (_, i) => i)} percent={99} warningPercent={80} />);
+  const bars = [...container.querySelectorAll("[data-history-line]")];
   expect(bars).toHaveLength(24);
-  expect(bars[0]).toHaveAttribute("height", "6");
-  expect(bars[23]).toHaveAttribute("height", "29");
+  expect(bars[0]?.getAttribute("d")).toMatch(/ 94$/);
+  expect(bars[23]?.getAttribute("d")).toMatch(/ 71$/);
 });
 
 const cpu = { name: "CPU test", loadPercent: 36, clockGhz: 3.5, cores: 8, threads: 16 };

@@ -108,16 +108,39 @@ export function ArcGauge({
   );
 }
 
-export function HistoryBarsBackdrop({ history, percent, warningPercent }: { history: number[]; percent: number; warningPercent: number }) {
-  const samples = (history.length ? history : [percent]).slice(-24);
+export function HistoryGrid({ stroke = "var(--border)" }: { stroke?: string }) {
+  return <path d={Array.from({ length: 9 }, (_, i) => {
+    const position = (i + 1) * 10;
+    return `M0 ${position}H100 M${position} 0V100`;
+  }).join(" ")} fill="none" stroke={stroke} strokeOpacity="0.65" strokeWidth="0.5" />;
+}
+
+export function historyLineTone(percent: number, warningPercent: number): "ok" | "warn" | "crit" {
+  const pct = clampPct(percent);
+  return pct >= 90 ? "crit" : pct >= warningPercent ? "warn" : "ok";
+}
+
+export function HistoryLineTrace({ samples, warningPercent, direction }: { samples: number[]; warningPercent: number; direction?: "download" | "upload" }) {
+  const recent = samples.slice(-24);
+  return <g data-history-trace={direction ?? "compute"}>
+    {recent.map((value, index) => {
+      const pct = clampPct(value);
+      const tone = historyLineTone(value, warningPercent);
+      const x = 100 - (recent.length - 1 - index) * (100 / 24);
+      const previous = index > 0 ? clampPct(recent[index - 1] ?? 0) : pct;
+      return <path key={index} data-history-line={tone} data-network-direction={direction} data-network-tone={direction ? tone : undefined}
+        d={`M ${x - 100 / 24} ${100 - previous} L ${x} ${100 - pct}`}
+        fill="none" stroke={`var(--compute-bar-${tone})`} strokeWidth={direction === "upload" ? "1.3" : "2"}
+        strokeDasharray={direction === "upload" ? "3 2" : undefined} strokeLinejoin="round" strokeLinecap="round" />;
+    })}
+  </g>;
+}
+
+export function HistoryLineBackdrop({ history, percent, warningPercent }: { history: number[]; percent: number; warningPercent: number }) {
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
-      {[25, 50, 75].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="var(--border)" strokeOpacity="0.5" strokeWidth="0.5" />)}
-      {samples.map((value, index) => {
-        const pct = clampPct(value);
-        const tone = pct >= 90 ? "crit" : pct >= warningPercent ? "warn" : "ok";
-        return <rect key={index} data-history-bar={tone} x={(24 - samples.length + index) * (100 / 24)} y={100 - pct} width="3.1" height={pct} fill={`var(--compute-bar-${tone})`} fillOpacity="0.8" />;
-      })}
+      <HistoryGrid />
+      <HistoryLineTrace samples={history.length ? history : [percent]} warningPercent={warningPercent} />
     </svg>
   );
 }
