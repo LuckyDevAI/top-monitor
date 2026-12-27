@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [ ] Desktop 1.0.30: ricompilazione dei cinque pacchetti con grafici in stile Windows, area semitrasparente e griglia rossa sottile; verifica di contenuto, integrità e download.
+
 - [x] Desktop 1.0.29: cinque pacchetti ricompilati con grafici a linea e aggiornamento Windows tramite Setup. Quattro bundle verificati, cinque download riscaricati con SHA-256 identici; grafici 100×100, due tracce Rete, temi e ricaricamento provati nel programma compilato. 211 test e due test installer superati. Catalogo aggiornato; attendono pubblicazione, firma e avvio su PC reali.
 
 - [x] CPU/GPU/RAM e Rete: linee a picchi su griglia con semaforo, download continuo e upload tratteggiato, senza modificare letture o dimensioni. 211 test superati; quattro moduli 100×100 e temi chiaro/scuro verificati in anteprima. I pacchetti desktop 1.0.28 attendono ricompilazione.
