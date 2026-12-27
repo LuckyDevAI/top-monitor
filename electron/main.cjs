@@ -471,7 +471,7 @@ function createWindow() {
     if (level >= 2) startupLog.error(`renderer console[${level}]: ${message} (${sourceId}:${line})`);
   });
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    if (url.startsWith("https://monitor.apprentice.technology/support")) {
+    if (url.startsWith("https://top-monitor.lovable.app/support")) {
       event.preventDefault();
       void shell.openExternal(url);
     }

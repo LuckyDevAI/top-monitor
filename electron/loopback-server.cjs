@@ -164,7 +164,7 @@ function createLoopbackHandler({ host, clientDir, serverEntry, logger, loadServe
 
     const url = new URL(req.url || "/", `http://${currentHost}`);
     if (url.pathname === "/support" || url.pathname.startsWith("/support/")) {
-      res.writeHead(302, { location: `https://monitor.apprentice.technology${url.pathname}${url.search}` }).end();
+      res.writeHead(302, { location: `https://top-monitor.lovable.app${url.pathname}${url.search}` }).end();
       return;
     }
 

@@ -127,6 +127,10 @@ describe("packaged desktop home", () => {
       expect(serverLoads).toBe(0);
       const support = await fetch(`http://${hostRef.value}/support`, { redirect: "manual" });
       expect(support.status).toBe(302);
+      expect(support.headers.get("location")).toBe("https://top-monitor.lovable.app/support");
+      const thread = await fetch(`http://${hostRef.value}/support/thread-id?lang=it`, { redirect: "manual" });
+      expect(thread.status).toBe(302);
+      expect(thread.headers.get("location")).toBe("https://top-monitor.lovable.app/support/thread-id?lang=it");
       const api = await fetch(`http://${hostRef.value}/api/test`);
       expect(api.status).toBe(500);
       expect(serverLoads).toBe(1);
@@ -207,4 +211,25 @@ it("does not disguise unrelated bind failures as a port conflict", async () => {
   };
   await expect(loopback.listenLoopback(fake, 25359)).rejects.toMatchObject({ code: "EACCES" });
   expect(ports).toEqual([25359]);
+});
+
+
+it("opens local support links in the system browser on the public host, preserving thread and search", async () => {
+  const { runInNewContext } = await import("node:vm");
+  let click: ((event: unknown) => void) | undefined;
+  const calls: unknown[][] = [];
+  runInNewContext(fs.readFileSync("electron/preload.cjs", "utf8"), {
+    require: () => ({
+      contextBridge: { exposeInMainWorld: () => {} },
+      ipcRenderer: { invoke: (...args: unknown[]) => { calls.push(args); return Promise.resolve(); } },
+    }),
+    document: { addEventListener: (_name: string, handler: (event: unknown) => void) => { click = handler; } },
+    window: { location: { origin: "http://127.0.0.1:25359" } }, URL,
+    process: { platform: "win32" },
+  });
+  let prevented = false;
+  click?.({ target: { closest: () => ({ href: "http://127.0.0.1:25359/support/thread-id?lang=it" }) },
+    preventDefault: () => { prevented = true; }, stopImmediatePropagation: () => {} });
+  expect(prevented).toBe(true);
+  expect(calls).toEqual([["xc:open-external", "https://top-monitor.lovable.app/support/thread-id?lang=it"]]);
 });

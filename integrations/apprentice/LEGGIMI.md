@@ -14,31 +14,31 @@ CREA: usa il file download_.topmonitor.tsx allegato come aggiornamento della pag
 
 ## Versione ufficiale usata dall'integrazione
 
-[Apri TOP MONITOR](https://monitor.apprentice.technology)
+[Apri TOP MONITOR](https://top-monitor.lovable.app)
 
 ```text
-https://monitor.apprentice.technology
+https://top-monitor.lovable.app
 ```
 
 ## Download permanente
 
-[Scarica Windows](https://monitor.apprentice.technology/api/public/download/windows)
+[Scarica Windows](https://top-monitor.lovable.app/api/public/download/windows)
 
 ```text
-https://monitor.apprentice.technology/api/public/download/windows
+https://top-monitor.lovable.app/api/public/download/windows
 ```
 
 Dopo la pubblicazione, questo indirizzo porta all'ultimo archivio verificato nel progetto TOP MONITOR. Quando viene generato e pubblicato un pacchetto successivo, cambia la destinazione, non il collegamento nella pagina Apprentice.
 
-## Sottodominio
+## Indirizzo pubblico
 
-[Monitor Apprentice](https://monitor.apprentice.technology)
+[Monitor Apprentice](https://top-monitor.lovable.app)
 
 ```text
-https://monitor.apprentice.technology
+https://top-monitor.lovable.app
 ```
 
-Il dominio è collegato: il suo indirizzo è la versione ufficiale usata dall’integrazione.
+Questo è l’indirizzo pubblico del monitor. Il vecchio sottodominio è stato scollegato e i suoi record DNS sono stati eliminati.
 
 ## Quando arrivano gli aggiornamenti
 

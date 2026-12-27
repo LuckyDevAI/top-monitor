@@ -8,7 +8,7 @@ document.addEventListener("click", (event) => {
   if (url.origin === window.location.origin && (url.pathname === "/support" || url.pathname.startsWith("/support/"))) {
     event.preventDefault();
     event.stopImmediatePropagation();
-    void ipcRenderer.invoke("xc:open-external", `https://monitor.apprentice.technology${url.pathname}${url.search}`);
+    void ipcRenderer.invoke("xc:open-external", `https://top-monitor.lovable.app${url.pathname}${url.search}`);
   }
 }, true);
 

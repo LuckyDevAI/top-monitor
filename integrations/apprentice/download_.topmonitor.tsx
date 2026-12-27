@@ -72,17 +72,17 @@ function TopMonitorPage() {
           <p className="mt-5 text-[11px] uppercase text-muted-foreground">Windows 10 / 11</p>
           <p className="mt-8 text-balance text-[15px] leading-relaxed text-muted-foreground">{t.desc}</p>
           <Button asChild variant="outline" className="mt-10 min-h-11 max-w-full gap-2 rounded-none border-primary px-6 text-[11px] uppercase text-primary hover:bg-primary hover:text-primary-foreground">
-            <a href="https://monitor.apprentice.technology" target="_blank" rel="noopener">{t.open}<ArrowUpRight aria-hidden="true" /></a>
+            <a href="https://top-monitor.lovable.app" target="_blank" rel="noopener">{t.open}<ArrowUpRight aria-hidden="true" /></a>
           </Button>
           <Button asChild variant="outline" className="mt-3 min-h-11 max-w-full gap-2 rounded-none border-primary px-6 text-[11px] uppercase text-primary hover:bg-primary hover:text-primary-foreground">
-            <a href="https://monitor.apprentice.technology/api/public/download/windows"><Download aria-hidden="true" />{t.download}</a>
+            <a href="https://top-monitor.lovable.app/api/public/download/windows"><Download aria-hidden="true" />{t.download}</a>
           </Button>
           <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{t.availability}</p>
         </div>
         <section className="mt-12 w-full" aria-label={t.preview}>
           <h2 className="mb-4 text-center text-sm uppercase tracking-wide">{t.preview}</h2>
           <iframe
-            src="https://monitor.apprentice.technology"
+            src="https://top-monitor.lovable.app"
             title="TOP MONITOR"
             loading="lazy"
             allow="fullscreen; geolocation"

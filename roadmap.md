@@ -1,7 +1,7 @@
 # Roadmap TOP MONITOR
 
 - [x] Release automatiche su GitHub: compilazione dei cinque pacchetti a ogni nuova versione o tag vX.Y.Z, senza credenziali salvate. Script di compilazione riprovato qui; la prima esecuzione su GitHub attende il collegamento del repository.
-- [ ] Assistenza dai desktop senza sottodominio: l’indirizzo permanente risponde solo al controllo versioni e ai download, non alle pagine; attende una pagina di assistenza raggiungibile altrove.
+- [x] Assistenza desktop migrata a top-monitor.lovable.app: aggiornati intercettazione dei link, redirect locali e apertura esterna. Il controllo versioni resta sull’host permanente; Aggiorna apre la pagina Apprentice. Le copie desktop già scaricate attendono ricompilazione e nuovo download.
 
 - [x] Desktop 1.0.26: Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati con calendario senza «Settimana n°», giorni più grandi, menu Impostazioni a chiusura automatica, tema chiaro bianco e unico interruttore Scuro/Chiaro. Quattro bundle verificati, cinque download riscaricati senza sottodominio con dimensioni e SHA-256 identici; calendario e temi provati nel bundle compilato. 201 test e due test installer superati. Attendono pubblicazione, firma e prove sui computer reali.
 
@@ -18,7 +18,7 @@
 - [x] Desktop 1.0.22: barra compatta, quattro comandi 18×22 px con tratto spesso; titolo intero e menu provati a 114/221/327 px e dal bundle compilato. 196 test e due test installer superati; quattro bundle e cinque download riscaricati con SHA-256 identici, catalogo e redirect verificati. Attende pubblicazione e prove sui computer reali.
 
 - [x] Desktop 1.0.21: Aggiorna apre Apprentice, controllo versioni su host permanente; 196 test e due test installer superati. Quattro bundle e cinque download verificati e riscaricati con SHA-256 identici senza sottodominio; azione aggiornamento provata dal bundle compilato. Attende pubblicazione per aggiornare il catalogo pubblico.
-- [ ] Download Apprentice senza sottodominio: la pagina pubblicata usa ancora monitor.apprentice.technology; il codice Apprentice usa topmonitor.lovable.app, che reindirizza al sottodominio. Attende modifica e pubblicazione nel progetto Apprentice. Anche i collegamenti di assistenza dei desktop usano ancora il sottodominio; mantenerlo finché questi percorsi non saranno migrati e verificati.
+- [ ] Pagina download Apprentice: modello locale aggiornato a top-monitor.lovable.app per apertura, iframe e download. Attende applicazione e pubblicazione nel progetto Apprentice; questo progetto non può modificarlo direttamente.
 
 - [x] Windows 1.0.20: porta occupata recuperata su loopback senza toccare l’altro processo; Host e IPC seguono la porta reale. 195 test superati, monitor e ricaricamento provati con 25359 occupata. Installer e ZIP verificati, caricati e riscaricati con SHA-256 identici; pagina e redirect verificati.
 
