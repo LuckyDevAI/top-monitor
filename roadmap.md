@@ -1,10 +1,12 @@
 # Roadmap TOP MONITOR
 
-- [x] Impostazioni dentro la finestra: apertura controllata a 1280/457/200/114 px. Ripristino posizione e larghezza nei due desktop verificato tramite test dei comandi nativi, anche su monitor con coordinate negative; prova su PC reale e pacchetti aggiornati ancora necessari.
+- [x] Desktop 1.0.28: Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati con default SS1, menu dentro il display, PDF privacy e tema chiaro aggiornato. Quattro bundle verificati, cinque download riscaricati con dimensioni e SHA-256 identici; SS1, menu a quattro larghezze, colori e download PDF provati nell’interfaccia compilata. 209 test e due test installer superati. Catalogo aggiornato; attendono pubblicazione, firma e prove sui computer reali.
+
+- [x] Impostazioni dentro la finestra: apertura controllata a 1280/457/200/114 px. Ripristino posizione e larghezza nei due desktop verificato tramite test dei comandi nativi, anche su monitor con coordinate negative; inclusa nei desktop 1.0.28, prova su PC reale ancora necessaria.
 - [x] Default SS1: nove moduli in una colonna, fusi UTC/San Francisco/Macao/New York conservati, nessuna sovrascrittura delle scelte salvate. Browser e due desktop allineati; primo avvio e ricaricamento verificati. Preset a traccia singola precedenti conservati.
 
-- [x] Scarica PDF di Controlla Privacy: rapporto locale dopo scansione, data, esiti e limiti, senza identificativi sensibili. Download reale e contenuto PDF verificati nel browser; 205 test superati. Desktop installati attendono ricompilazione.
-- [x] Tema chiaro: sfondo del grafico Rete bianco come CPU/GPU/RAM e titoli dei sensori neri in grassetto. Colori e peso dei titoli verificati nel browser, area esterna scura preservata. Desktop installati attendono ricompilazione.
+- [x] Scarica PDF di Controlla Privacy: rapporto locale dopo scansione, data, esiti e limiti, senza identificativi sensibili. Download reale e contenuto PDF verificati nel browser; inclusa nei desktop 1.0.28.
+- [x] Tema chiaro: sfondo del grafico Rete bianco come CPU/GPU/RAM e titoli dei sensori neri in grassetto. Colori e peso dei titoli verificati nel browser, area esterna scura preservata. Inclusa nei desktop 1.0.28.
 
 - [x] Tema chiaro con area attorno ai sensori scura e modulo RETE coerente: barre a semaforo come CPU/GPU/RAM, pulsante Speed rimosso e grafico più alto. 203 test superati; anteprima provata nel browser in tema chiaro.
 
