@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { checkDesktopUpdate, DESKTOP_UPDATE_URL, isNewerVersion, WINDOWS_DOWNLOAD_URL, windowsDownloadResponse, type DesktopRelease } from "@/lib/desktop-release";
+import { checkDesktopUpdate, DESKTOP_UPDATE_URL, desktopUpdateUrl, isNewerVersion, WINDOWS_DOWNLOAD_URL, WINDOWS_SETUP_URL, windowsDownloadResponse, type DesktopRelease } from "@/lib/desktop-release";
 
 const release: DesktopRelease = { version: "1.0.3", assetUrl: "/__l5e/assets-v1/test/TOP-MONITOR.zip", filename: "TOP-MONITOR.zip", sizeBytes: 100, sha256: "test" };
 
 describe("desktop update check", () => {
-  it("opens Apprentice for updates and keeps direct downloads independent of the retired domain", () => {
+  it("keeps the Apprentice page for manual downloads and direct downloads independent of the retired domain", () => {
     expect(DESKTOP_UPDATE_URL).toBe("https://apprentice.technology/download/topmonitor");
     expect(WINDOWS_DOWNLOAD_URL).toBe("https://project--e03cf778-f7dd-4016-9c71-7019b40f6101.lovable.app/api/public/download/windows");
+    expect(WINDOWS_SETUP_URL).toBe("https://project--e03cf778-f7dd-4016-9c71-7019b40f6101.lovable.app/api/public/download/windows-setup");
+  });
+  it("uses the Windows Setup for update downloads and keeps other platforms on Apprentice", () => {
+    expect(desktopUpdateUrl("win32")).toBe(WINDOWS_SETUP_URL);
+    expect(desktopUpdateUrl("darwin")).toBe(DESKTOP_UPDATE_URL);
+    expect(desktopUpdateUrl("linux")).toBe(DESKTOP_UPDATE_URL);
+    expect(desktopUpdateUrl()).toBe(DESKTOP_UPDATE_URL);
   });
   it("offers only versions newer than the installed app", () => {
     expect(isNewerVersion("1.0.6", "1.0.5")).toBe(true);

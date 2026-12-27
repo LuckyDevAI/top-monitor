@@ -53,7 +53,7 @@ import {
   type WindowRect,
 } from "@/lib/window-geometry";
 import { parseIcsEvents } from "@/lib/formatters";
-import { checkDesktopUpdate, DESKTOP_UPDATE_URL } from "@/lib/desktop-release";
+import { checkDesktopUpdate, DESKTOP_UPDATE_URL, desktopUpdateUrl } from "@/lib/desktop-release";
 import { DESKTOP_APP_VERSION } from "@/lib/desktop-app-version";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
 import { VirtualDesktopsTile } from "@/components/widget/VirtualDesktopsTile";
@@ -668,7 +668,13 @@ function TopMonitorPage() {
                       if (available) {
                         toast.success(`${t.updateAvailable} ${latest}`, {
                           id,
-                          action: { label: t.updateDownload, onClick: () => void getXcBridge().openExternal(DESKTOP_UPDATE_URL) },
+                          action: {
+                            label: t.updateDownload,
+                            onClick: () => {
+                              const bridge = getXcBridge();
+                              void bridge.openExternal(desktopUpdateUrl(bridge.platform));
+                            },
+                          },
                         });
                       } else {
                         toast.success(`${t.updateLatest} (${DESKTOP_APP_VERSION})`, { id });

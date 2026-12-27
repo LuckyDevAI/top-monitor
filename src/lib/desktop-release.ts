@@ -30,6 +30,11 @@ export function windowsDownloadResponse(release: DesktopRelease | null): Respons
 }
 export const VERSION_CHECK_URL = `${MONITOR_WEB_URL}/api/public/version`;
 
+/** Windows updates download the installer directly; other platforms use the release page. */
+export function desktopUpdateUrl(platform?: string): string {
+  return platform === "win32" ? WINDOWS_SETUP_URL : DESKTOP_UPDATE_URL;
+}
+
 /** An unavailable or malformed release must not be reported as up to date. */
 export async function checkDesktopUpdate(current: string, fetcher: typeof fetch = fetch) {
   const response = await fetcher(VERSION_CHECK_URL, { cache: "no-store", signal: AbortSignal.timeout(10000) });
