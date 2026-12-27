@@ -1,5 +1,8 @@
 # Roadmap TOP MONITOR
 
+- [x] Release automatiche su GitHub: compilazione dei cinque pacchetti a ogni nuova versione o tag vX.Y.Z, senza credenziali salvate. Script di compilazione riprovato qui; la prima esecuzione su GitHub attende il collegamento del repository.
+- [ ] Assistenza dai desktop senza sottodominio: l’indirizzo permanente risponde solo al controllo versioni e ai download, non alle pagine; attende una pagina di assistenza raggiungibile altrove.
+
 - [x] Desktop 1.0.26: Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati con calendario senza «Settimana n°», giorni più grandi, menu Impostazioni a chiusura automatica, tema chiaro bianco e unico interruttore Scuro/Chiaro. Quattro bundle verificati, cinque download riscaricati senza sottodominio con dimensioni e SHA-256 identici; calendario e temi provati nel bundle compilato. 201 test e due test installer superati. Attendono pubblicazione, firma e prove sui computer reali.
 
 - [x] Calendario mensile senza la riga «Settimana n°» e con giorni leggermente più grandi; menu Impostazioni che si chiude dopo ogni scelta (tema, lingua, layout, interruttori); tema chiaro con sfondi tutti bianchi e nessun gradiente grigio; Temi ridotti a un solo interruttore Scuro/Chiaro con ritorno a Scuro per i temi salvati da versioni precedenti. 201 test superati; calendario, chiusura del menu dopo tema/lingua/layout e tema chiaro provati nel browser. Modifiche incluse nei pacchetti desktop 1.0.26.

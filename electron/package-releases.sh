@@ -87,7 +87,10 @@ tar -tzf "$ARCHIVES/TOP-MONITOR-Linux-v${VERSION}.tar.gz" >/dev/null
 fi
 
 python3 electron/installer-manifest.py "$RELEASE/TOP-MONITOR-win32-x64" > "$STAGE/uninstall-files.nsh"
-nix shell nixpkgs#nsis -c makensis -DVERSION="$VERSION" \
+# GitHub runners install NSIS from apt; the Lovable sandbox gets it from nix.
+MAKENSIS=(makensis)
+command -v makensis >/dev/null 2>&1 || MAKENSIS=(nix shell nixpkgs#nsis -c makensis)
+"${MAKENSIS[@]}" -DVERSION="$VERSION" \
   -DUNINSTALL_MANIFEST="$STAGE/uninstall-files.nsh" \
   -DAPPDIR="$RELEASE/TOP-MONITOR-win32-x64" \
   -DOUTPUT="$ARCHIVES/TOP-MONITOR-Windows-Setup-v${VERSION}.exe" electron/installer.nsi

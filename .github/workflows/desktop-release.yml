@@ -1,0 +1,110 @@
+# Builds the TOP MONITOR desktop packages (Windows installer and ZIP, macOS Apple Silicon and
+# Intel, Linux) and publishes them in GitHub Releases.
+# - A change of "version" in electron/package.json on main publishes release vX.Y.Z once.
+# - Pushing a tag vX.Y.Z publishes (or completes) that release; the tag must match the version.
+# - A manual run (Actions -> Desktop release -> Run workflow) keeps the files as run artifacts
+#   unless "publish" is ticked.
+# No password, key or token is stored: publishing uses the GITHUB_TOKEN GitHub creates per run.
+name: Desktop release
+
+on:
+  push:
+    branches: [main]
+    paths: ["electron/package.json"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the packages as a GitHub release
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the version and decide what to do
+        id: plan
+        env:
+          PUBLISH_INPUT: ${{ inputs.publish }}
+        run: |
+          version="$(node -p "require('./electron/package.json').version")"
+          tag="v$version"
+          if ! grep -q "DESKTOP_APP_VERSION = \"$version\"" src/lib/desktop-app-version.ts; then
+            echo "electron/package.json ($version) and src/lib/desktop-app-version.ts disagree."; exit 1
+          fi
+          build=true
+          publish=false
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+                if [ "$GITHUB_REF_NAME" != "$tag" ]; then
+                  echo "Tag $GITHUB_REF_NAME does not match version $version."; exit 1
+                fi
+                publish=true
+              elif gh release view "$tag" >/dev/null 2>&1; then
+                echo "Release $tag already exists: nothing to do."
+                build=false
+              else
+                publish=true
+              fi
+              ;;
+            workflow_dispatch)
+              publish="$PUBLISH_INPUT"
+              ;;
+          esac
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "build=$build"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install the packaging tools
+        if: steps.plan.outputs.build == 'true'
+        run: sudo apt-get update && sudo apt-get install -y nsis zip unzip
+      - name: Install the dependencies
+        if: steps.plan.outputs.build == 'true'
+        run: bun install --frozen-lockfile
+      - name: Test the monitor
+        if: steps.plan.outputs.build == 'true'
+        run: bunx vitest run
+      - name: Test the installer manifest
+        if: steps.plan.outputs.build == 'true'
+        run: python3 electron/test-installer-manifest.py
+      - name: Build and verify the five packages
+        if: steps.plan.outputs.build == 'true'
+        run: bash electron/package-releases.sh all
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.build == 'true'
+        with:
+          name: top-monitor-${{ steps.plan.outputs.tag }}
+          if-no-files-found: error
+          path: /tmp/topmonitor-desktop-v${{ steps.plan.outputs.version }}/archives/*
+      - name: Publish the release
+        if: steps.plan.outputs.build == 'true' && steps.plan.outputs.publish == 'true'
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          files="/tmp/topmonitor-desktop-v$VERSION/archives"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$files"/* --clobber
+            gh release edit "$TAG" --draft=false --latest
+          else
+            gh release create "$TAG" "$files"/* --target "$GITHUB_SHA" --title "TOP MONITOR $TAG" --generate-notes --latest
+          fi
