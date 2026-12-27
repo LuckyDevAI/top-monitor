@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Calendario mensile senza la riga «Settimana n°» e con giorni leggermente più grandi; menu Impostazioni che si chiude dopo ogni scelta (tema, lingua, layout, interruttori); tema chiaro con sfondi tutti bianchi e nessun gradiente grigio; Temi ridotti a un solo interruttore Scuro/Chiaro con ritorno a Scuro per i temi salvati da versioni precedenti. 201 test superati; calendario, chiusura del menu dopo tema/lingua/layout e tema chiaro provati nel browser. Pacchetti desktop ancora alla 1.0.25: non includono queste modifiche.
+
 - [x] Desktop 1.0.25: UTC, San Francisco, Macao e New York predefiniti in ordine 2×2 in browser e nei due wrapper, senza sovrascrivere fusi salvati. Orari della foto, primo avvio e ricaricamento provati anche nell’interfaccia compilata; quattro bundle e cinque download riscaricati con dimensioni e SHA-256 identici, catalogo e redirect verificati. 200 test e due test installer superati. Windows installer/ZIP, macOS Apple Silicon/Intel e Linux pronti; attendono pubblicazione, firma e prove sui computer reali.
 
 - [x] Desktop 1.0.24: Windows installer/ZIP, macOS Apple Silicon/Intel e Linux ricompilati con il nuovo avvio a una colonna e chiusura automatica di Altri sensori. Contenuto dei quattro bundle, primo avvio, ricaricamento e scelte salvate verificati; cinque download riscaricati con dimensioni e SHA-256 identici, catalogo e redirect senza cache provati. 200 test e due test installer superati. Attende pubblicazione e prove sui computer reali; sottodominio conservato.
