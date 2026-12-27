@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveLocale, contentLanguage, directionFor, orderedLanguages } from "../lib/omni-header";
+import { normalizeOmniTheme, resolveLocale, contentLanguage, directionFor, orderedLanguages, OMNI_THEMES } from "../lib/omni-header";
 import { accountDeletionSchema } from "../lib/account-security";
 
 describe("OMNI preferences", () => {
@@ -8,6 +8,13 @@ describe("OMNI preferences", () => {
  it("places system first without losing languages", () => { const list = orderedLanguages("it-IT"); expect(list[0]?.[0]).toBe("it"); expect(new Set(list.map(([code]) => code)).size).toBe(50); });
  it("does not disguise English fallback as translation", () => expect(contentLanguage("fr")).toBe("en"));
  it("uses RTL for Arabic and LTR for Italian", () => { expect(directionFor("ar")).toBe("rtl"); expect(directionFor("it")).toBe("ltr"); });
+ it("offers only the dark/light switch and falls back to dark", () => {
+  expect(OMNI_THEMES.map(([id]) => id)).toEqual(["light", "dark"]);
+  expect(normalizeOmniTheme("light")).toBe("light");
+  expect(normalizeOmniTheme("dark")).toBe("dark");
+  expect(normalizeOmniTheme("platis-gialos")).toBe("dark");
+  expect(normalizeOmniTheme(undefined)).toBe("dark");
+ });
 });
 describe("account deletion confirmation", () => {
  it("requires explicit acknowledgement", () => expect(accountDeletionSchema.safeParse({ accepted: false, confirmation: "ELIMINA", password: "password" }).success).toBe(false));

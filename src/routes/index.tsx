@@ -1,7 +1,7 @@
 import { PrivacyTile } from "@/components/widget/PrivacyTile";
 import { MonthCalendarTile } from "@/components/widget/MonthCalendarTile";
 import { OmniMenuSections } from "@/components/widget/OmniMenuSections";
-import { resolveLocale, contentLanguage, directionFor, themeAccents } from "@/lib/omni-header";
+import { normalizeOmniTheme, resolveLocale, contentLanguage, directionFor, themeAccents } from "@/lib/omni-header";
 import { calendarUrlIssue, isCalendarContent, readCalendarCache } from "@/lib/calendar-source";
 import { appendReopenedModule, getExpandedVerticalLayout, getExpandedHorizontalLayout } from "@/lib/module-expansion";
 import { createScreenshotSensorLayout, isSingleTrackPreset } from "@/lib/fixed-layouts";
@@ -184,8 +184,9 @@ function TopMonitorPage() {
   useEffect(() => {
     document.documentElement.lang = settings.omniLocale ?? settings.language;
     document.documentElement.dir = directionFor(settings.omniLocale ?? settings.language);
-    document.documentElement.dataset["omniTheme"] = settings.omniTheme ?? "dark";
-    document.documentElement.style.setProperty("--primary", themeAccents[settings.omniTheme ?? "dark"]);
+    const theme = normalizeOmniTheme(settings.omniTheme);
+    document.documentElement.dataset["omniTheme"] = theme;
+    document.documentElement.style.setProperty("--primary", themeAccents[theme]);
   }, [settings.omniTheme, settings.omniLocale, settings.language]);
 
   const handleMaximize = async () => {
@@ -419,6 +420,7 @@ function TopMonitorPage() {
 
   const selectLayout = (index: number) => {
     if (!layoutHistory.entries[index]) return;
+    setMenuOpen(false);
     void updateSettings({ expandedModules: [], layoutHistory: { ...layoutHistory, index } });
   };
 
@@ -633,9 +635,16 @@ function TopMonitorPage() {
                 </button>
               </PopoverTrigger>
               <PopoverContent align="end" collisionPadding={5} aria-label={t.settings} className="omni-menu max-h-[80dvh] w-[min(190px,calc(100vw-10px))] space-y-2 overflow-y-auto p-1.5">
-                <OmniMenuSections settings={settings} onUpdate={updateSettings} isElectron={isElectron} />
+                <OmniMenuSections
+                  settings={settings}
+                  onUpdate={async (patch) => {
+                    await updateSettings(patch);
+                    setMenuOpen(false);
+                  }}
+                  isElectron={isElectron}
+                />
                 <section className="omni-section" aria-labelledby="omni-system-heading"><h2 id="omni-system-heading" className="omni-section-heading">{settings.language === "it" ? "4. Sistema & Assistenza" : "4. System & Support"}</h2><div className="space-y-3 pt-2">
-                {isElectron && getXcBridge().platform !== "linux" && <button type="button" role="switch" aria-checked={settings.autoStartWindows} className="omni-action" onClick={() => void updateSettings({ autoStartWindows: !settings.autoStartWindows })}>{settings.language === "it" ? "Avvio con il sistema" : "Start with system"}: {settings.autoStartWindows ? "✓" : "—"}</button>}
+                {isElectron && getXcBridge().platform !== "linux" && <button type="button" role="switch" aria-checked={settings.autoStartWindows} className="omni-action" onClick={() => { void updateSettings({ autoStartWindows: !settings.autoStartWindows }); setMenuOpen(false); }}>{settings.language === "it" ? "Avvio con il sistema" : "Start with system"}: {settings.autoStartWindows ? "✓" : "—"}</button>}
 
                 <button
                   type="button"
@@ -688,6 +697,7 @@ function TopMonitorPage() {
                     void updateSettings({ showOnAllDesktops: next });
                     const bridge = getXcBridge();
                     if (isElectron && bridge.setAllDesktops) void bridge.setAllDesktops(next);
+                    setMenuOpen(false);
                   }}
                   className={`flex w-full items-start gap-2 rounded-md border px-2.5 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-secondary ${settings.showOnAllDesktops === true ? "border-primary/80 bg-primary/15" : "border-border/70 bg-secondary/50"}`}
                 >

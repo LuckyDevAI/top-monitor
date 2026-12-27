@@ -269,21 +269,16 @@
 
 /* OMNI themes reuse semantic sensor tokens without changing status colors. */
 :root[data-omni-theme="light"] {
- --background: oklch(0.97 0.005 240); --foreground: oklch(0.2 0.02 240);
+ --background: oklch(1 0 0); --foreground: oklch(0.2 0.02 240);
  --card: oklch(1 0 0); --card-foreground: var(--foreground);
- --popover: oklch(0.99 0 0); --popover-foreground: var(--foreground);
- --secondary: oklch(0.92 0.01 240); --secondary-foreground: var(--foreground);
- --muted: oklch(0.94 0.01 240); --muted-foreground: oklch(0.45 0.02 240);
- --border: oklch(0.8 0.01 240); --input: var(--border);
+ --surface-elevated: oklch(1 0 0);
+ --popover: oklch(1 0 0); --popover-foreground: var(--foreground);
+ --secondary: oklch(1 0 0); --secondary-foreground: var(--foreground);
+ --muted: oklch(1 0 0); --muted-foreground: oklch(0.45 0.02 240);
+ --accent: oklch(0.96 0.005 240); --accent-foreground: var(--foreground);
+ --border: oklch(0.82 0.01 240); --input: var(--border);
+ --ring: oklch(0.5 0.15 240);
 }
-:root[data-omni-theme="mobile"] { --background: oklch(0 0 0); --card: oklch(0.08 0 0); --popover: oklch(0.12 0 0); --foreground: oklch(1 0 0); }
-:root[data-omni-theme="coffee-break"] { --background: oklch(0.14 0.02 65); --card: oklch(0.2 0.025 65); }
-:root[data-omni-theme="royal-gold"] { --background: oklch(0.12 0.02 85); --card: oklch(0.18 0.025 85); }
-:root[data-omni-theme="scuderia"] { --background: oklch(0.12 0.025 25); --card: oklch(0.19 0.03 25); }
-:root[data-omni-theme="green-earth"], :root[data-omni-theme="emerald"] { --background: oklch(0.12 0.025 150); --card: oklch(0.18 0.03 150); }
-:root[data-omni-theme="platis-gialos"], :root[data-omni-theme="maddalena-beach"], :root[data-omni-theme="blue-topaz"] { --background: oklch(0.12 0.025 220); --card: oklch(0.19 0.035 220); }
-:root[data-omni-theme="black-white"] { --background: oklch(0.08 0 0); --card: oklch(0.16 0 0); --border: oklch(0.4 0 0); }
-:root[data-omni-theme="rainbow"] .omni-menu { background-image: linear-gradient(135deg, color-mix(in oklab, var(--primary) 15%, transparent), transparent, color-mix(in oklab, var(--network-upload) 12%, transparent)); }
 .omni-section { padding: 10px 0; font-size: 12px; }
 .omni-section + .omni-section { border-top: 1px solid var(--border); }
 .omni-section-heading { font-size: 14px; line-height: 1.5; font-weight: 600; }
@@ -292,33 +287,13 @@
 .omni-menu .omni-action { min-width: 0; padding: 6px; }
 .omni-menu > .omni-section { min-width: 0; }
 .month-calendar-date { text-align: center; font-size: 6.5px; text-transform: capitalize; white-space: nowrap; }
-.month-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 6.5px; line-height: 8px; }
+.month-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 7.5px; line-height: 9.5px; }
 .month-calendar-grid [data-outside="true"] { opacity: .35; }
 .month-calendar-grid [data-today="true"] { background: var(--status-warn); color: var(--background); border-radius: 2px; font-weight: 700; }
 .omni-action { display: flex; align-items: center; min-height: 44px; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--secondary); text-align: start; }
 .omni-action[aria-pressed="true"] { border-color: var(--primary); }
 .omni-action:hover { background: var(--accent); }
-.omni-theme-option { --theme-preview: #e5e7eb; --theme-swatch: var(--theme-preview); gap: 8px; background: color-mix(in srgb, var(--theme-preview) 12%, var(--secondary)); border-color: color-mix(in srgb, var(--theme-preview) 45%, var(--border)); }
-.omni-theme-option:hover, .omni-theme-option[data-highlighted] { background: color-mix(in srgb, var(--theme-preview) 24%, var(--secondary)); }
-.omni-theme-option[aria-pressed="true"], .omni-theme-option[data-state="checked"] { border-color: var(--theme-preview); box-shadow: inset 0 0 0 1px var(--theme-preview); }
-.omni-theme-select-trigger[data-state="open"] { border-color: var(--theme-preview); }
-.omni-theme-select-item { width: 100%; min-height: 40px; margin-bottom: 2px; }
 .omni-layout-toggle { display: flex; width: 100%; min-height: 32px; align-items: center; justify-content: space-between; gap: 8px; text-align: start; }
-.omni-theme-swatch { width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%; background: var(--theme-swatch); border: 1px solid color-mix(in srgb, var(--foreground) 25%, transparent); }
-.omni-theme-check { margin-inline-start: auto; flex-shrink: 0; }
-.omni-theme-option[data-theme-preview="light"] { --theme-preview: #b8c4d4; --theme-swatch: #ffffff; }
-.omni-theme-option[data-theme-preview="dark"] { --theme-preview: #8794ab; --theme-swatch: #18202e; }
-.omni-theme-option[data-theme-preview="mobile"] { --theme-preview: #8a94a5; --theme-swatch: #000000; }
-.omni-theme-option[data-theme-preview="scuderia"] { --theme-preview: #ff3825; }
-.omni-theme-option[data-theme-preview="royal-gold"] { --theme-preview: #ffbd22; }
-.omni-theme-option[data-theme-preview="rainbow"] { --theme-preview: #bc75e8; --theme-swatch: linear-gradient(135deg, #ff3825, #ffbd22, #2bdd63, #269fff, #bc75e8); }
-.omni-theme-option[data-theme-preview="platis-gialos"] { --theme-preview: #f5f51b; }
-.omni-theme-option[data-theme-preview="maddalena-beach"] { --theme-preview: #f18ab5; }
-.omni-theme-option[data-theme-preview="green-earth"] { --theme-preview: #239b32; }
-.omni-theme-option[data-theme-preview="emerald"] { --theme-preview: #2bdd63; }
-.omni-theme-option[data-theme-preview="coffee-break"] { --theme-preview: #bb6239; }
-.omni-theme-option[data-theme-preview="blue-topaz"] { --theme-preview: #269fff; }
-.omni-theme-option[data-theme-preview="black-white"] { --theme-preview: #b8b8b8; --theme-swatch: linear-gradient(135deg, #ffffff 50%, #141414 50%); }
 .omni-window-control { width: 18px; min-width: 18px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--foreground); }
 .omni-window-control:hover { background: var(--secondary); }
 .omni-section :focus-visible, .omni-window-control:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

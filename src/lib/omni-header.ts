@@ -26,21 +26,17 @@ export function orderedLanguages(systemLanguage: string) {
 }
 export const directionFor = (lang: Lang) => ["ar", "ur", "fa", "he"].includes(lang) ? "rtl" : "ltr";
 export const OMNI_THEMES = [
-  ["light", "Chiaro"], ["dark", "Scuro"], ["mobile", "Mobile"],
-  ["scuderia", "Scuderia"], ["royal-gold", "Royal Gold"], ["rainbow", "Rainbow"],
-  ["platis-gialos", "Platis Gialos"], ["maddalena-beach", "Maddalena Beach"],
-  ["green-earth", "Green Earth"], ["emerald", "Emerald"], ["coffee-break", "Coffee Break"],
-  ["blue-topaz", "Blue Topaz"], ["black-white", "Black & White"],
+  ["light", "Chiaro"], ["dark", "Scuro"],
 ] as const;
 
 export type OmniTheme = typeof OMNI_THEMES[number][0];
 export const themeAccents: Record<OmniTheme, string> = {
- light: "oklch(0.5 0.15 240)", dark: "oklch(0.76 0.145 220)", mobile: "oklch(0.9 0.15 145)",
- scuderia: "oklch(0.7 0.22 25)", "royal-gold": "oklch(0.85 0.15 85)", rainbow: "oklch(0.78 0.17 310)",
- "platis-gialos": "oklch(0.8 0.13 210)", "maddalena-beach": "oklch(0.82 0.13 185)",
- "green-earth": "oklch(0.76 0.16 135)", emerald: "oklch(0.78 0.17 160)",
- "coffee-break": "oklch(0.78 0.1 65)", "blue-topaz": "oklch(0.78 0.15 240)", "black-white": "oklch(0.98 0 0)"
+ light: "oklch(0.5 0.15 240)", dark: "oklch(0.76 0.145 220)"
 };
+/** Themes saved by older builds fall back to the dark position of the switch. */
+export function normalizeOmniTheme(value: string | undefined): OmniTheme {
+ return value === "light" ? "light" : "dark";
+}
 export function resolveLocale(saved: string | undefined, system: string): Lang {
  const code = saved ?? system.toLowerCase().split(/[-_]/)[0];
  return LANGUAGES.find(([id]) => id === code)?.[0] ?? "en";
