@@ -82,6 +82,7 @@
   --color-metric-ok: var(--metric-ok);
   --color-status-off: var(--status-off);
   --color-surface-elevated: var(--surface-elevated);
+  --color-monitor-surface: var(--monitor-surface);
 }
 
 :root {
@@ -94,7 +95,7 @@
   --network-grid: oklch(0.43 0.13 23);
   --network-frame: color-mix(in oklab, var(--border) 75%, transparent);
   --network-trace: oklch(0.98 0.004 80);
-  --network-bar: #ff3838;
+  --monitor-surface: oklch(0.12 0.01 255);
   --compute-bar-ok: #20d94b;
   --compute-bar-warn: #ff9800;
   --compute-bar-crit: #ff3838;
@@ -272,6 +273,8 @@
  --background: oklch(1 0 0); --foreground: oklch(0.2 0.02 240);
  --card: oklch(1 0 0); --card-foreground: var(--foreground);
  --surface-elevated: oklch(1 0 0);
+ /* The area around the sensors stays dark even in the light theme. */
+ --monitor-surface: oklch(0.12 0.01 255);
  --popover: oklch(1 0 0); --popover-foreground: var(--foreground);
  --secondary: oklch(1 0 0); --secondary-foreground: var(--foreground);
  --muted: oklch(1 0 0); --muted-foreground: oklch(0.45 0.02 240);

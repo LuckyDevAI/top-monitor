@@ -1,10 +1,7 @@
-import { Gauge, Network } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Network } from "lucide-react";
 import { getStrings } from "@/lib/i18n";
 import { formatNetworkBitRate, getNetworkScale, getNetworkWavePercent } from "@/lib/network-scale";
 import type { Language, TelemetrySnapshot } from "@/lib/top-monitor-types";
-import { getXcBridge } from "@/lib/xc-bridge";
 import { ModuleCollapseButton } from "./ModuleControls";
 
 interface NetworkTileProps {
@@ -14,6 +11,20 @@ interface NetworkTileProps {
   ulHistory: number[];
   isElectron: boolean;
   onCollapse: () => void;
+}
+
+/** Same traffic-light thresholds the CPU, GPU and RAM history bars use. */
+const NETWORK_WARNING_PERCENT = 80;
+
+export function networkBarTone(percent: number): "ok" | "warn" | "crit" {
+  if (!Number.isFinite(percent)) return "ok";
+  if (percent >= 90) return "crit";
+  if (percent >= NETWORK_WARNING_PERCENT) return "warn";
+  return "ok";
+}
+
+function networkBarColor(percent: number): string {
+  return `var(--compute-bar-${networkBarTone(percent)})`;
 }
 
 /** One 100 x 100 px square: readings overlay the recent full-duplex history. */
@@ -53,8 +64,8 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
             const ul = barHeight(uploads[index - (count - uploads.length)] ?? 0);
             const x = 100 - (count - index) * (100 / 24);
             return <g key={index}>
-              <rect data-network-direction="download" x={x} y={100 - dl} width="1.7" height={dl} fill="var(--network-bar)" />
-              <rect data-network-direction="upload" x={x + 1.9} y={100 - ul} width="1.7" height={ul} fill="var(--network-bar)" opacity="0.7" />
+              <rect data-network-direction="download" data-network-tone={networkBarTone(dl)} x={x} y={100 - dl} width="1.7" height={dl} fill={networkBarColor(dl)} />
+              <rect data-network-direction="upload" data-network-tone={networkBarTone(ul)} x={x + 1.9} y={100 - ul} width="1.7" height={ul} fill={networkBarColor(ul)} opacity="0.7" />
             </g>;
           })}
         </svg>
@@ -63,21 +74,7 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
           <span className="block whitespace-nowrap" title={`Download ${download}`}>↓ {download}</span>
           <span className="block whitespace-nowrap" title={`Upload ${upload}`}>↑ {upload}</span>
         </div>
-      </div>
-
-      <div className="min-w-0">
-        <div className="flex min-w-0 items-center justify-between gap-0.5">
-          <span className="text-[7px] leading-none text-muted-foreground">{isElectron ? t.networkNative : t.networkSimulated}</span>
-          <Button
-            variant="ghost"
-            className="network-download h-3.5 shrink-0 gap-0.5 rounded-sm px-0.5 text-[8px] leading-none [&_svg]:size-2"
-            title={t.networkSpeedTest}
-            aria-label={t.networkSpeedTest}
-            onClick={() => void getXcBridge().openExternal("https://www.speedtest.net/").catch(() => toast.error(t.networkSpeedTestError))}
-          >
-            <Gauge />Speed
-          </Button>
-        </div>
+        <span className="network-scale-label absolute bottom-0.5 right-0.5 rounded-sm px-0.5 text-[7px] leading-[9px]">{isElectron ? t.networkNative : t.networkSimulated}</span>
       </div>
     </section>
   );

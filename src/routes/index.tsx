@@ -540,7 +540,7 @@ function TopMonitorPage() {
   if (inTray && !isElectron) {
     return (
       <main
-        className="flex min-h-screen items-end justify-end bg-background p-4"
+        className="flex min-h-screen items-end justify-end bg-monitor-surface p-4"
         style={accentStyle}
       >
         <button
@@ -564,14 +564,14 @@ function TopMonitorPage() {
       className={
         isElectron
           ? "h-screen w-screen overflow-hidden bg-transparent"
-          : "relative min-h-screen w-full overflow-x-hidden bg-background"
+          : "relative min-h-screen w-full overflow-x-hidden bg-monitor-surface"
       }
       style={accentStyle}
     >
       <div
         ref={widgetRef}
         data-widget-root="true"
-        className={`flex flex-col overflow-hidden rounded-xl bg-background/95 shadow-2xl ${
+        className={`flex flex-col overflow-hidden rounded-xl bg-monitor-surface/95 shadow-2xl ${
           isElectron ? "h-full w-full" : isFloatingDesktop ? "absolute" : "relative w-full"
         }`}
         style={{

@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Tema chiaro con area attorno ai sensori scura e modulo RETE coerente: barre a semaforo come CPU/GPU/RAM, pulsante Speed rimosso e grafico più alto. 203 test superati; anteprima provata nel browser in tema chiaro.
+
 - [x] Desktop 1.0.27: cinque pacchetti ricompilati con assistenza sul dominio pubblico e Scarica desktop/Aggiorna verso Apprentice. Quattro archivi verificati; cinque download riscaricati con dimensioni e SHA-256 identici. Comandi provati nel bundle compilato, 202 test e due test installer superati. Attendono pubblicazione, firma e prove sui computer reali.
 
 - [x] «Scarica desktop» apre la stessa pagina Apprentice di Aggiorna e chiude il menu. Modifica inclusa nei pacchetti 1.0.27; la pagina Apprentice attende la correzione del proprio link nel relativo progetto.
