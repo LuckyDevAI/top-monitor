@@ -1,12 +1,12 @@
 import type { DesktopRelease } from "./desktop-release";
-import archive from "@/assets/windows-v1.0.30.zip.asset.json";
-import setup from "@/assets/windows-setup-v1.0.30.exe.asset.json";
-import macArm from "@/assets/macos-apple-silicon-v1.0.30.zip.asset.json";
-import macIntel from "@/assets/macos-intel-v1.0.30.zip.asset.json";
-import linux from "@/assets/linux-v1.0.30.tar.gz.asset.json";
+import archive from "@/assets/windows-v1.0.31.zip.asset.json";
+import setup from "@/assets/windows-setup-v1.0.31.exe.asset.json";
+import macArm from "@/assets/macos-apple-silicon-v1.0.31.zip.asset.json";
+import macIntel from "@/assets/macos-intel-v1.0.31.zip.asset.json";
+import linux from "@/assets/linux-v1.0.31.tar.gz.asset.json";
 
 // Updated only after packaging, integrity checks and a successful asset upload.
-const release = (a: { url: string; original_filename: string; size: number }, sha256: string, version = "1.0.30"): DesktopRelease => ({
+const release = (a: { url: string; original_filename: string; size: number }, sha256: string, version = "1.0.31"): DesktopRelease => ({
   version,
   assetUrl: a.url,
   filename: a.original_filename,
@@ -14,12 +14,12 @@ const release = (a: { url: string; original_filename: string; size: number }, sh
   sha256,
 });
 
-export const WINDOWS_RELEASE = release(archive, "a30f26571e27d962b64d9470499d32717c6350d40d12dfb1bb5ee4ae8ce8f21e", "1.0.30");
-export const WINDOWS_SETUP_RELEASE = release(setup, "08339b17d323ff69911d554b5506f4e5ad21366989695909b592c6a18f0c876c", "1.0.30");
+export const WINDOWS_RELEASE = release(archive, "b4a51e33552e63058caf7608ca9c55ecf637d3950505dc0e350a118f48f38948", "1.0.31");
+export const WINDOWS_SETUP_RELEASE = release(setup, "6716f632b2c14ad268d396547d2a29a1d729fa6705dcab8443a2527ced3b6c88", "1.0.31");
 export const DESKTOP_RELEASES = {
   windows: WINDOWS_RELEASE,
   "windows-setup": WINDOWS_SETUP_RELEASE,
-  "macos-arm64": release(macArm, "eeb808081ca6f2f0cdab1b2c615209697c58d90d259ca302c779eae5fbdf09d0"),
-  "macos-x64": release(macIntel, "0d30c3f304ec9989c1e837919f03f739d39727d8f9b1c12244b42a11efc6323e"),
-  linux: release(linux, "b53eac9b6a9e00ca96753dffc757493ab062405401fc5ff4b8d1c5c0e71b560e"),
+  "macos-arm64": release(macArm, "731ff136de0aa1bb25853372d5cb8c01f3b5cb89f866bee8d7ed1487f093c1d3"),
+  "macos-x64": release(macIntel, "eb69ed50477f66b718575089c429b1ba1385056661cd5cf90dffbfa1e9d7b40b"),
+  linux: release(linux, "9f955bdaea1506307c1df222f66a4294a0b5945961fafcead592837a68b544db"),
 } as const;
