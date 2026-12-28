@@ -57,9 +57,12 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
   }, []);
 
   const timeStr = now ? formatTimeInZone(now, undefined, true) : "--:--:--";
+  const clockLocale = locale ?? (lang === "it" ? "it-IT" : "en-US");
+  const dayStr = now
+    ? new Intl.DateTimeFormat(clockLocale, { weekday: "long" }).format(now)
+    : "—";
   const dateStr = now
-    ? new Intl.DateTimeFormat(locale ?? (lang === "it" ? "it-IT" : "en-US"), {
-        weekday: "short",
+    ? new Intl.DateTimeFormat(clockLocale, {
         day: "2-digit",
         month: "short",
         year: "numeric",
@@ -67,7 +70,7 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
     : "—";
 
   return (
-    <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col gap-0.5 overflow-hidden p-1">
+    <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col overflow-hidden px-1 py-0.5">
       <div className="flex shrink-0 items-center justify-between gap-1">
         <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Clock className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
@@ -84,14 +87,15 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
       </div>
 
       <div className="flex min-w-0 shrink-0 flex-col">
-        <div className="tabular-nums-mono text-lg font-bold leading-none tracking-tight text-foreground">
+        <div className="tabular-nums-mono text-lg font-bold leading-none tracking-tight text-clock-date">
           {timeStr}
         </div>
-        <div className="truncate text-[9px] capitalize leading-[10px] text-clock-date">{dateStr}</div>
+        <div className="w-full text-center text-[9px] font-semibold capitalize leading-[10px] text-clock-date">{dayStr}</div>
+        <div className="w-full whitespace-nowrap text-center text-[14px] font-bold capitalize leading-[15px] tracking-tight text-clock-date">{dateStr}</div>
       </div>
 
       {timeZones.length > 0 && (
-        <div className="mt-auto grid shrink-0 grid-cols-2 content-start gap-0.5 border-t border-border/50 pt-0.5">
+        <div className="mt-auto grid shrink-0 grid-cols-2 content-start gap-x-0.5 border-t border-border/50">
           {timeZones.slice(0, MAX_CLOCK_TIME_ZONES).map((tz) => (
             <span
               key={tz.id}
@@ -110,7 +114,7 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
                   <X className="size-2" />
                 </Button>
               </span>
-              <span className="tabular-nums-mono text-[8px] font-medium leading-[9px]">
+              <span className="tabular-nums-mono text-[8px] font-medium leading-[9px] text-clock-date">
                 {now ? formatTimeInZone(now, tz.timeZone) : "--:--"}
               </span>
             </span>
