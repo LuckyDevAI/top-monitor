@@ -87,7 +87,7 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
       </div>
 
       <div className="flex min-w-0 shrink-0 flex-col">
-        <div className="w-full text-center text-[13px] font-semibold capitalize leading-[10px] text-clock-date">{dayStr}</div>
+        <div className="w-full text-center text-[15px] font-semibold capitalize leading-[20px] text-clock-date">{dayStr}</div>
         <div className="w-full whitespace-nowrap text-center text-[15px] font-bold capitalize leading-[20px] text-clock-day">{dateStr}</div>
         <div className="tabular-nums-mono text-[19px] font-bold leading-[18px] tracking-tight text-clock-date">
           {timeStr}
@@ -95,14 +95,14 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
       </div>
 
       {timeZones.length > 0 && (
-        <div className="mt-auto grid shrink-0 grid-cols-2 content-start gap-x-0.5 border-t border-border/50">
+        <div className="mt-auto grid shrink-0 grid-cols-2 content-start gap-x-0.5">
           {timeZones.slice(0, MAX_CLOCK_TIME_ZONES).map((tz) => (
             <span
               key={tz.id}
               className="relative flex min-w-0 flex-col rounded bg-secondary/80 px-0.5 text-foreground"
             >
               <span className="flex min-w-0 items-center">
-                <span className="min-w-0 flex-1 truncate pr-2.5 text-[6px] leading-[6px] tracking-tight text-muted-foreground" title={tz.label}>{tz.label}</span>
+                <span className="min-w-0 flex-1 truncate pr-2.5 text-[6px] leading-[4px] tracking-tight text-muted-foreground" title={tz.label}>{tz.label}</span>
                 <Button
                   variant="ghost"
                   size="icon"
