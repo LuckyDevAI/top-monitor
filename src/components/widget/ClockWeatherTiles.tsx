@@ -65,7 +65,7 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
     ? new Intl.DateTimeFormat(clockLocale, {
         day: "2-digit",
         month: "short",
-        year: "numeric",
+        year: "2-digit",
       }).format(now)
     : "—";
 
