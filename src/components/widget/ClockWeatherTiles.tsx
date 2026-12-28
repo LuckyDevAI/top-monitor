@@ -88,7 +88,7 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
 
       <div className="flex min-w-0 shrink-0 flex-col">
         <div className="w-full text-center text-[13px] font-semibold capitalize leading-[10px] text-clock-date">{dayStr}</div>
-        <div className="w-full whitespace-nowrap text-center text-[20px] font-bold capitalize leading-[17px] tracking-[-0.06em] text-clock-day">{dateStr}</div>
+        <div className="w-full whitespace-nowrap text-center text-[17px] font-bold capitalize leading-[20px] text-clock-day">{dateStr}</div>
         <div className="tabular-nums-mono text-[19px] font-bold leading-[18px] tracking-tight text-clock-date">
           {timeStr}
         </div>
