@@ -75,6 +75,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-status-ok: var(--status-ok);
   --color-clock-date: var(--clock-date);
+  --color-clock-day: var(--clock-day);
   --color-calendar-action: var(--calendar-action);
   --color-calendar-action-foreground: var(--calendar-action-foreground);
   --color-status-warn: var(--status-warn);
@@ -89,6 +90,7 @@
   --calendar-action: oklch(0 0 0);
   --calendar-action-foreground: oklch(1 0 0);
   --clock-date: oklch(0.62796 0.25768 29.234);
+  --clock-day: oklch(0.968 0.211 109.77);
   --radius: 0.5rem;
   --widget-accent: #38bdf8;
   --network-surface: oklch(0.12 0.01 255);

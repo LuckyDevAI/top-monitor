@@ -90,7 +90,7 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
         <div className="tabular-nums-mono text-lg font-bold leading-none tracking-tight text-clock-date">
           {timeStr}
         </div>
-        <div className="w-full text-center text-[9px] font-semibold capitalize leading-[10px] text-clock-date">{dayStr}</div>
+        <div className="w-full text-center text-[9px] font-semibold capitalize leading-[10px] text-clock-day">{dayStr}</div>
         <div className="w-full whitespace-nowrap text-center text-[14px] font-bold capitalize leading-[15px] tracking-tight text-clock-date">{dateStr}</div>
       </div>
 
