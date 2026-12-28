@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { checkDesktopUpdate, DESKTOP_UPDATE_URL, desktopUpdateUrl, isNewerVersion, WINDOWS_DOWNLOAD_URL, WINDOWS_SETUP_URL, windowsDownloadResponse, type DesktopRelease } from "@/lib/desktop-release";
+import { checkDesktopUpdate, DESKTOP_DOWNLOAD_URL, DESKTOP_UPDATE_URL, desktopUpdateUrl, isNewerVersion, WINDOWS_DOWNLOAD_URL, WINDOWS_SETUP_URL, windowsDownloadResponse, type DesktopRelease } from "@/lib/desktop-release";
 
 const release: DesktopRelease = { version: "1.0.3", assetUrl: "/__l5e/assets-v1/test/TOP-MONITOR.zip", filename: "TOP-MONITOR.zip", sizeBytes: 100, sha256: "test" };
 
 describe("desktop update check", () => {
-  it("keeps the Apprentice page for manual downloads and direct downloads independent of the retired domain", () => {
+  it("uses GitHub latest for initial downloads and keeps update destinations independent of the retired domain", () => {
+    expect(DESKTOP_DOWNLOAD_URL).toBe("https://github.com/LuckyDevAI/top-monitor/releases/latest");
     expect(DESKTOP_UPDATE_URL).toBe("https://apprentice.technology/download/topmonitor");
     expect(WINDOWS_DOWNLOAD_URL).toBe("https://project--e03cf778-f7dd-4016-9c71-7019b40f6101.lovable.app/api/public/download/windows");
     expect(WINDOWS_SETUP_URL).toBe("https://project--e03cf778-f7dd-4016-9c71-7019b40f6101.lovable.app/api/public/download/windows-setup");

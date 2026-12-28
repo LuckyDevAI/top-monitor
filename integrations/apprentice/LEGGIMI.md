@@ -4,11 +4,11 @@ Questa integrazione è pronta, ma NON è stata applicata al progetto Apprentice 
 
 ## Richiesta da inviare nel progetto Apprentice Technology
 
-CREA: usa il file download_.topmonitor.tsx allegato come aggiornamento della pagina download/topmonitor, mantenendo le sue lingue e il suo stile. Il monitor deve essere incorporato da TOP MONITOR, non ricopiato. Aggiungi il pulsante di apertura separata e il download Windows dal collegamento permanente indicato. Verifica il monitor incorporato e il download dopo avere pubblicato TOP MONITOR.
+CREA: usa il file download_.topmonitor.tsx allegato come aggiornamento della pagina download/topmonitor, mantenendo le sue lingue e il suo stile. Il monitor deve essere incorporato da TOP MONITOR, non ricopiato. Aggiungi il pulsante di apertura separata e collega il download all'ultima release pubblica su GitHub. Verifica il monitor incorporato e il download dopo avere pubblicato TOP MONITOR.
 
 ## Cosa contiene
 
-- La pagina originale, aggiornata con un iframe fluido, pulsante di apertura in una nuova finestra e download Windows.
+- La pagina originale, aggiornata con un iframe fluido, pulsante di apertura in una nuova finestra e download dell'ultima release per Windows, macOS e Linux.
 - Testi italiano/inglese: il browser mostra dati simulati, mentre il desktop legge i sensori accessibili.
 - Nessuna copia del monitor, dei dati utenti o delle credenziali.
 
@@ -22,13 +22,13 @@ https://top-monitor.lovable.app
 
 ## Download permanente
 
-[Scarica Windows](https://top-monitor.lovable.app/api/public/download/windows)
+[Ultima release su GitHub](https://github.com/LuckyDevAI/top-monitor/releases/latest)
 
 ```text
-https://top-monitor.lovable.app/api/public/download/windows
+https://github.com/LuckyDevAI/top-monitor/releases/latest
 ```
 
-Dopo la pubblicazione, questo indirizzo porta all'ultimo archivio verificato nel progetto TOP MONITOR. Quando viene generato e pubblicato un pacchetto successivo, cambia la destinazione, non il collegamento nella pagina Apprentice.
+Questo indirizzo porta sempre all'ultima release pubblica. La pagina deve indicare di scegliere Windows Setup (.exe), Windows ZIP, macOS Apple Silicon, macOS Intel oppure Linux.
 
 ## Indirizzo pubblico
 

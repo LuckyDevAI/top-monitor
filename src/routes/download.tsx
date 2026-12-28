@@ -1,16 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Download, ExternalLink, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MONITOR_WEB_URL, WINDOWS_DOWNLOAD_URL, WINDOWS_SETUP_URL } from "@/lib/desktop-release";
-import { DESKTOP_APP_VERSION } from "@/lib/desktop-app-version";
-import { WINDOWS_RELEASE } from "@/lib/windows-release";
+import { DESKTOP_DOWNLOAD_URL, MONITOR_WEB_URL } from "@/lib/desktop-release";
 
 export const Route = createFileRoute("/download")({
   head: () => ({ meta: [
-    { title: "Scarica TOP MONITOR — Windows 10/11" },
-    { name: "description", content: "Scarica la versione desktop di TOP MONITOR o apri il monitor web. Un unico collegamento per l'ultimo pacchetto Windows disponibile." },
-    { property: "og:title", content: "Scarica TOP MONITOR — Windows 10/11" },
-    { property: "og:description", content: "Monitor desktop con sensori nativi e versione web sempre allineata all'ultima pubblicazione." },
+    { title: "Scarica TOP MONITOR — Windows, macOS e Linux" },
+    { name: "description", content: "Scarica l'ultima release desktop di TOP MONITOR per Windows, macOS e Linux dalla pagina ufficiale delle release GitHub." },
+    { property: "og:title", content: "Scarica TOP MONITOR — Windows, macOS e Linux" },
+    { property: "og:description", content: "Scegli il pacchetto per il tuo sistema dall'ultima release ufficiale di TOP MONITOR su GitHub." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -27,17 +25,21 @@ function DownloadsPage() {
           <h1 className="font-display text-4xl font-bold">TOP MONITOR</h1>
           <p className="text-muted-foreground">Un solo monitor. Due modi per utilizzarlo.</p>
         </div>
-        <section className="space-y-4 rounded-xl border border-border bg-card p-6" aria-label="Versione Windows">
-          <h2 className="flex items-center gap-2 text-xl font-semibold"><Monitor className="size-5 text-primary" />Windows 10 / 11 · 64 bit</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">CPU, RAM e Rete ogni secondo; temperature e dischi ogni 5 secondi. Calendario mensile separato, temi a tendina e disposizioni personalizzabili.</p>
-          {WINDOWS_RELEASE ? <>
-            <div className="flex flex-wrap gap-3"><Button asChild className="w-full sm:w-auto"><a href={WINDOWS_SETUP_URL} target="_blank" rel="noopener noreferrer"><Download />Scarica installer Windows</a></Button><Button asChild variant="outline" className="w-full sm:w-auto"><a href={WINDOWS_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer"><Download />Scarica ZIP portabile</a></Button></div>
-            <p className="text-xs text-muted-foreground">Versione {DESKTOP_APP_VERSION} · Installer .exe oppure ZIP portabile</p>
-            <p className="text-sm leading-relaxed text-muted-foreground">Chiudi la copia già aperta. L’installer permette di scegliere una cartella vuota, aggiunge il programma al menu Start e configura l’avvio con Windows, disattivabile nell’ingranaggio. Il monitor non compare nella barra delle applicazioni: resta nell’area di notifica. Per lo ZIP:</p>
-            <ol className="list-inside list-decimal space-y-2 text-sm text-muted-foreground"><li>Estrai tutto lo ZIP in una cartella nuova.</li><li>Avvia TOP-MONITOR.exe.</li><li>Completa la guida al primo avvio.</li></ol>
-            <p className="text-xs leading-relaxed text-muted-foreground">Il programma non è firmato: Windows può mostrare un avviso sull'autore. Le letture dipendono dai sensori accessibili sul PC. La verifica su un PC Windows reale resta necessaria.</p>
-            <p className="text-xs leading-relaxed text-muted-foreground">Questo collegamento offre sempre l'ultimo pacchetto pubblicato. Le copie già installate non si aggiornano automaticamente: per aggiornare occorre scaricare il nuovo ZIP.</p>
-          </> : <p className="text-sm text-muted-foreground">Pacchetto Windows in preparazione.</p>}
+        <section className="space-y-4 rounded-xl border border-border bg-card p-6" aria-label="Versione desktop">
+          <h2 className="flex items-center gap-2 text-xl font-semibold"><Monitor className="size-5 text-primary" />Windows · macOS · Linux</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">CPU, GPU, RAM e Rete con grafici in tempo reale, temperature, dischi, meteo e calendario. Scegli il pacchetto corretto dall’ultima release ufficiale su GitHub.</p>
+          <Button asChild className="w-full sm:w-auto"><a href={DESKTOP_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer"><Download />Scarica l’ultima release (GitHub)</a></Button>
+          <div className="rounded-lg border border-border bg-secondary/30 p-4">
+            <h3 className="text-sm font-semibold">Quale file scegliere</h3>
+            <ul className="mt-2 list-inside list-disc space-y-2 text-sm leading-relaxed text-muted-foreground">
+              <li><strong className="text-foreground">Windows 10/11:</strong> Setup (.exe) per l’installazione oppure ZIP per la versione portabile.</li>
+              <li><strong className="text-foreground">macOS Apple Silicon:</strong> pacchetto Apple Silicon per Mac M1, M2, M3 e M4.</li>
+              <li><strong className="text-foreground">macOS Intel:</strong> pacchetto Intel per i Mac con processore Intel.</li>
+              <li><strong className="text-foreground">Linux:</strong> pacchetto Linux.</li>
+            </ul>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">Il collegamento apre sempre la release più recente. Chiudi la copia già aperta prima di installare o sostituire il programma; le copie installate non si aggiornano automaticamente.</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">I pacchetti non sono firmati: il sistema operativo può mostrare un avviso sull’autore. Le letture dipendono dai sensori accessibili sul computer.</p>
         </section>
         <section className="space-y-4 rounded-xl border border-border bg-card p-6" aria-label="Versione web">
           <h2 className="text-xl font-semibold">Apri nel browser</h2>

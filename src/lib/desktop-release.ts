@@ -1,6 +1,7 @@
 // The immutable production host bypasses primary-domain redirects.
 export const MONITOR_WEB_URL = "https://project--e03cf778-f7dd-4016-9c71-7019b40f6101.lovable.app";
 export const DESKTOP_UPDATE_URL = "https://apprentice.technology/download/topmonitor";
+export const DESKTOP_DOWNLOAD_URL = "https://github.com/LuckyDevAI/top-monitor/releases/latest";
 export const WINDOWS_DOWNLOAD_PATH = "/api/public/download/windows";
 export const WINDOWS_DOWNLOAD_URL = `${MONITOR_WEB_URL}${WINDOWS_DOWNLOAD_PATH}`;
 export const WINDOWS_SETUP_URL = `${MONITOR_WEB_URL}/api/public/download/windows-setup`;

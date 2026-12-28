@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const TITLE = "Top Monitor — Free software | apprentice.technology";
-const DESC = "Top Monitor: free desktop monitoring for Windows 10 and 11. CPU, GPU, memory, network, temperatures, disks, weather and calendar.";
+const DESC = "Top Monitor: free desktop monitoring for Windows, macOS and Linux. CPU, GPU, memory, network, temperatures, disks, weather and calendar.";
 const URL = "https://apprentice.technology/download/topmonitor";
 
 export const Route = createFileRoute("/download_/topmonitor")({
@@ -29,7 +29,8 @@ const T = {
     desc: "A compact desktop mega-widget: live CPU, GPU, memory, network, temperatures, disks, weather and calendar.",
     open: "Open Top Monitor",
     availability: "The web monitor uses simulated data. Published changes appear on the next reload. Installed desktop copies require a new download.",
-    download: "Download for Windows 10/11",
+    download: "Download latest release (GitHub)",
+    choose: "Choose Windows Setup (.exe), Windows ZIP, macOS Apple Silicon (M1–M4), macOS Intel or Linux.",
     preview: "Live web monitor",
     rights: "All rights reserved.",
   },
@@ -38,7 +39,8 @@ const T = {
     desc: "Un mega-widget compatto per il desktop: CPU, GPU, memoria, rete, temperature, dischi, meteo e calendario in tempo reale.",
     open: "Apri Top Monitor",
     availability: "Il monitor web usa dati simulati. Le modifiche pubblicate appaiono al prossimo caricamento. Le copie desktop installate richiedono un nuovo download.",
-    download: "Scarica per Windows 10/11",
+    download: "Scarica l'ultima release (GitHub)",
+    choose: "Scegli Windows Setup (.exe), Windows ZIP, macOS Apple Silicon (M1–M4), macOS Intel oppure Linux.",
     preview: "Monitor web",
     rights: "Tutti i diritti riservati.",
   },
@@ -69,14 +71,15 @@ function TopMonitorPage() {
         <div className="mx-auto mt-14 max-w-xl text-center">
           <p translate="no" className="text-[11px] uppercase text-primary">01 · FREE FOR YOU</p>
           <h1 translate="no" className="mt-6 font-display text-5xl sm:text-6xl">Top Monitor</h1>
-          <p className="mt-5 text-[11px] uppercase text-muted-foreground">Windows 10 / 11</p>
+          <p className="mt-5 text-[11px] uppercase text-muted-foreground">Windows 10/11 · macOS (Apple Silicon / Intel) · Linux</p>
           <p className="mt-8 text-balance text-[15px] leading-relaxed text-muted-foreground">{t.desc}</p>
           <Button asChild variant="outline" className="mt-10 min-h-11 max-w-full gap-2 rounded-none border-primary px-6 text-[11px] uppercase text-primary hover:bg-primary hover:text-primary-foreground">
             <a href="https://top-monitor.lovable.app" target="_blank" rel="noopener">{t.open}<ArrowUpRight aria-hidden="true" /></a>
           </Button>
           <Button asChild variant="outline" className="mt-3 min-h-11 max-w-full gap-2 rounded-none border-primary px-6 text-[11px] uppercase text-primary hover:bg-primary hover:text-primary-foreground">
-            <a href="https://top-monitor.lovable.app/api/public/download/windows"><Download aria-hidden="true" />{t.download}</a>
+            <a href="https://github.com/LuckyDevAI/top-monitor/releases/latest" target="_blank" rel="noopener noreferrer"><Download aria-hidden="true" />{t.download}</a>
           </Button>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t.choose}</p>
           <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{t.availability}</p>
         </div>
         <section className="mt-12 w-full" aria-label={t.preview}>

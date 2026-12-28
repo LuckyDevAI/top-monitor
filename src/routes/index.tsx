@@ -53,7 +53,7 @@ import {
   type WindowRect,
 } from "@/lib/window-geometry";
 import { parseIcsEvents } from "@/lib/formatters";
-import { checkDesktopUpdate, DESKTOP_UPDATE_URL, desktopUpdateUrl } from "@/lib/desktop-release";
+import { checkDesktopUpdate, DESKTOP_DOWNLOAD_URL, desktopUpdateUrl } from "@/lib/desktop-release";
 import { DESKTOP_APP_VERSION } from "@/lib/desktop-app-version";
 import { ClockTile, WeatherTile } from "@/components/widget/ClockWeatherTiles";
 import { VirtualDesktopsTile } from "@/components/widget/VirtualDesktopsTile";
@@ -737,7 +737,7 @@ function TopMonitorPage() {
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
-                    void getXcBridge().openExternal(DESKTOP_UPDATE_URL);
+                    void getXcBridge().openExternal(DESKTOP_DOWNLOAD_URL);
                   }}
                   className="flex w-full items-center gap-2 rounded-md border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
                 >
