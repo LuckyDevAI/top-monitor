@@ -87,7 +87,7 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
       </div>
 
       <div className="flex min-w-0 shrink-0 flex-col">
-        <div className="tabular-nums-mono text-lg font-bold leading-none tracking-tight text-clock-date">
+        <div className="tabular-nums-mono text-[19px] font-bold leading-[19px] tracking-tight text-clock-date">
           {timeStr}
         </div>
         <div className="w-full text-center text-[15px] font-semibold capitalize leading-[14px] text-clock-day">{dayStr}</div>
@@ -99,16 +99,16 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
           {timeZones.slice(0, MAX_CLOCK_TIME_ZONES).map((tz) => (
             <span
               key={tz.id}
-              className="flex min-w-0 flex-col rounded bg-secondary/80 px-0.5 text-foreground"
+              className="relative flex min-w-0 flex-col rounded bg-secondary/80 px-0.5 text-foreground"
             >
-              <span className="flex min-w-0 items-center gap-0.5">
-                <span className="min-w-0 flex-1 truncate text-[6px] leading-[8px] tracking-tight text-muted-foreground" title={tz.label}>{tz.label}</span>
+              <span className="flex min-w-0 items-center">
+                <span className="min-w-0 flex-1 truncate pr-2.5 text-[6px] leading-[6px] tracking-tight text-muted-foreground" title={tz.label}>{tz.label}</span>
                 <Button
                   variant="ghost"
                   size="icon"
                   type="button"
                   onClick={() => onUpdateTimeZones(timeZones.filter((z) => z.id !== tz.id))}
-                  className="size-2 shrink-0 text-muted-foreground hover:text-foreground [&_svg]:size-1.5"
+                  className="absolute right-0 top-0 size-2 text-muted-foreground hover:text-foreground [&_svg]:size-1.5"
                   aria-label={`${lang === "it" ? "Rimuovi" : "Remove"} ${tz.label}`}
                 >
                   <X className="size-2" />
