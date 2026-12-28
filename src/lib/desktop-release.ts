@@ -1,6 +1,5 @@
 // The immutable production host bypasses primary-domain redirects.
 export const MONITOR_WEB_URL = "https://project--e03cf778-f7dd-4016-9c71-7019b40f6101.lovable.app";
-export const DESKTOP_UPDATE_URL = "https://apprentice.technology/download/topmonitor";
 export const DESKTOP_DOWNLOAD_URL = "https://github.com/LuckyDevAI/top-monitor/releases/latest";
 export const WINDOWS_DOWNLOAD_PATH = "/api/public/download/windows";
 export const WINDOWS_DOWNLOAD_URL = `${MONITOR_WEB_URL}${WINDOWS_DOWNLOAD_PATH}`;
@@ -30,21 +29,54 @@ export function windowsDownloadResponse(release: DesktopRelease | null): Respons
   return desktopDownloadResponse(release, "Windows");
 }
 export const VERSION_CHECK_URL = `${MONITOR_WEB_URL}/api/public/version`;
+export const GITHUB_LATEST_RELEASE_API = "https://api.github.com/repos/LuckyDevAI/top-monitor/releases/latest";
 
-/** Windows updates download the installer directly; other platforms use the release page. */
-export function desktopUpdateUrl(platform?: string): string {
-  return platform === "win32" ? WINDOWS_SETUP_URL : DESKTOP_UPDATE_URL;
+/** Updates are downloaded from the same public GitHub release the check reads. */
+export function desktopUpdateUrl(): string {
+  return DESKTOP_DOWNLOAD_URL;
 }
 
-/** An unavailable or malformed release must not be reported as up to date. */
-export async function checkDesktopUpdate(current: string, fetcher: typeof fetch = fetch) {
+const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+
+async function githubLatestVersion(fetcher: typeof fetch): Promise<string> {
+  const response = await fetcher(GITHUB_LATEST_RELEASE_API, {
+    cache: "no-store",
+    headers: { Accept: "application/vnd.github+json" },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error("GitHub release check unavailable");
+  const data: unknown = await response.json();
+  if (!data || typeof data !== "object" || !("tag_name" in data) || typeof data.tag_name !== "string") {
+    throw new Error("Invalid GitHub release metadata");
+  }
+  const version = data.tag_name.replace(/^v/, "");
+  if (!VERSION_PATTERN.test(version)) throw new Error("Invalid GitHub release tag");
+  return version;
+}
+
+async function hostedLatestVersion(fetcher: typeof fetch): Promise<string> {
   const response = await fetcher(VERSION_CHECK_URL, { cache: "no-store", signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error("Release check unavailable");
   const data: unknown = await response.json();
-  if (!data || typeof data !== "object" || !("windows" in data) || typeof data.windows !== "string" || !/^\d+\.\d+\.\d+$/.test(data.windows)) {
+  if (!data || typeof data !== "object" || !("windows" in data) || typeof data.windows !== "string" || !VERSION_PATTERN.test(data.windows)) {
     throw new Error("Invalid release metadata");
   }
-  return { latest: data.windows, available: isNewerVersion(data.windows, current) };
+  return data.windows;
+}
+
+/**
+ * Reads the latest published GitHub release; the hosted version is only a
+ * fallback when GitHub cannot be reached (offline proxy, anonymous rate limit).
+ * An unavailable or malformed release must not be reported as up to date.
+ */
+export async function checkDesktopUpdate(current: string, fetcher: typeof fetch = fetch) {
+  let latest: string;
+  try {
+    latest = await githubLatestVersion(fetcher);
+  } catch {
+    latest = await hostedLatestVersion(fetcher);
+  }
+  return { latest, available: isNewerVersion(latest, current) };
 }
 
 /** True when `latest` is a strictly higher dotted version than `current`. */

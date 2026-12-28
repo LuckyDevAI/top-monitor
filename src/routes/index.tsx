@@ -671,8 +671,7 @@ function TopMonitorPage() {
                           action: {
                             label: t.updateDownload,
                             onClick: () => {
-                              const bridge = getXcBridge();
-                              void bridge.openExternal(desktopUpdateUrl(bridge.platform));
+                              void getXcBridge().openExternal(desktopUpdateUrl());
                             },
                           },
                         });
