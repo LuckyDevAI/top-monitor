@@ -70,7 +70,7 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
     : "—";
 
   return (
-    <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col overflow-hidden px-1 py-0.5">
+    <section className="widget-tile flex h-full min-h-0 min-w-0 flex-col overflow-hidden px-1">
       <div className="flex shrink-0 items-center justify-between gap-1">
         <div className="flex shrink-0 items-center gap-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
           <Clock className="size-2.5 shrink-0" style={{ color: "var(--widget-accent)" }} />
@@ -90,8 +90,8 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
         <div className="tabular-nums-mono text-lg font-bold leading-none tracking-tight text-clock-date">
           {timeStr}
         </div>
-        <div className="w-full text-center text-[9px] font-semibold capitalize leading-[10px] text-clock-day">{dayStr}</div>
-        <div className="w-full whitespace-nowrap text-center text-[14px] font-bold capitalize leading-[15px] tracking-tight text-clock-date">{dateStr}</div>
+        <div className="w-full text-center text-[15px] font-semibold capitalize leading-[14px] text-clock-day">{dayStr}</div>
+        <div className="w-full whitespace-nowrap text-center text-[18px] font-bold capitalize leading-[18px] tracking-tight text-clock-date">{dateStr}</div>
       </div>
 
       {timeZones.length > 0 && (
@@ -114,7 +114,7 @@ export function ClockTile({ lang, locale, timeZones, recentCities, onSelectCity,
                   <X className="size-2" />
                 </Button>
               </span>
-              <span className="tabular-nums-mono text-[8px] font-medium leading-[9px] text-clock-date">
+              <span className="tabular-nums-mono text-[8px] font-medium leading-[8px] text-clock-date">
                 {now ? formatTimeInZone(now, tz.timeZone) : "--:--"}
               </span>
             </span>
