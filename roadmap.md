@@ -1,5 +1,7 @@
 # Roadmap TOP MONITOR
 
+- [x] Calendario mensile: cambio mese/anno automatico, mantenimento del mese sfogliato e aggiornamento al ritorno nella finestra; tre scenari provati nel browser, quattro test dedicati e 216 test complessivi superati. Desktop 1.0.31 non ricompilati per questa modifica.
+
 - [x] Desktop 1.0.31: cinque pacchetti ricompilati con «Cerca aggiornamento» collegato alle release GitHub. Quattro bundle verificati, cinque download riscaricati con SHA-256 identici. Firma e avvio sui computer reali restano da verificare.
 - [x] Desktop 1.0.30: cinque pacchetti ricompilati con grafici in stile Windows, area semitrasparente e griglia rossa sottile. Quattro bundle verificati, cinque download riscaricati con SHA-256 identici; grafici 100×100, due tracce Rete, temi e ricaricamento provati nell’interfaccia compilata con meteo controllato. 211 test e due test installer superati; catalogo e cinque redirect aggiornati e verificati. Attendono pubblicazione, firma e avvio su computer reali.
 
