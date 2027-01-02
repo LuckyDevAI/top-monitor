@@ -13,7 +13,10 @@ export function formatNetworkBitRate(kbPerSec: number, lang: "it" | "en" = "it",
   const bits = Number.isFinite(kbPerSec) ? Math.max(0, kbPerSec) * BITS_PER_KB : 0;
   const gigabit = bits >= 1e9;
   const value = bits / (gigabit ? 1e9 : 1e6);
-  const number = value.toLocaleString(lang, { maximumFractionDigits: compact ? 0 : 1 });
+  // Compact readouts always carry one decimal, e.g. "2.1 Mb" or "1.5 Gb".
+  const number = value.toLocaleString(lang, compact
+    ? { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+    : { maximumFractionDigits: 1 });
   return `${number} ${gigabit ? "Gb" : "Mb"}${compact ? "" : "/s"}`;
 }
 

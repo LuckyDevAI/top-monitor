@@ -60,10 +60,11 @@ describe("automatic network graph scale", () => {
     expect(formatNetworkBitRate(kbps(2.5), "en")).toBe("2.5 Gb/s");
     expect(formatNetworkBitRate(NaN)).toBe("0 Mb/s");
   });
-  it("formats compact readings as whole numbers without the per-second suffix", () => {
-    expect(formatNetworkBitRate(300, "it", true)).toBe("2 Mb");
-    expect(formatNetworkBitRate(150, "it", true)).toBe("1 Mb");
-    expect(formatNetworkBitRate(kbps(2.5), "en", true)).toBe("3 Gb");
-    expect(formatNetworkBitRate(NaN, "it", true)).toBe("0 Mb");
+  it("formats compact readings with exactly one decimal and no per-second suffix", () => {
+    expect(formatNetworkBitRate(300, "it", true)).toBe("2,5 Mb");
+    expect(formatNetworkBitRate(150, "it", true)).toBe("1,2 Mb");
+    expect(formatNetworkBitRate(kbps(2.5), "en", true)).toBe("2.5 Gb");
+    expect(formatNetworkBitRate(NaN, "it", true)).toBe("0,0 Mb");
+    expect(formatNetworkBitRate(0, "en", true)).toBe("0.0 Mb");
   });
 });

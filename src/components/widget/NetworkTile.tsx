@@ -51,12 +51,14 @@ export function NetworkTile({ lang, network, dlHistory, ulHistory, isElectron, o
           <HistoryLineTrace samples={downloads} warningPercent={NETWORK_WARNING_PERCENT} direction="download" />
           <HistoryLineTrace samples={uploads} warningPercent={NETWORK_WARNING_PERCENT} direction="upload" />
         </svg>
-        <span className="network-scale-label absolute left-0.5 top-0.5 rounded-sm px-0.5 text-[8px] leading-[11px]">0–{scaleLabel}</span>
+        <div className="absolute inset-x-0.5 top-0.5 flex items-start justify-between gap-1">
+          <span className="network-scale-label min-w-0 truncate rounded-sm px-0.5 text-[8px] leading-[11px]">0–{scaleLabel}</span>
+          <span className="network-scale-label shrink-0 rounded-sm px-0.5 text-[7px] leading-[9px]">{isElectron ? t.networkNative : t.networkSimulated}</span>
+        </div>
         <div className="network-scale-label absolute bottom-0.5 left-0.5 rounded-sm px-0.5 text-[10px] font-semibold leading-[12px] tabular-nums-mono">
           <span className="block whitespace-nowrap" title={`Download ${download} · ${lang === "it" ? "linea continua" : "solid line"}`}>↓ {download}</span>
           <span className="block whitespace-nowrap" title={`Upload ${upload} · ${lang === "it" ? "linea tratteggiata" : "dashed line"}`}>↑ {upload}</span>
         </div>
-        <span className="network-scale-label absolute bottom-0.5 right-0.5 rounded-sm px-0.5 text-[7px] leading-[9px]">{isElectron ? t.networkNative : t.networkSimulated}</span>
       </div>
     </section>
   );

@@ -17,8 +17,8 @@ const snapshot = (downloadKbPerSec: number, uploadKbPerSec: number) => ({
 it("keeps chronological download/upload lines and current measurements inside the graph", () => {
   const { container, rerender } = render(<NetworkTile lang="it" network={snapshot(300, 150)} dlHistory={[100, 200, 300]} ulHistory={[50, 100, 150]} isElectron={false} onCollapse={() => {}} />);
   const meter = screen.getByRole("meter", { name: "Traffico di rete" });
-  expect(meter).toContainElement(screen.getByText("↓ 2 Mb"));
-  expect(meter).toContainElement(screen.getByText("↑ 1 Mb"));
+  expect(meter).toContainElement(screen.getByText("↓ 2,5 Mb"));
+  expect(meter).toContainElement(screen.getByText("↑ 1,2 Mb"));
   const bars = container.querySelectorAll('[data-network-direction="download"]');
   expect(bars).toHaveLength(3);
   expect(100 - Number(bars[0]?.getAttribute("d")?.split(" ").at(-1))).toBeCloseTo(8.192);
